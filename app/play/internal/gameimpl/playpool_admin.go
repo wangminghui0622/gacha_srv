@@ -189,18 +189,17 @@ func adminPoolToProtoV2(row *playpool.CatalogRow) *play.AdminPlayPool {
 		startAt = row.PublishedAt.Unix()
 	}
 	return &play.AdminPlayPool{
-		PoolId:        row.ID,
-		Name:          row.Name,
-		Mode:          row.Mode,
-		IpId:          uint64(row.IPID),
-		Tags:          decodePoolTags(row.TagsJSON),
-		Periods:       0,
-		Weight:        int64(row.Weight),
-		LatestVersion: 1,
-		PriceFen:      row.PriceFen,
-		Status:        legacyPoolStatus(row.Status),
-		StartAt:       startAt,
-		CreatedAt:     row.CreatedAt.Unix(),
+		PoolId:    row.ID,
+		Name:      row.Name,
+		Mode:      row.Mode,
+		IpId:      uint64(row.IPID),
+		Tags:      decodePoolTags(row.TagsJSON),
+		Periods:   0,
+		Weight:    int64(row.Weight),
+		PriceFen:  row.PriceFen,
+		Status:    legacyPoolStatus(row.Status),
+		StartAt:   startAt,
+		CreatedAt: row.CreatedAt.Unix(),
 	}
 }
 

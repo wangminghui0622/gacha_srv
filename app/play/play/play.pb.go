@@ -1205,7 +1205,6 @@ func (x *CreatePlayPoolDraftReq) GetAdminJson() string {
 type CreatePlayPoolDraftResp struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PoolId        int64                  `protobuf:"varint,1,opt,name=poolId,proto3" json:"poolId,omitempty"`
-	Version       int64                  `protobuf:"varint,2,opt,name=version,proto3" json:"version,omitempty"`
 	Status        string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1248,13 +1247,6 @@ func (x *CreatePlayPoolDraftResp) GetPoolId() int64 {
 	return 0
 }
 
-func (x *CreatePlayPoolDraftResp) GetVersion() int64 {
-	if x != nil {
-		return x.Version
-	}
-	return 0
-}
-
 func (x *CreatePlayPoolDraftResp) GetStatus() string {
 	if x != nil {
 		return x.Status
@@ -1265,7 +1257,6 @@ func (x *CreatePlayPoolDraftResp) GetStatus() string {
 type PublishPlayPoolReq struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PoolId        int64                  `protobuf:"varint,1,opt,name=poolId,proto3" json:"poolId,omitempty"`
-	Version       int64                  `protobuf:"varint,2,opt,name=version,proto3" json:"version,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1303,13 +1294,6 @@ func (*PublishPlayPoolReq) Descriptor() ([]byte, []int) {
 func (x *PublishPlayPoolReq) GetPoolId() int64 {
 	if x != nil {
 		return x.PoolId
-	}
-	return 0
-}
-
-func (x *PublishPlayPoolReq) GetVersion() int64 {
-	if x != nil {
-		return x.Version
 	}
 	return 0
 }
@@ -1403,11 +1387,10 @@ func (x *RetirePlayPoolReq) GetPoolId() int64 {
 }
 
 type RetirePlayPoolResp struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	Status          string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
-	RetiredVersions int64                  `protobuf:"varint,2,opt,name=retiredVersions,proto3" json:"retiredVersions,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Status        string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RetirePlayPoolResp) Reset() {
@@ -1445,13 +1428,6 @@ func (x *RetirePlayPoolResp) GetStatus() string {
 		return x.Status
 	}
 	return ""
-}
-
-func (x *RetirePlayPoolResp) GetRetiredVersions() int64 {
-	if x != nil {
-		return x.RetiredVersions
-	}
-	return 0
 }
 
 type VoidPlayPoolReq struct {
@@ -1553,7 +1529,6 @@ func (x *VoidPlayPoolResp) GetStatus() string {
 type GetPlayPoolVersionReq struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PoolId        int64                  `protobuf:"varint,1,opt,name=poolId,proto3" json:"poolId,omitempty"`
-	Version       int64                  `protobuf:"varint,2,opt,name=version,proto3" json:"version,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1595,17 +1570,9 @@ func (x *GetPlayPoolVersionReq) GetPoolId() int64 {
 	return 0
 }
 
-func (x *GetPlayPoolVersionReq) GetVersion() int64 {
-	if x != nil {
-		return x.Version
-	}
-	return 0
-}
-
 type GetPlayPoolVersionResp struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PoolId        int64                  `protobuf:"varint,1,opt,name=poolId,proto3" json:"poolId,omitempty"`
-	Version       int64                  `protobuf:"varint,2,opt,name=version,proto3" json:"version,omitempty"`
 	Mode          string                 `protobuf:"bytes,3,opt,name=mode,proto3" json:"mode,omitempty"`
 	Name          string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
 	PriceFen      int64                  `protobuf:"varint,5,opt,name=priceFen,proto3" json:"priceFen,omitempty"`
@@ -1652,13 +1619,6 @@ func (*GetPlayPoolVersionResp) Descriptor() ([]byte, []int) {
 func (x *GetPlayPoolVersionResp) GetPoolId() int64 {
 	if x != nil {
 		return x.PoolId
-	}
-	return 0
-}
-
-func (x *GetPlayPoolVersionResp) GetVersion() int64 {
-	if x != nil {
-		return x.Version
 	}
 	return 0
 }
@@ -1729,7 +1689,6 @@ func (x *GetPlayPoolVersionResp) GetAdminJson() string {
 type PlayPoolSummary struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PoolId        int64                  `protobuf:"varint,1,opt,name=poolId,proto3" json:"poolId,omitempty"`
-	LatestVersion int64                  `protobuf:"varint,2,opt,name=latestVersion,proto3" json:"latestVersion,omitempty"`
 	Mode          string                 `protobuf:"bytes,3,opt,name=mode,proto3" json:"mode,omitempty"`
 	Name          string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
 	Status        int64                  `protobuf:"varint,5,opt,name=status,proto3" json:"status,omitempty"`
@@ -1771,13 +1730,6 @@ func (*PlayPoolSummary) Descriptor() ([]byte, []int) {
 func (x *PlayPoolSummary) GetPoolId() int64 {
 	if x != nil {
 		return x.PoolId
-	}
-	return 0
-}
-
-func (x *PlayPoolSummary) GetLatestVersion() int64 {
-	if x != nil {
-		return x.LatestVersion
 	}
 	return 0
 }
@@ -2066,7 +2018,6 @@ type AdminPlayPool struct {
 	Periods       int64                  `protobuf:"varint,8,opt,name=periods,proto3" json:"periods,omitempty"`
 	Weight        int64                  `protobuf:"varint,9,opt,name=weight,proto3" json:"weight,omitempty"`
 	IpId          uint64                 `protobuf:"varint,10,opt,name=ipId,proto3" json:"ipId,omitempty"`
-	LatestVersion int64                  `protobuf:"varint,11,opt,name=latestVersion,proto3" json:"latestVersion,omitempty"`
 	CreatedAt     int64                  `protobuf:"varint,12,opt,name=createdAt,proto3" json:"createdAt,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2168,13 +2119,6 @@ func (x *AdminPlayPool) GetWeight() int64 {
 func (x *AdminPlayPool) GetIpId() uint64 {
 	if x != nil {
 		return x.IpId
-	}
-	return 0
-}
-
-func (x *AdminPlayPool) GetLatestVersion() int64 {
-	if x != nil {
-		return x.LatestVersion
 	}
 	return 0
 }
@@ -13241,32 +13185,27 @@ const file_play_proto_rawDesc = "" +
 	"\aperiods\x18\n" +
 	" \x01(\x03R\aperiods\x12\x16\n" +
 	"\x06weight\x18\v \x01(\x03R\x06weight\x12\x1c\n" +
-	"\tadminJson\x18\f \x01(\tR\tadminJson\"c\n" +
+	"\tadminJson\x18\f \x01(\tR\tadminJson\"X\n" +
 	"\x17CreatePlayPoolDraftResp\x12\x16\n" +
-	"\x06poolId\x18\x01 \x01(\x03R\x06poolId\x12\x18\n" +
-	"\aversion\x18\x02 \x01(\x03R\aversion\x12\x16\n" +
-	"\x06status\x18\x03 \x01(\tR\x06status\"F\n" +
+	"\x06poolId\x18\x01 \x01(\x03R\x06poolId\x12\x16\n" +
+	"\x06status\x18\x03 \x01(\tR\x06statusJ\x04\b\x02\x10\x03R\aversion\";\n" +
 	"\x12PublishPlayPoolReq\x12\x16\n" +
-	"\x06poolId\x18\x01 \x01(\x03R\x06poolId\x12\x18\n" +
-	"\aversion\x18\x02 \x01(\x03R\aversion\"-\n" +
+	"\x06poolId\x18\x01 \x01(\x03R\x06poolIdJ\x04\b\x02\x10\x03R\aversion\"-\n" +
 	"\x13PublishPlayPoolResp\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\"+\n" +
 	"\x11RetirePlayPoolReq\x12\x16\n" +
-	"\x06poolId\x18\x01 \x01(\x03R\x06poolId\"V\n" +
+	"\x06poolId\x18\x01 \x01(\x03R\x06poolId\"C\n" +
 	"\x12RetirePlayPoolResp\x12\x16\n" +
-	"\x06status\x18\x01 \x01(\tR\x06status\x12(\n" +
-	"\x0fretiredVersions\x18\x02 \x01(\x03R\x0fretiredVersions\"A\n" +
+	"\x06status\x18\x01 \x01(\tR\x06statusJ\x04\b\x02\x10\x03R\x0fretiredVersions\"A\n" +
 	"\x0fVoidPlayPoolReq\x12\x16\n" +
 	"\x06poolId\x18\x01 \x01(\x03R\x06poolId\x12\x16\n" +
 	"\x06reason\x18\x02 \x01(\tR\x06reason\"*\n" +
 	"\x10VoidPlayPoolResp\x12\x16\n" +
-	"\x06status\x18\x01 \x01(\tR\x06status\"I\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\">\n" +
 	"\x15GetPlayPoolVersionReq\x12\x16\n" +
-	"\x06poolId\x18\x01 \x01(\x03R\x06poolId\x12\x18\n" +
-	"\aversion\x18\x02 \x01(\x03R\aversion\"\xd3\x02\n" +
+	"\x06poolId\x18\x01 \x01(\x03R\x06poolIdJ\x04\b\x02\x10\x03R\aversion\"\xc8\x02\n" +
 	"\x16GetPlayPoolVersionResp\x12\x16\n" +
-	"\x06poolId\x18\x01 \x01(\x03R\x06poolId\x12\x18\n" +
-	"\aversion\x18\x02 \x01(\x03R\aversion\x12\x12\n" +
+	"\x06poolId\x18\x01 \x01(\x03R\x06poolId\x12\x12\n" +
 	"\x04mode\x18\x03 \x01(\tR\x04mode\x12\x12\n" +
 	"\x04name\x18\x04 \x01(\tR\x04name\x12\x1a\n" +
 	"\bpriceFen\x18\x05 \x01(\x03R\bpriceFen\x12\x1e\n" +
@@ -13280,14 +13219,13 @@ const file_play_proto_rawDesc = "" +
 	"\vpublishedAt\x18\t \x01(\x03R\vpublishedAt\x12+\n" +
 	"\x06prizes\x18\n" +
 	" \x03(\v2\x13.play.PlayPoolPrizeR\x06prizes\x12\x1c\n" +
-	"\tadminJson\x18\v \x01(\tR\tadminJson\"\xb1\x01\n" +
+	"\tadminJson\x18\v \x01(\tR\tadminJsonJ\x04\b\x02\x10\x03R\aversion\"\xa0\x01\n" +
 	"\x0fPlayPoolSummary\x12\x16\n" +
-	"\x06poolId\x18\x01 \x01(\x03R\x06poolId\x12$\n" +
-	"\rlatestVersion\x18\x02 \x01(\x03R\rlatestVersion\x12\x12\n" +
+	"\x06poolId\x18\x01 \x01(\x03R\x06poolId\x12\x12\n" +
 	"\x04mode\x18\x03 \x01(\tR\x04mode\x12\x12\n" +
 	"\x04name\x18\x04 \x01(\tR\x04name\x12\x16\n" +
 	"\x06status\x18\x05 \x01(\x03R\x06status\x12 \n" +
-	"\vpublishedAt\x18\x06 \x01(\x03R\vpublishedAt\"d\n" +
+	"\vpublishedAt\x18\x06 \x01(\x03R\vpublishedAtJ\x04\b\x02\x10\x03R\rlatestVersion\"d\n" +
 	"\x10ListPlayPoolsReq\x12 \n" +
 	"\vafterPoolId\x18\x01 \x01(\x03R\vafterPoolId\x12\x1a\n" +
 	"\bpageSize\x18\x02 \x01(\x03R\bpageSize\x12\x12\n" +
@@ -13301,7 +13239,7 @@ const file_play_proto_rawDesc = "" +
 	"\bcategory\x18\x03 \x01(\tR\bcategory\"\x14\n" +
 	"\x12ListPrizeGradesReq\"=\n" +
 	"\x13ListPrizeGradesResp\x12&\n" +
-	"\x05items\x18\x01 \x03(\v2\x10.play.PrizeGradeR\x05items\"\xbb\x02\n" +
+	"\x05items\x18\x01 \x03(\v2\x10.play.PrizeGradeR\x05items\"\xaa\x02\n" +
 	"\rAdminPlayPool\x12\x16\n" +
 	"\x06poolId\x18\x01 \x01(\x03R\x06poolId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
@@ -13313,9 +13251,8 @@ const file_play_proto_rawDesc = "" +
 	"\aperiods\x18\b \x01(\x03R\aperiods\x12\x16\n" +
 	"\x06weight\x18\t \x01(\x03R\x06weight\x12\x12\n" +
 	"\x04ipId\x18\n" +
-	" \x01(\x04R\x04ipId\x12$\n" +
-	"\rlatestVersion\x18\v \x01(\x03R\rlatestVersion\x12\x1c\n" +
-	"\tcreatedAt\x18\f \x01(\x03R\tcreatedAt\"\xd1\x01\n" +
+	" \x01(\x04R\x04ipId\x12\x1c\n" +
+	"\tcreatedAt\x18\f \x01(\x03R\tcreatedAtJ\x04\b\v\x10\fR\rlatestVersion\"\xd1\x01\n" +
 	"\x15ListAdminPlayPoolsReq\x12\x18\n" +
 	"\akeyword\x18\x01 \x01(\tR\akeyword\x12\x12\n" +
 	"\x04mode\x18\x02 \x01(\tR\x04mode\x12\x12\n" +

@@ -665,9 +665,9 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					Handler: pool.UpdateAdminPlayPoolHandler(serverCtx),
 				},
 				{
-					// 统一玩赏池版本详情（gacha.pool:read）
+					// 统一玩赏池详情（gacha.pool:read）
 					Method:  http.MethodGet,
-					Path:    "/gacha/play-pools/:poolId/versions/:version",
+					Path:    "/gacha/play-pools/:poolId",
 					Handler: pool.GetPlayPoolVersionHandler(serverCtx),
 				},
 				{
@@ -707,9 +707,9 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					Handler: pool.GetCollectionSetDataHandler(serverCtx),
 				},
 				{
-					// 发布统一玩赏池版本（gacha.pool:publish）
+					// 上线统一玩赏池（gacha.pool:publish）
 					Method:  http.MethodPost,
-					Path:    "/gacha/play-pools/:poolId/versions/:version/publish",
+					Path:    "/gacha/play-pools/:poolId/publish",
 					Handler: pool.PublishPlayPoolHandler(serverCtx),
 				},
 				{

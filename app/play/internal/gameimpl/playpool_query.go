@@ -31,7 +31,6 @@ func GetPlayPoolVersion(ctx context.Context, svcCtx *svc.ServiceContext, in *pla
 	}
 	return &play.GetPlayPoolVersionResp{
 		PoolId:      p.ID,
-		Version:     1,
 		Mode:        p.Mode,
 		Name:        p.Name,
 		PriceFen:    p.PriceFen,
@@ -68,12 +67,11 @@ func ListPlayPools(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Lis
 			publishedAt = row.PublishedAt.Unix()
 		}
 		items = append(items, &play.PlayPoolSummary{
-			PoolId:        row.ID,
-			LatestVersion: 1,
-			Mode:          row.Mode,
-			Name:          row.Name,
-			Status:        legacyPoolStatus(row.Status),
-			PublishedAt:   publishedAt,
+			PoolId:      row.ID,
+			Mode:        row.Mode,
+			Name:        row.Name,
+			Status:      legacyPoolStatus(row.Status),
+			PublishedAt: publishedAt,
 		})
 	}
 	return &play.ListPlayPoolsResp{Items: items}, nil

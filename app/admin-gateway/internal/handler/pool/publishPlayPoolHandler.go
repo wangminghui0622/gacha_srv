@@ -10,7 +10,7 @@ import (
 	"gacha_srv/app/play/play"
 )
 
-// PublishPlayPoolHandler 发布统一玩赏池版本（gacha.pool:publish）。
+// PublishPlayPoolHandler 发布统一玩赏池（gacha.pool:publish）。
 func PublishPlayPoolHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		poolId, err := restx.PathUint64(r, "poolId")
@@ -18,12 +18,7 @@ func PublishPlayPoolHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			restx.Error(w, r, err)
 			return
 		}
-		version, err := restx.PathUint64(r, "version")
-		if err != nil {
-			restx.Error(w, r, err)
-			return
-		}
-		req := &play.PublishPlayPoolReq{PoolId: int64(poolId), Version: int64(version)}
+		req := &play.PublishPlayPoolReq{PoolId: int64(poolId)}
 		resp, err := pool.NewPublishPlayPoolLogic(r.Context(), svcCtx).PublishPlayPool(req)
 		if err != nil {
 			restx.Error(w, r, err)

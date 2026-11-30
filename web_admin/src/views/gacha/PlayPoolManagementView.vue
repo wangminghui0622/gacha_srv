@@ -571,8 +571,8 @@ async function openPoolForm(record: AdminPlayPool, kind: PoolFormKind) {
   if (!record.poolId) return
   copyingId.value = record.poolId
   try {
-    const detail = record.latestVersion
-      ? await playPoolClient.Get({ poolId: record.poolId, version: record.latestVersion })
+    const detail = record.poolId
+      ? await playPoolClient.Get({ poolId: record.poolId })
       : null
     const mode = record.mode ?? detail?.mode ?? 'gashapon'
     const suffix = kind === 'copy' ? t('poolAdmin.copySuffix') : ''
@@ -742,7 +742,7 @@ function publishSelected() {
     message.warning(t('poolAdmin.selectToPublish'))
     return
   }
-  const drafts = pools.filter((pool) => Number(pool.status) === 1 && pool.poolId && pool.latestVersion)
+  const drafts = pools.filter((pool) => Number(pool.status) === 1 && pool.poolId)
   if (drafts.length === 0) {
     message.warning(t('poolAdmin.noDraftToPublish'))
     return
@@ -756,7 +756,7 @@ function publishSelected() {
       publishingSelected.value = true
       try {
         const failed = await runPoolBatch(drafts, (pool) =>
-          playPoolClient.Publish({ poolId: pool.poolId as string, version: pool.latestVersion as string }),
+          playPoolClient.Publish({ poolId: pool.poolId as string }),
         )
         const succeeded = drafts.length - failed
         if (succeeded > 0) message.success(t('poolAdmin.publishedCount', { n: succeeded }))

@@ -94,9 +94,8 @@ func CreatePlayPoolDraft(ctx context.Context, svcCtx *svc.ServiceContext, in *pl
 		return nil, err
 	}
 	return &play.CreatePlayPoolDraftResp{
-		PoolId:  outPoolID,
-		Version: 1,
-		Status:  "DRAFT",
+		PoolId: outPoolID,
+		Status: "DRAFT",
 	}, nil
 }
 

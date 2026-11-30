@@ -110,20 +110,23 @@ message CreatePlayPoolDraftReq {
 }
 message CreatePlayPoolDraftResp {
   int64  poolId  = 1;
-  int64  version = 2;
   string status  = 3;
+  reserved 2;
+  reserved "version";
 }
 
 message PublishPlayPoolReq {
-  int64 poolId  = 1;
-  int64 version = 2;
+  int64 poolId = 1;
+  reserved 2;
+  reserved "version";
 }
 message PublishPlayPoolResp { string status = 1; }
 
 message RetirePlayPoolReq { int64 poolId = 1; }
 message RetirePlayPoolResp {
   string status = 1;
-  int64  retiredVersions = 2;
+  reserved 2;
+  reserved "retiredVersions";
 }
 
 message VoidPlayPoolReq {
@@ -133,12 +136,12 @@ message VoidPlayPoolReq {
 message VoidPlayPoolResp { string status = 1; }
 
 message GetPlayPoolVersionReq {
-  int64 poolId  = 1;
-  int64 version = 2;
+  int64 poolId = 1;
+  reserved 2;
+  reserved "version";
 }
 message GetPlayPoolVersionResp {
   int64  poolId      = 1;
-  int64  version     = 2;
   string mode        = 3;
   string name        = 4;
   int64  priceFen    = 5;
@@ -148,15 +151,18 @@ message GetPlayPoolVersionResp {
   int64  publishedAt = 9;
   repeated PlayPoolPrize prizes = 10;
   string adminJson   = 11;
+  reserved 2;
+  reserved "version";
 }
 
 message PlayPoolSummary {
   int64  poolId        = 1;
-  int64  latestVersion = 2;
   string mode          = 3;
   string name          = 4;
   int64  status        = 5;
   int64  publishedAt   = 6;
+  reserved 2;
+  reserved "latestVersion";
 }
 message ListPlayPoolsReq {
   int64  afterPoolId = 1;
@@ -184,8 +190,9 @@ message AdminPlayPool {
   int64 periods = 8;
   int64 weight = 9;
   uint64 ipId = 10;
-  int64 latestVersion = 11;
   int64 createdAt = 12;
+  reserved 11;
+  reserved "latestVersion";
 }
 message ListAdminPlayPoolsReq {
   string keyword = 1;

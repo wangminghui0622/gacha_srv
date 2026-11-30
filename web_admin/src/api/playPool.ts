@@ -53,7 +53,6 @@ export interface PlayPoolCreateInitial {
 
 export interface PlayPoolSummary {
   poolId?: string
-  latestVersion?: string
   mode?: string
   name?: string
   status?: string | number
@@ -71,7 +70,6 @@ export interface AdminPlayPool {
   periods?: string
   weight?: string
   ipId?: string
-  latestVersion?: string
   createdAt?: string
 }
 
@@ -105,7 +103,6 @@ export interface QueryPlayPoolReferencesResp {
 
 export interface PlayPoolVersion {
   poolId?: string
-  version?: string
   mode?: string
   name?: string
   priceFen?: string
@@ -149,8 +146,8 @@ export const playPoolClient = {
   DeleteAdminPools(poolIds: string[]): Promise<{ deleted?: string }> {
     return http.post('/console/v2/api/gacha/admin/pools/delete', { poolIds })
   },
-  Get({ poolId, version }: { poolId: string; version: string }): Promise<PlayPoolVersion> {
-    return http.get(`/console/v2/api/gacha/play-pools/${encodeURIComponent(poolId)}/versions/${encodeURIComponent(version)}`)
+  Get({ poolId }: { poolId: string }): Promise<PlayPoolVersion> {
+    return http.get(`/console/v2/api/gacha/play-pools/${encodeURIComponent(poolId)}`)
   },
   QueryReferences(params: {
     refType: number
@@ -173,15 +170,15 @@ export const playPoolClient = {
     periods?: number
     weight?: number
     adminJson?: string
-  }): Promise<{ poolId?: string; version?: string; status?: string }> {
+  }): Promise<{ poolId?: string; status?: string }> {
     return http.post('/console/v2/api/gacha/play-pools/drafts', payload, {
       headers: { 'Idempotency-Key': payload.idempotencyKey },
     })
   },
-  Publish({ poolId, version }: { poolId: string; version: string }): Promise<{ status?: string }> {
-    return http.post(`/console/v2/api/gacha/play-pools/${encodeURIComponent(poolId)}/versions/${encodeURIComponent(version)}/publish`, {})
+  Publish({ poolId }: { poolId: string }): Promise<{ status?: string }> {
+    return http.post(`/console/v2/api/gacha/play-pools/${encodeURIComponent(poolId)}/publish`, {})
   },
-  Retire({ poolId }: { poolId: string }): Promise<{ status?: string; retiredVersions?: string | number }> {
+  Retire({ poolId }: { poolId: string }): Promise<{ status?: string }> {
     return http.post(`/console/v2/api/gacha/play-pools/${encodeURIComponent(poolId)}/retire`, {})
   },
   Void({ poolId, reason }: { poolId: string; reason?: string }): Promise<{ status?: string }> {

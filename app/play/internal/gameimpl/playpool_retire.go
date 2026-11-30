@@ -45,5 +45,5 @@ func RetirePlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Re
 	if err != nil {
 		return nil, err
 	}
-	return &play.RetirePlayPoolResp{Status: "OFFLINE", RetiredVersions: 1}, nil
+	return &play.RetirePlayPoolResp{Status: "OFFLINE"}, nil
 }
