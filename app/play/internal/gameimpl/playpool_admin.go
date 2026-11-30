@@ -172,7 +172,8 @@ func DeleteAdminPlayPools(ctx context.Context, svcCtx *svc.ServiceContext, in *p
 			if err := deleteModeRuntime(tx, row.Mode, poolID); err != nil {
 				return err
 			}
-			if err := playpool.WriteHistory(tx, poolID, row.Mode, "DELETE", "", "", "", 0); err != nil {
+			snapshot, _ := json.Marshal(row)
+			if err := playpool.WriteHistory(tx, poolID, row.Mode, "DELETE", string(snapshot), "", "", 0); err != nil {
 				return err
 			}
 			if err := tx.Table("play_"+row.Mode+"_prizes").Where("pool_id = ?", poolID).Delete(&playpool.PrizeRow{}).Error; err != nil {

@@ -2,6 +2,7 @@ package gameimpl
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -101,7 +102,8 @@ func PublishPlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *play.P
 		}).Error; err != nil {
 			return err
 		}
-		return playpool.WriteHistory(tx, p.ID, p.Mode, "APPLY", "", "", "", p.OperatorID)
+		applied, _ := json.Marshal(p)
+		return playpool.WriteHistory(tx, p.ID, p.Mode, "APPLY", "", string(applied), "", p.OperatorID)
 	})
 	if err != nil {
 		return nil, err
