@@ -167,3 +167,19 @@ groupbuy→`group_buy_configs/entries`、memorymatch→`memory_match_configs/ent
 扭蛋特别赏（LAST/MVP/LUCKY）与整车结算奖仍只支持现金/积分/券。
 发布前会按 catalog `GetSKU` 校验实物奖存在、ACTIVE、PHYSICAL。
 
+### 7.4 生命周期集成测试
+
+`app/play/internal/gameimpl/lifecycle_integration_test.go` 使用 `integration` build tag，
+覆盖六种玩法的 创建 → 发布 → 下架 → 重新发布 → 作废 → 删除，
+并校验运行表 status、公开列表、catalog 状态和历史记录。
+
+```bash
+PLAY_IT_RPC=play-rpc:9316 \
+PLAY_IT_DSN='root:we7root@tcp(mysql:3306)/gacha_play?charset=utf8mb4&parseTime=True&loc=Local' \
+go test -tags=integration ./app/play/internal/gameimpl -run TestPlayPoolLifecycle -v
+```
+
+未设置环境变量时测试自动跳过，不会影响普通 `go test ./...`。
+测试会创建并删除测试池；如果失败，defer 会尝试作废并删除。
+
+
