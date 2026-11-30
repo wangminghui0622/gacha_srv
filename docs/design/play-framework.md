@@ -182,4 +182,18 @@ go test -tags=integration ./app/play/internal/gameimpl -run TestPlayPoolLifecycl
 未设置环境变量时测试自动跳过，不会影响普通 `go test ./...`。
 测试会创建并删除测试池；如果失败，defer 会尝试作废并删除。
 
+### 7.5 吉祥赏详情
+
+`GetGashapon` 除余票/总票/参与人数外，还返回：
+
+```text
+prizes[]                 普通赏概览（赏别、名称、数量、权重、图片、奖品）
+specialPrizes[]          特别赏（名称、赏别、图片、进度）
+specialPrizes[].stageStart/stageEnd  阶段 LUCKY 的票据区间
+```
+
+阶段 LUCKY 的区间与 `core.StagedGashaponAwards` 一致：
+按 LUCKY 阶段顺序把总票数均分，例如 5000 抽 / 5 个阶段 → 1-1000、1001-2000……
+后台新增 LUCKY 赏时会自动分配下一个阶段顺序。
+
 
