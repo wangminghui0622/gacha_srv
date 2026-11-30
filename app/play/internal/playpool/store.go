@@ -34,6 +34,22 @@ var validModes = map[string]bool{
 	"groupbuy":    true,
 }
 
+// StatusName 返回状态的可读名称。
+func StatusName(status int64) string {
+	switch status {
+	case StatusDraft:
+		return "DRAFT"
+	case StatusLive:
+		return "LIVE"
+	case StatusOffline:
+		return "OFFLINE"
+	case StatusVoid:
+		return "VOID"
+	default:
+		return "UNKNOWN"
+	}
+}
+
 // ValidMode 校验玩法代码，避免表名拼接被注入。
 func ValidMode(mode string) bool { return validModes[mode] }
 

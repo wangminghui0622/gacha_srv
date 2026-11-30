@@ -19,6 +19,7 @@ func RetirePlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Re
 	if in.PoolId <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "poolId 非法")
 	}
+	var outStatus int64
 	err := svcCtx.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var cat playpool.CatalogRow
 		if err := tx.Where("id = ?", in.PoolId).First(&cat).Error; err != nil {
@@ -27,7 +28,14 @@ func RetirePlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Re
 			}
 			return err
 		}
-		if cat.Status == playpool.StatusVoid {
+		switch cat.Status {
+		case playpool.StatusVoid:
+			outStatus = playpool.StatusVoid
+			return nil
+		case playpool.StatusDraft:
+			return status.Error(codes.InvalidArgument, "草稿赏池未上线，无需下架")
+		case playpool.StatusOffline:
+			outStatus = playpool.StatusOffline
 			return nil
 		}
 		if err := playpool.SetStatus(tx, in.PoolId, playpool.StatusOffline, "", 0); err != nil {
@@ -37,10 +45,14 @@ func RetirePlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Re
 		if !ok {
 			return status.Error(codes.InvalidArgument, "未知玩法")
 		}
-		return ops.Disable(tx, in.PoolId)
+		if err := ops.Disable(tx, in.PoolId); err != nil {
+			return err
+		}
+		outStatus = playpool.StatusOffline
+		return nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	return &play.RetirePlayPoolResp{Status: "OFFLINE"}, nil
+	return &play.RetirePlayPoolResp{Status: playpool.StatusName(outStatus)}, nil
 }

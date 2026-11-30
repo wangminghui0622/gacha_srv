@@ -94,9 +94,13 @@ func CreatePlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Cr
 	if err != nil {
 		return nil, err
 	}
+	created, err := playpool.Get(svcCtx.DB, outPoolID)
+	if err != nil {
+		return nil, err
+	}
 	return &play.CreatePlayPoolResp{
 		PoolId: outPoolID,
-		Status: "DRAFT",
+		Status: playpool.StatusName(created.Status),
 	}, nil
 }
 
