@@ -36,7 +36,7 @@
 </template>
 
 <script setup lang="ts">
-export interface FullCarSpecialDraft {
+interface FullCarSpecialDraft {
   kind: string
   settlementType: number
   rewardType: string
