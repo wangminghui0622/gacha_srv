@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"gacha_srv/app/play/internal/gameimpl"
+	"gacha_srv/app/play/internal/modes/fullcar"
 	"gacha_srv/app/play/internal/modes/gashapon"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
@@ -13,12 +14,12 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲 閫氱敤 SAGA 鍒嗘敮鍒嗗彂 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?
-// payload = 瀵瑰簲 PlayMode 鐨?typed 鍒嗘敮璇锋眰锛坧roto 搴忓垪鍖栵級銆?
-// 杩欓噷鍙仛鍙嶅簭鍒楀寲 + 鍏叡瀛楁瑕嗙洊 + 璋冪敤 gameimpl 鍘熸湁瀹炵幇銆?
+// 閳烘劏鏅查埡鎰ㄦ櫜閳烘劏鏅查埡鎰ㄦ櫜閳烘劏鏅查埡鎰ㄦ櫜閳烘劏鏅?闁氨鏁?SAGA 閸掑棙鏁崚鍡楀絺 閳烘劏鏅查埡鎰ㄦ櫜閳烘劏鏅查埡鎰ㄦ櫜閳烘劏鏅查埡鎰ㄦ櫜閳烘劏鏅查埡?
+// payload = 鐎电懓绨?PlayMode 閻?typed 閸掑棙鏁拠閿嬬湴閿涘潷roto 鎼村繐鍨崠鏍电礆閵?
+// 鏉╂瑩鍣烽崣顏勪粵閸欏秴绨崚妤€瀵?+ 閸忣剙鍙＄€涙顔岀憰鍡欐磰 + 鐠嬪啰鏁?gameimpl 閸樼喐婀佺€圭偟骞囬妴?
 
 func payloadErr(err error) error {
-	return status.Error(codes.Aborted, "code=400 msg=payload 瑙ｆ瀽澶辫触: "+err.Error())
+	return status.Error(codes.Aborted, "code=400 msg=payload 鐟欙絾鐎芥径杈Е: "+err.Error())
 }
 
 func unmarshalPayload(data []byte, msg proto.Message) error {
@@ -58,7 +59,7 @@ func doPlayLock(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayLo
 		}
 		req.RequestId, req.QuoteToken, req.ConfigId = in.RequestId, in.QuoteToken, in.ConfigId
 		req.UserId, req.TotalPriceFen = in.UserId, in.TotalPriceFen
-		resp, err := gameimpl.NewLockFullCarLogic(ctx, svcCtx).LockFullCar(req)
+		resp, err := fullcar.NewLockFullCarLogic(ctx, svcCtx).LockFullCar(req)
 		if err != nil {
 			return nil, err
 		}
@@ -116,7 +117,7 @@ func doPlayLock(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayLo
 		}
 		return &play.PlayLockResp{Payload: marshalPayload(resp)}, nil
 	}
-	return nil, status.Error(codes.Aborted, "code=400 msg=鏈煡鐜╂硶")
+	return nil, status.Error(codes.Aborted, "code=400 msg=閺堫亞鐓￠悳鈺傜《")
 }
 
 func doPlayRelease(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayLockReq) (*play.PlayReleaseResp, error) {
@@ -141,7 +142,7 @@ func doPlayRelease(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Pla
 		}
 		req.RequestId, req.QuoteToken, req.ConfigId = in.RequestId, in.QuoteToken, in.ConfigId
 		req.UserId, req.TotalPriceFen = in.UserId, in.TotalPriceFen
-		resp, err := gameimpl.NewReleaseFullCarLogic(ctx, svcCtx).ReleaseFullCar(req)
+		resp, err := fullcar.NewReleaseFullCarLogic(ctx, svcCtx).ReleaseFullCar(req)
 		if err != nil {
 			return nil, err
 		}
@@ -198,7 +199,7 @@ func doPlayRelease(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Pla
 		}
 		return &play.PlayReleaseResp{Payload: marshalPayload(resp)}, nil
 	}
-	return nil, status.Error(codes.Aborted, "code=400 msg=鏈煡鐜╂硶")
+	return nil, status.Error(codes.Aborted, "code=400 msg=閺堫亞鐓￠悳鈺傜《")
 }
 
 func doPlaySettle(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlaySettleReq, revert bool) (*play.PlaySettleResp, error) {
@@ -232,9 +233,9 @@ func doPlaySettle(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Play
 		var resp *play.SettleFullCarResp
 		var err error
 		if revert {
-			resp, err = gameimpl.NewSettleFullCarRevertLogic(ctx, svcCtx).SettleFullCarRevert(req)
+			resp, err = fullcar.NewSettleFullCarRevertLogic(ctx, svcCtx).SettleFullCarRevert(req)
 		} else {
-			resp, err = gameimpl.NewSettleFullCarLogic(ctx, svcCtx).SettleFullCar(req)
+			resp, err = fullcar.NewSettleFullCarLogic(ctx, svcCtx).SettleFullCar(req)
 		}
 		if err != nil {
 			return nil, err
@@ -316,7 +317,7 @@ func doPlaySettle(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Play
 		}
 		return &play.PlaySettleResp{Payload: marshalPayload(resp)}, nil
 	}
-	return nil, status.Error(codes.Aborted, "code=400 msg=鏈煡鐜╂硶")
+	return nil, status.Error(codes.Aborted, "code=400 msg=閺堫亞鐓￠悳鈺傜《")
 }
 
 func doPlayGrant(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayGrantReq, revert bool) (*play.PlayGrantResp, error) {
@@ -348,9 +349,9 @@ func doPlayGrant(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayG
 		var resp *play.GrantFullCarPrizesResp
 		var err error
 		if revert {
-			resp, err = gameimpl.NewGrantFullCarPrizesRevertLogic(ctx, svcCtx).GrantFullCarPrizesRevert(req)
+			resp, err = fullcar.NewGrantFullCarPrizesRevertLogic(ctx, svcCtx).GrantFullCarPrizesRevert(req)
 		} else {
-			resp, err = gameimpl.NewGrantFullCarPrizesLogic(ctx, svcCtx).GrantFullCarPrizes(req)
+			resp, err = fullcar.NewGrantFullCarPrizesLogic(ctx, svcCtx).GrantFullCarPrizes(req)
 		}
 		if err != nil {
 			return nil, err
@@ -429,7 +430,7 @@ func doPlayGrant(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayG
 		}
 		return &play.PlayGrantResp{Payload: marshalPayload(resp)}, nil
 	}
-	return nil, status.Error(codes.Aborted, "code=400 msg=鏈煡鐜╂硶")
+	return nil, status.Error(codes.Aborted, "code=400 msg=閺堫亞鐓￠悳鈺傜《")
 }
 
 func doPlayListRecords(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayListRecordsReq) (*play.PlayListRecordsResp, error) {
@@ -443,7 +444,7 @@ func doPlayListRecords(ctx context.Context, svcCtx *svc.ServiceContext, in *play
 		}
 		return &play.PlayListRecordsResp{Payload: marshalPayload(resp)}, nil
 	case play.PlayMode_PLAY_MODE_FULL_CAR:
-		resp, err := gameimpl.NewListFullCarRecordsLogic(ctx, svcCtx).ListFullCarRecords(&play.ListFullCarRecordsReq{
+		resp, err := fullcar.NewListFullCarRecordsLogic(ctx, svcCtx).ListFullCarRecords(&play.ListFullCarRecordsReq{
 			RequestId: in.RequestId, UserId: in.UserId, Page: int64(in.Page), PageSize: int64(in.PageSize),
 		})
 		if err != nil {
