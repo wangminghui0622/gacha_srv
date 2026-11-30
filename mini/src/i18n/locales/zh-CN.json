@@ -329,7 +329,18 @@
     "stageText": "第 {n} 阶段",
     "specialSent": "已发 {sent}/{quantity}",
     "specialTriggered": "本次开出的特别奖",
-    "settledTip": "全部票券已开出，特别奖发放完毕"
+    "settledTip": "全部票券已开出，特别奖发放完毕",
+    "shippingTip": "满5件包邮，不满5件需支付10元运费。",
+    "overviewTab": "奖品概览",
+    "rules": "抽赏规则",
+    "refresh": "刷新",
+    "stageRange": "从第{start}~{end}抽中随机赠送",
+    "probability": "概率：{value}%",
+    "clickToPlay": "点击试玩",
+    "drawNow": "立即抽赏",
+    "ruleTitle": "抽赏规则",
+    "rulesText": "1. 每个主题的奖品与概率以奖品概览为准；\n2. 支付后系统按公示概率开奖；\n3. 中奖奖品自动进入吉仓；\n4. 虚拟商品一经抽取不支持退换。",
+    "allCount": "全包"
   },
   "comboChain": {
     "title": "连击链",

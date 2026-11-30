@@ -73,7 +73,10 @@
 		{
 			"path": "pages/gashapon/index",
 			"style": {
-				"navigationBarTitleText": "扭蛋"
+				"navigationBarTitleText": "扭蛋",
+				"navigationBarBackgroundColor": "#050906",
+				"navigationBarTextStyle": "white",
+				"backgroundColor": "#050906"
 			}
 		},
 		{

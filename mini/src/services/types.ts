@@ -479,6 +479,22 @@ export interface GashaponSpecialPrizeItem {
   quantity: number
   sent: number
   stageOrder: number
+  name?: string
+  prizeGrade?: string
+  imageUrl?: string
+  stageStart?: number
+  stageEnd?: number
+  prize: DigPrizeItem
+}
+
+export interface GashaponPrizeItem {
+  prizeIndex: number
+  prizeGrade: string
+  name: string
+  quantity: number
+  weight: number
+  isPrize: boolean
+  imageUrl?: string
   prize: DigPrizeItem
 }
 
@@ -498,6 +514,7 @@ export interface GashaponDetailResponse {
   participants: number
   status: number
   specialPrizes: GashaponSpecialPrizeItem[]
+  prizes: GashaponPrizeItem[]
 }
 
 // 与后端 GashaponBuyResp 对齐（pending=已受理，轮询记录；success=同 Key 重放命中）

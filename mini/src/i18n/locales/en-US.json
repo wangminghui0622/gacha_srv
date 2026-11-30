@@ -329,7 +329,18 @@
     "stageText": "Stage {n}",
     "specialSent": "{sent}/{quantity} sent",
     "specialTriggered": "Special prizes triggered",
-    "settledTip": "All tickets drawn — special prizes have been granted"
+    "settledTip": "All tickets drawn — special prizes have been granted",
+    "shippingTip": "Free shipping for 5+ items; otherwise ¥10 shipping applies.",
+    "overviewTab": "Prizes",
+    "rules": "Draw rules",
+    "refresh": "Refresh",
+    "stageRange": "Randomly granted from draw {start}~{end}",
+    "probability": "Chance: {value}%",
+    "clickToPlay": "Tap to play",
+    "drawNow": "Draw now",
+    "ruleTitle": "Draw rules",
+    "rulesText": "1. Prizes and probabilities are listed in the prize overview.\n2. Results are drawn by the published probabilities after payment.\n3. Prizes are stored in your warehouse automatically.\n4. Virtual items cannot be returned after drawing.",
+    "allCount": "All"
   },
   "comboChain": {
     "title": "Combo Chain",
