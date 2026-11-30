@@ -6,10 +6,13 @@ import (
 	"regexp"
 	"strings"
 
+	modeComboChain "gacha_srv/app/play/internal/modes/combochain"
+	modeDig "gacha_srv/app/play/internal/modes/dig"
+	modeFullCar "gacha_srv/app/play/internal/modes/fullcar"
 	modeGashapon "gacha_srv/app/play/internal/modes/gashapon"
+	modeGroupBuy "gacha_srv/app/play/internal/modes/groupbuy"
 	modeMemoryMatch "gacha_srv/app/play/internal/modes/memorymatch"
 	"gacha_srv/app/play/play"
-	gamemodelnc "gacha_srv/pkg/model_nocache/gacha_play"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -24,110 +27,6 @@ var (
 
 func abortf(format string, args ...interface{}) error {
 	return status.Error(codes.InvalidArgument, fmt.Sprintf(format, args...))
-}
-
-// ── 各玩法 config_json DTO（camelCase；缺省值在 parse 内补齐）──
-
-type fullCarPoolConfig struct {
-	SeatCount int64 `json:"seatCount"`
-}
-
-type comboChainPoolConfig struct {
-	TicketsPerCar             int64 `json:"ticketsPerCar"`
-	TotalCars                 int64 `json:"totalCars"`
-	TierTriggerProbabilityBps int64 `json:"tierTriggerProbabilityBps"`
-}
-
-type digPoolConfig struct {
-	CellCount int64 `json:"cellCount"`
-}
-
-type groupBuyPoolConfig struct {
-	TargetBetCount   int64 `json:"targetBetCount"`
-	PerBetAwardLimit int64 `json:"perBetAwardLimit"`
-}
-
-func jsonOrDefault(raw string) string {
-	if strings.TrimSpace(raw) == "" {
-		return "{}"
-	}
-	return raw
-}
-
-func parseFullCarPoolConfig(raw string) (fullCarPoolConfig, error) {
-	var c fullCarPoolConfig
-	if err := json.Unmarshal([]byte(jsonOrDefault(raw)), &c); err != nil {
-		return c, err
-	}
-	if c.SeatCount < 2 || c.SeatCount > 1000 {
-		return c, fmt.Errorf("seatCount 必须在 2..1000")
-	}
-	return c, nil
-}
-
-func parseComboChainPoolConfig(raw string) (comboChainPoolConfig, error) {
-	var c comboChainPoolConfig
-	if err := json.Unmarshal([]byte(jsonOrDefault(raw)), &c); err != nil {
-		return c, err
-	}
-	if c.TicketsPerCar < 2 || c.TicketsPerCar > 1000 {
-		return c, fmt.Errorf("ticketsPerCar 必须在 2..1000")
-	}
-	if c.TotalCars < 1 || c.TotalCars > 10000 {
-		return c, fmt.Errorf("totalCars 必须在 1..10000")
-	}
-	if c.TierTriggerProbabilityBps < 0 || c.TierTriggerProbabilityBps > 10000 {
-		return c, fmt.Errorf("tierTriggerProbabilityBps 必须在 0..10000")
-	}
-	return c, nil
-}
-
-func parseDigPoolConfig(raw string) (digPoolConfig, error) {
-	var c digPoolConfig
-	if err := json.Unmarshal([]byte(jsonOrDefault(raw)), &c); err != nil {
-		return c, err
-	}
-	if c.CellCount < 1 || c.CellCount > 62 {
-		return c, fmt.Errorf("cellCount 必须在 1..62")
-	}
-	return c, nil
-}
-
-func parseGroupBuyPoolConfig(raw string) (groupBuyPoolConfig, error) {
-	var c groupBuyPoolConfig
-	if err := json.Unmarshal([]byte(jsonOrDefault(raw)), &c); err != nil {
-		return c, err
-	}
-	if c.TargetBetCount < 2 || c.TargetBetCount > 1000 {
-		return c, fmt.Errorf("targetBetCount 必须在 2..1000")
-	}
-	if c.PerBetAwardLimit < 0 {
-		return c, fmt.Errorf("perBetAwardLimit 不能为负")
-	}
-	return c, nil
-}
-
-// ── 奖品通用/分玩法校验 ──
-
-func playPoolAssetKind(p *gamemodelnc.PlayPoolPrize) int64 {
-	switch {
-	case p.CashFen > 0:
-		return 1
-	case p.PointsAmount > 0:
-		return 2
-	case p.CouponTemplateNo != "":
-		return 3
-	default:
-		return 0
-	}
-}
-
-// playPoolPrizeKind 统一池奖品 → 运行态 prize_kind（实物 SKU=5，其余按资产字段推导）。
-func playPoolPrizeKind(p *gamemodelnc.PlayPoolPrize) int64 {
-	if p.PrizeType == 2 {
-		return prizeGoods
-	}
-	return playPoolAssetKind(p)
 }
 
 func validatePlayPoolDraft(in *play.CreatePlayPoolDraftReq) error {
@@ -191,197 +90,15 @@ func validatePlayPoolDraft(in *play.CreatePlayPoolDraftReq) error {
 	case "gashapon":
 		return modeGashapon.Validate(in)
 	case "fullcar":
-		return validateFullCarPool(in)
+		return modeFullCar.Validate(in)
 	case "combochain":
-		return validateComboChainPool(in)
+		return modeComboChain.Validate(in)
 	case "dig":
-		return validateDigPool(in)
+		return modeDig.Validate(in)
 	case "groupbuy":
-		return validateGroupBuyPool(in)
+		return modeGroupBuy.Validate(in)
 	case "memorymatch":
 		return modeMemoryMatch.Validate(in)
-	}
-	return nil
-}
-
-func validateFullCarPool(in *play.CreatePlayPoolDraftReq) error {
-	if _, err := parseFullCarPoolConfig(in.ConfigJson); err != nil {
-		return abortf("整车 configJson 非法: %v", err)
-	}
-	settlements, entries := 0, 0
-	for _, p := range in.Prizes {
-		switch p.SpecialKind {
-		case "":
-			entries++
-			if p.PrizeType == 2 && (p.CashFen > 0 || p.PointsAmount > 0 || p.CouponTemplateNo != "") {
-				return abortf("整车实物条目 %s 不能同时配置现金/积分/券", p.Name)
-			}
-		case "SETTLEMENT":
-			if p.PrizeType == 2 {
-				return abortf("整车结算奖 %s 暂不支持实物 SKU", p.Name)
-			}
-			if p.TargetValue != 1 && p.TargetValue != 2 {
-				return abortf("整车结算奖 %s 的 targetValue 必须是 1(幸运) 或 2(普通)", p.Name)
-			}
-			if p.Weight <= 0 {
-				return abortf("整车结算奖 %s 权重必须大于 0", p.Name)
-			}
-			if p.CashFen <= 0 && p.PointsAmount <= 0 && p.CouponTemplateNo == "" {
-				return abortf("整车结算奖 %s 缺少奖金配置", p.Name)
-			}
-			settlements++
-		default:
-			return abortf("整车不支持 specialKind=%s", p.SpecialKind)
-		}
-	}
-	if entries == 0 {
-		return abortf("整车至少需要一个普通条目")
-	}
-	if settlements == 0 {
-		return abortf("整车至少需要一个 SETTLEMENT 结算奖")
-	}
-	return nil
-}
-
-func validateComboChainPool(in *play.CreatePlayPoolDraftReq) error {
-	if _, err := parseComboChainPoolConfig(in.ConfigJson); err != nil {
-		return abortf("连击链 configJson 非法: %v", err)
-	}
-	globals := 0
-	for _, p := range in.Prizes {
-		switch p.SpecialKind {
-		case "GLOBAL":
-			if p.TargetValue < 0 {
-				return abortf("全局奖 %s 的 targetValue(槽位) 不能为负", p.Name)
-			}
-			if p.PrizeType == 2 {
-				if p.CashFen > 0 || p.PointsAmount > 0 || p.CouponTemplateNo != "" {
-					return abortf("全局实物奖 %s 不能同时配置现金/积分/券", p.Name)
-				}
-			} else if p.CashFen <= 0 && p.PointsAmount <= 0 && p.CouponTemplateNo == "" {
-				return abortf("全局奖 %s 缺少奖金配置", p.Name)
-			}
-			globals++
-		case "COMBO_TIER", "EMPTY_STREAK", "WIN_STREAK":
-			if p.PrizeType == 2 {
-				if p.CashFen > 0 || p.PointsAmount > 0 || p.CouponTemplateNo != "" {
-					return abortf("共享实物奖 %s 不能同时配置现金/积分/券", p.Name)
-				}
-			} else if p.CashFen <= 0 && p.PointsAmount <= 0 && p.CouponTemplateNo == "" {
-				return abortf("共享奖 %s 缺少奖金配置", p.Name)
-			}
-			if p.Quantity < 0 {
-				return abortf("共享奖 %s 必须配置有限数量", p.Name)
-			}
-			if p.ExtraJson != "" {
-				var extra struct {
-					TierWeight           int32 `json:"tierWeight"`
-					ConcentrateThreshold int32 `json:"concentrateThreshold"`
-					StreakThreshold      int32 `json:"streakThreshold"`
-				}
-				if err := json.Unmarshal([]byte(p.ExtraJson), &extra); err != nil {
-					return abortf("共享奖 %s 的 extraJson 非法: %v", p.Name, err)
-				}
-			}
-		default:
-			return abortf("连击链不支持 specialKind=%s", p.SpecialKind)
-		}
-	}
-	if globals == 0 {
-		return abortf("连击链至少需要一个 GLOBAL 全局奖")
-	}
-	return nil
-}
-
-func validateDigPool(in *play.CreatePlayPoolDraftReq) error {
-	cfg, err := parseDigPoolConfig(in.ConfigJson)
-	if err != nil {
-		return abortf("挖宝 configJson 非法: %v", err)
-	}
-	cells := map[int64]bool{}
-	for _, p := range in.Prizes {
-		if p.SpecialKind != "" {
-			return abortf("挖宝不支持 specialKind=%s", p.SpecialKind)
-		}
-		if p.TargetValue < 0 || p.TargetValue >= cfg.CellCount {
-			return abortf("挖宝格 %s 的 targetValue 必须在 0..%d", p.Name, cfg.CellCount-1)
-		}
-		if cells[p.TargetValue] {
-			return abortf("挖宝格 targetValue 重复: %d", p.TargetValue)
-		}
-		cells[p.TargetValue] = true
-		if p.PrizeType == 2 && (p.CashFen > 0 || p.PointsAmount > 0 || p.CouponTemplateNo != "") {
-			return abortf("挖宝实物格 %s 不能同时配置现金/积分/券", p.Name)
-		}
-	}
-	return nil
-}
-
-func validateGroupBuyPool(in *play.CreatePlayPoolDraftReq) error {
-	if _, err := parseGroupBuyPoolConfig(in.ConfigJson); err != nil {
-		return abortf("拼团 configJson 非法: %v", err)
-	}
-	luckyIndexes := map[int64]bool{}
-	for _, p := range in.Prizes {
-		if p.SpecialKind == "LUCKY" {
-			if p.Quantity < 0 {
-				return abortf("幸运奖 %s 必须配置有限数量", p.Name)
-			}
-			if p.PrizeType == 2 {
-				if p.CashFen > 0 || p.PointsAmount > 0 || p.CouponTemplateNo != "" {
-					return abortf("幸运实物奖 %s 不能同时配置现金/积分/券", p.Name)
-				}
-			} else if p.CashFen <= 0 && p.PointsAmount <= 0 && p.CouponTemplateNo == "" {
-				return abortf("幸运奖 %s 缺少奖金配置", p.Name)
-			}
-			luckyIndexes[p.PrizeIndex] = true
-		}
-	}
-	if len(luckyIndexes) == 0 {
-		return abortf("拼团至少需要一个 LUCKY 幸运奖")
-	}
-	ordinary := map[int64]bool{}
-	for _, p := range in.Prizes {
-		if p.SpecialKind == "" && !p.HasParent {
-			ordinary[p.PrizeIndex] = true
-		}
-	}
-	if len(ordinary) == 0 {
-		return abortf("拼团至少需要一个普通条目")
-	}
-	for _, p := range in.Prizes {
-		switch p.SpecialKind {
-		case "":
-			if p.HasParent {
-				if !ordinary[p.ParentIndex] {
-					return abortf("拼团子奖 %s 指向的父条目不存在", p.Name)
-				}
-				if p.PrizeType == 2 {
-					if p.CashFen > 0 || p.PointsAmount > 0 || p.CouponTemplateNo != "" {
-						return abortf("拼团实物子奖 %s 不能同时配置现金/积分/券", p.Name)
-					}
-				} else if p.CashFen <= 0 && p.PointsAmount <= 0 && p.CouponTemplateNo == "" {
-					return abortf("拼团子奖 %s 缺少奖金配置", p.Name)
-				}
-			}
-		case "LUCKY":
-			if p.HasParent {
-				return abortf("奖品 %s 只有普通子奖才能引用父奖", p.Name)
-			}
-		case "LUCKY_CHILD":
-			if !luckyIndexes[p.TargetValue] {
-				return abortf("幸运子奖 %s 指向的幸运奖不存在", p.Name)
-			}
-			if p.PrizeType == 2 {
-				if p.CashFen > 0 || p.PointsAmount > 0 || p.CouponTemplateNo != "" {
-					return abortf("幸运实物子奖 %s 不能同时配置现金/积分/券", p.Name)
-				}
-			} else if p.CashFen <= 0 && p.PointsAmount <= 0 && p.CouponTemplateNo == "" {
-				return abortf("幸运子奖 %s 缺少奖金配置", p.Name)
-			}
-		default:
-			return abortf("拼团不支持 specialKind=%s", p.SpecialKind)
-		}
 	}
 	return nil
 }
