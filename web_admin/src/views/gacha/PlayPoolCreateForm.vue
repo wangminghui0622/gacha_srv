@@ -614,6 +614,14 @@ function newPrizeTargetValue(): number {
   return form.mode === 'memorymatch' ? nextMemoryTargetValue() : 0
 }
 
+function nextGashaponLuckyStage(): number {
+  const used = prizes.value
+    .filter((prize) => prize.specialKind === 'LUCKY')
+    .map((prize) => Number(prize.targetValue ?? 0))
+    .filter((value) => Number.isInteger(value) && value > 0)
+  return (used.length ? Math.max(...used) : 0) + 1
+}
+
 function autoAssignTargets() {
   const used = new Set<number>()
   for (const prize of prizes.value) {
@@ -732,11 +740,12 @@ function addManualPrize() {
     message.warning('请输入赏品名称')
     return
   }
+  const specialKind = form.mode === 'gashapon' ? prizeDraft.specialKind : ''
   const nextIndex = prizes.value.reduce((max, prize) => Math.max(max, Number(prize.prizeIndex ?? 0)), -1) + 1
   prizes.value.push({
     prizeIndex: nextIndex,
     prizeGrade: prizeDraft.prizeGrade,
-    specialKind: form.mode === 'gashapon' ? prizeDraft.specialKind : '',
+    specialKind,
     prizeType: Number(prizeDraft.prizeType ?? 0),
     name,
     skuId: 0,
@@ -746,7 +755,7 @@ function addManualPrize() {
     quantity: 1,
     remaining: 1,
     isPrize: prizeDraft.isPrize,
-    targetValue: 0,
+    targetValue: specialKind === 'LUCKY' ? nextGashaponLuckyStage() : 0,
     costFen: 0,
     extraJson: '{}',
   })
@@ -789,7 +798,7 @@ function addSpecialPrize() {
     isPrize: true,
     targetValue:
       form.mode === 'gashapon' && specialDraft.kind === 'LUCKY'
-        ? Math.max(0, Math.round(specialDraft.luckyStage))
+        ? Math.max(0, Math.round(specialDraft.luckyStage)) || nextGashaponLuckyStage()
         : form.mode === 'fullcar'
           ? specialDraft.settlementType
           : 0,
