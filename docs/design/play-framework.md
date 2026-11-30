@@ -121,9 +121,9 @@ VOID    已作废；立即停止展示和运行，可删除
 线上出问题时的标准动作：下架或作废旧池，新建新池，不复用旧 ID。
 删除只允许 DRAFT/OFFLINE/VOID，并清理对应运行表；历史保留 `DELETE`。
 
-RPC（`play.proto`）：`CreatePlayPool / PublishPlayPool / RetirePlayPool / VoidPlayPool / GetPlayPool / ListPlayPools`。
+RPC（`play.proto`）：`CreatePlayPool / PublishPlayPool / RetirePlayPool / VoidPlayPool / GetPlayPool / ListPlayPools / ListPlayPoolHistory`。
 后台路由：`/gacha/play-pools*`，权限 `gacha.pool:{read,create,publish}`，
-对应 `pkg/adminop/operations.go` 的 `console.playpool.*`。
+对应 `pkg/adminop/operations.go` 的 `console.playpool.*`。后台列表行内可查看修改历史。
 
 ### 7.1 config_json 约定（camelCase）
 

@@ -148,6 +148,7 @@ RetirePlayPool
 VoidPlayPool
 GetPlayPool
 ListPlayPools
+ListPlayPoolHistory
 ```
 
 已移除：
