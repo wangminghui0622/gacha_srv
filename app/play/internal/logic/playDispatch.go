@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"gacha_srv/app/play/internal/gameimpl"
+	"gacha_srv/app/play/internal/modes/combochain"
 	"gacha_srv/app/play/internal/modes/fullcar"
 	"gacha_srv/app/play/internal/modes/gashapon"
 	"gacha_srv/app/play/internal/svc"
@@ -72,7 +73,7 @@ func doPlayLock(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayLo
 		}
 		req.RequestId, req.QuoteToken, req.ConfigId = in.RequestId, in.QuoteToken, in.ConfigId
 		req.UserId, req.TotalPriceFen = in.UserId, in.TotalPriceFen
-		resp, err := gameimpl.NewLockComboChainLogic(ctx, svcCtx).LockComboChain(req)
+		resp, err := combochain.NewLockComboChainLogic(ctx, svcCtx).LockComboChain(req)
 		if err != nil {
 			return nil, err
 		}
@@ -155,7 +156,7 @@ func doPlayRelease(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Pla
 		}
 		req.RequestId, req.QuoteToken, req.ConfigId = in.RequestId, in.QuoteToken, in.ConfigId
 		req.UserId, req.TotalPriceFen = in.UserId, in.TotalPriceFen
-		resp, err := gameimpl.NewReleaseComboChainLogic(ctx, svcCtx).ReleaseComboChain(req)
+		resp, err := combochain.NewReleaseComboChainLogic(ctx, svcCtx).ReleaseComboChain(req)
 		if err != nil {
 			return nil, err
 		}
@@ -252,9 +253,9 @@ func doPlaySettle(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Play
 		var resp *play.SettleComboChainResp
 		var err error
 		if revert {
-			resp, err = gameimpl.NewSettleComboChainRevertLogic(ctx, svcCtx).SettleComboChainRevert(req)
+			resp, err = combochain.NewSettleComboChainRevertLogic(ctx, svcCtx).SettleComboChainRevert(req)
 		} else {
-			resp, err = gameimpl.NewSettleComboChainLogic(ctx, svcCtx).SettleComboChain(req)
+			resp, err = combochain.NewSettleComboChainLogic(ctx, svcCtx).SettleComboChain(req)
 		}
 		if err != nil {
 			return nil, err
@@ -367,9 +368,9 @@ func doPlayGrant(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayG
 		var resp *play.GrantComboChainPrizesResp
 		var err error
 		if revert {
-			resp, err = gameimpl.NewGrantComboChainPrizesRevertLogic(ctx, svcCtx).GrantComboChainPrizesRevert(req)
+			resp, err = combochain.NewGrantComboChainPrizesRevertLogic(ctx, svcCtx).GrantComboChainPrizesRevert(req)
 		} else {
-			resp, err = gameimpl.NewGrantComboChainPrizesLogic(ctx, svcCtx).GrantComboChainPrizes(req)
+			resp, err = combochain.NewGrantComboChainPrizesLogic(ctx, svcCtx).GrantComboChainPrizes(req)
 		}
 		if err != nil {
 			return nil, err
@@ -452,7 +453,7 @@ func doPlayListRecords(ctx context.Context, svcCtx *svc.ServiceContext, in *play
 		}
 		return &play.PlayListRecordsResp{Payload: marshalPayload(resp)}, nil
 	case play.PlayMode_PLAY_MODE_COMBO_CHAIN:
-		resp, err := gameimpl.NewListComboChainRecordsLogic(ctx, svcCtx).ListComboChainRecords(&play.ListComboChainRecordsReq{
+		resp, err := combochain.NewListComboChainRecordsLogic(ctx, svcCtx).ListComboChainRecords(&play.ListComboChainRecordsReq{
 			RequestId: in.RequestId, UserId: in.UserId, Page: int64(in.Page), PageSize: int64(in.PageSize),
 		})
 		if err != nil {

@@ -3,7 +3,7 @@ package logic
 import (
 	"context"
 
-	"gacha_srv/app/play/internal/gameimpl"
+	"gacha_srv/app/play/internal/modes/combochain"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 
@@ -26,5 +26,5 @@ func NewGetComboChainLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Get
 
 // ---- M13 连击链 combo_chain ----
 func (l *GetComboChainLogic) GetComboChain(in *play.GetComboChainReq) (*play.GetComboChainResp, error) {
-	return gameimpl.NewGetComboChainLogic(l.ctx, l.svcCtx).GetComboChain(in)
+	return combochain.NewGetComboChainLogic(l.ctx, l.svcCtx).GetComboChain(in)
 }

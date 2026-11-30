@@ -4,9 +4,11 @@ import (
 	"context"
 	"errors"
 	"gacha_srv/app/marketing/marketingClient"
+	"gacha_srv/app/play/internal/core"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 	gamemodelnc "gacha_srv/pkg/model_nocache/gacha_play"
+	"gacha_srv/pkg/utils"
 
 	"github.com/zeromicro/go-zero/core/logx"
 	"google.golang.org/grpc/codes"
@@ -68,4 +70,22 @@ func couponNameOf(ctx context.Context, svcCtx *svc.ServiceContext, templateNo st
 		return ""
 	}
 	return tpl.GetName()
+}
+
+// prizeShapeItem 通用奖品形状 → 展示 PrizeItem（拼团等共用）。
+func prizeShapeItem(ctx context.Context, svcCtx *svc.ServiceContext, shape core.PrizeShape) *play.PrizeItem {
+	item := &play.PrizeItem{
+		Kind:             shape.PrizeKind,
+		Points:           shape.PointsAmount,
+		CouponTemplateNo: shape.CouponTemplateNo,
+		SkuId:            shape.SkuId,
+		ItemName:         shape.ItemName,
+	}
+	switch shape.PrizeKind {
+	case prizeCash:
+		item.Amount = utils.FenToYuan(shape.CashFen)
+	case prizeCoupon:
+		item.CouponName = couponNameOf(ctx, svcCtx, shape.CouponTemplateNo)
+	}
+	return item
 }
