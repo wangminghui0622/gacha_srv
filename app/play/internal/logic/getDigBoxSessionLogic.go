@@ -3,7 +3,7 @@ package logic
 import (
 	"context"
 
-	"gacha_srv/app/play/internal/gameimpl"
+	"gacha_srv/app/play/internal/modes/dig"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 
@@ -25,5 +25,5 @@ func NewGetDigBoxSessionLogic(ctx context.Context, svcCtx *svc.ServiceContext) *
 }
 
 func (l *GetDigBoxSessionLogic) GetDigBoxSession(in *play.GetDigBoxSessionReq) (*play.GetDigBoxSessionResp, error) {
-	return gameimpl.NewGetDigBoxSessionLogic(l.ctx, l.svcCtx).GetDigBoxSession(in)
+	return dig.NewGetDigBoxSessionLogic(l.ctx, l.svcCtx).GetDigBoxSession(in)
 }

@@ -5,6 +5,7 @@ import (
 
 	"gacha_srv/app/play/internal/gameimpl"
 	"gacha_srv/app/play/internal/modes/combochain"
+	"gacha_srv/app/play/internal/modes/dig"
 	"gacha_srv/app/play/internal/modes/fullcar"
 	"gacha_srv/app/play/internal/modes/gashapon"
 	"gacha_srv/app/play/internal/svc"
@@ -86,7 +87,7 @@ func doPlayLock(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayLo
 		}
 		req.RequestId, req.QuoteToken, req.ConfigId = in.RequestId, in.QuoteToken, in.ConfigId
 		req.TotalPriceFen = in.TotalPriceFen
-		resp, err := gameimpl.NewLockDigBoxLogic(ctx, svcCtx).LockDigBox(req)
+		resp, err := dig.NewLockDigBoxLogic(ctx, svcCtx).LockDigBox(req)
 		if err != nil {
 			return nil, err
 		}
@@ -168,7 +169,7 @@ func doPlayRelease(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Pla
 			return nil, payloadErr(err)
 		}
 		req.RequestId, req.QuoteToken, req.ConfigId = in.RequestId, in.QuoteToken, in.ConfigId
-		resp, err := gameimpl.NewReleaseDigBoxLogic(ctx, svcCtx).ReleaseDigBox(req)
+		resp, err := dig.NewReleaseDigBoxLogic(ctx, svcCtx).ReleaseDigBox(req)
 		if err != nil {
 			return nil, err
 		}
@@ -272,9 +273,9 @@ func doPlaySettle(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Play
 		var resp *play.SettleDigBoxResp
 		var err error
 		if revert {
-			resp, err = gameimpl.NewSettleDigBoxRevertLogic(ctx, svcCtx).SettleDigBoxRevert(req)
+			resp, err = dig.NewSettleDigBoxRevertLogic(ctx, svcCtx).SettleDigBoxRevert(req)
 		} else {
-			resp, err = gameimpl.NewSettleDigBoxLogic(ctx, svcCtx).SettleDigBox(req)
+			resp, err = dig.NewSettleDigBoxLogic(ctx, svcCtx).SettleDigBox(req)
 		}
 		if err != nil {
 			return nil, err
@@ -386,9 +387,9 @@ func doPlayGrant(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayG
 		var resp *play.GrantDigPrizesResp
 		var err error
 		if revert {
-			resp, err = gameimpl.NewGrantDigPrizesRevertLogic(ctx, svcCtx).GrantDigPrizesRevert(req)
+			resp, err = dig.NewGrantDigPrizesRevertLogic(ctx, svcCtx).GrantDigPrizesRevert(req)
 		} else {
-			resp, err = gameimpl.NewGrantDigPrizesLogic(ctx, svcCtx).GrantDigPrizes(req)
+			resp, err = dig.NewGrantDigPrizesLogic(ctx, svcCtx).GrantDigPrizes(req)
 		}
 		if err != nil {
 			return nil, err
@@ -461,7 +462,7 @@ func doPlayListRecords(ctx context.Context, svcCtx *svc.ServiceContext, in *play
 		}
 		return &play.PlayListRecordsResp{Payload: marshalPayload(resp)}, nil
 	case play.PlayMode_PLAY_MODE_DIG_BOX:
-		resp, err := gameimpl.NewListDigRecordsLogic(ctx, svcCtx).ListDigRecords(&play.ListDigRecordsReq{
+		resp, err := dig.NewListDigRecordsLogic(ctx, svcCtx).ListDigRecords(&play.ListDigRecordsReq{
 			RequestId: in.RequestId, UserId: in.UserId, Page: int64(in.Page), PageSize: int64(in.PageSize),
 		})
 		if err != nil {

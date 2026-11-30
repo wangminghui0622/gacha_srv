@@ -1,4 +1,4 @@
-package gameimpl
+package dig
 
 import (
 	"context"

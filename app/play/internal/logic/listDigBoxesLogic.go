@@ -3,7 +3,7 @@ package logic
 import (
 	"context"
 
-	"gacha_srv/app/play/internal/gameimpl"
+	"gacha_srv/app/play/internal/modes/dig"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 
@@ -26,5 +26,5 @@ func NewListDigBoxesLogic(ctx context.Context, svcCtx *svc.ServiceContext) *List
 
 // 读 / 玩法 / 管理接口保留（下方 rpc 行原样保留）
 func (l *ListDigBoxesLogic) ListDigBoxes(in *play.ListDigBoxesReq) (*play.ListDigBoxesResp, error) {
-	return gameimpl.NewListDigBoxesLogic(l.ctx, l.svcCtx).ListDigBoxes(in)
+	return dig.NewListDigBoxesLogic(l.ctx, l.svcCtx).ListDigBoxes(in)
 }
