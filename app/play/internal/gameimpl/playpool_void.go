@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strings"
 
+	"gacha_srv/app/play/internal/modes"
 	"gacha_srv/app/play/internal/playpool"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
@@ -14,15 +15,6 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
-
-var modeRuntimeConfigTable = map[string]string{
-	"memorymatch": "memory_match_configs",
-	"gashapon":    "gashapon_configs",
-	"fullcar":     "full_car_configs",
-	"combochain":  "combo_chain_configs",
-	"dig":         "dig_box_configs",
-	"groupbuy":    "group_buy_configs",
-}
 
 // VoidPlayPool 作废赏池：状态置 VOID，运行态立即下架；不可恢复。
 // 已支付未开奖的退款/在途会话处理后续接入支付/订单域。
@@ -46,12 +38,11 @@ func VoidPlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Void
 		if err := playpool.SetStatus(tx, in.PoolId, playpool.StatusVoid, reason, 0); err != nil {
 			return err
 		}
-		if table := modeRuntimeConfigTable[cat.Mode]; table != "" {
-			if err := tx.Table(table).Where("id = ?", in.PoolId).Update("status", 0).Error; err != nil {
-				return err
-			}
+		ops, ok := modes.Runtime(cat.Mode)
+		if !ok {
+			return status.Error(codes.InvalidArgument, "未知玩法")
 		}
-		return nil
+		return ops.Disable(tx, in.PoolId)
 	})
 	if err != nil {
 		return nil, err

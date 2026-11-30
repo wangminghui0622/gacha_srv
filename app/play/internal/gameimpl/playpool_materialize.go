@@ -3,24 +3,18 @@ package gameimpl
 import (
 	"fmt"
 
-	modeComboChain "gacha_srv/app/play/internal/modes/combochain"
-	modeDig "gacha_srv/app/play/internal/modes/dig"
-	modeFullCar "gacha_srv/app/play/internal/modes/fullcar"
-	modeGashapon "gacha_srv/app/play/internal/modes/gashapon"
-	modeGroupBuy "gacha_srv/app/play/internal/modes/groupbuy"
-	modeMemoryMatch "gacha_srv/app/play/internal/modes/memorymatch"
+	"gacha_srv/app/play/internal/modes"
 	"gacha_srv/app/play/internal/playpool"
-	gamemodelnc "gacha_srv/pkg/model_nocache/gacha_play"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"gorm.io/gorm"
 )
 
-// ══════════════ 统一玩赏池：发布投影 ═══════════════
+// ══════════════ 玩法池：发布投影 ═══════════════
 //
-// 统一表 play_pool_* 是配置的单一事实源；发布时按 mode 投影到各玩法
-// 现有运行表（config + entries/cells），玩法运行态无需改动。
+// play_pool_catalog 是索引，play_<mode>_pools/prizes 是配置事实源；
+// 发布时按 mode 调用对应玩法包的 Materialize 投影到运行表。
 //
 // config_json（camelCase）约定：
 //   gashapon     {}
@@ -36,43 +30,14 @@ func materializePlayPool(db *gorm.DB, pool *playpool.Pool) error {
 			return status.Error(codes.InvalidArgument, fmt.Sprintf("奖品 %s 使用箱子类型，玩法投影暂不支持", prize.Name))
 		}
 	}
-	// 发布时重置运行态（entries 库存已替换；旧 state 会与之不一致）。
-	// 历史 records 保留；管理端应在无进行中购买时发布。
-	if err := resetPlayRuntimeState(db, pool.Mode, pool.ID); err != nil {
-		return err
-	}
-	switch pool.Mode {
-	case "gashapon":
-		return modeGashapon.Materialize(db, pool)
-	case "fullcar":
-		return modeFullCar.Materialize(db, pool)
-	case "combochain":
-		return modeComboChain.Materialize(db, pool)
-	case "dig":
-		return modeDig.Materialize(db, pool)
-	case "groupbuy":
-		return modeGroupBuy.Materialize(db, pool)
-	case "memorymatch":
-		return modeMemoryMatch.Materialize(db, pool)
-	default:
+	ops, ok := modes.Runtime(pool.Mode)
+	if !ok {
 		return status.Error(codes.InvalidArgument, "未知玩法")
 	}
-}
-
-func resetPlayRuntimeState(db *gorm.DB, mode string, poolId int64) error {
-	var err error
-	switch mode {
-	case "gashapon":
-		err = db.Where("config_id = ?", poolId).Delete(&gamemodelnc.GashaponState{}).Error
-		if err == nil {
-			err = db.Where("config_id = ?", poolId).Delete(&gamemodelnc.GashaponLuckyAssignments{}).Error
-		}
-	case "fullcar":
-		err = db.Where("config_id = ?", poolId).Delete(&gamemodelnc.FullCarState{}).Error
-	case "groupbuy":
-		err = db.Where("config_id = ?", poolId).Delete(&gamemodelnc.GroupBuyState{}).Error
-	case "combochain":
-		err = db.Where("config_id = ?", poolId).Delete(&gamemodelnc.ComboChainState{}).Error
+	// 发布时重置运行态（entries 库存已替换；旧 state 会与之不一致）。
+	// 历史 records 保留；管理端应在无进行中购买时发布。
+	if err := ops.Reset(db, pool.ID); err != nil {
+		return err
 	}
-	return err
+	return ops.Materialize(db, pool)
 }
