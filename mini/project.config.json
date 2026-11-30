@@ -28,5 +28,6 @@
     "include": []
   },
   "appid": "wxefdb142d7e5a5d34",
-  "editorSetting": {}
+  "editorSetting": {},
+  "miniprogramRoot": "dist/dev/mp-weixin/"
 }
