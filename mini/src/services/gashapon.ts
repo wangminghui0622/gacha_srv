@@ -18,7 +18,7 @@ export function listPlayPools(mode = 'gashapon'): Promise<PlayPoolSummary[]> {
 export async function getDefaultGashapon(): Promise<GashaponDetailResponse | null> {
   try {
     const pools = await listPlayPools('gashapon')
-    if (pools.length > 0) return await getGashapon(pools[0].poolId)
+    if (pools.length > 0) return await getGashapon(pools[pools.length - 1].poolId)
   } catch {
     // 列表失败时回退种子
   }

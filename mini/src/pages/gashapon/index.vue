@@ -311,7 +311,7 @@ onLoad(async (query) => {
     configId.value = raw
   } else {
     const pools = await gashaponApi.listPlayPools('gashapon').catch(() => [])
-    if (pools.length > 0) configId.value = pools[0].poolId
+    if (pools.length > 0) configId.value = pools[pools.length - 1].poolId
   }
   await loadDetail()
   await Promise.allSettled([loadRecords(), refreshProfile()])
