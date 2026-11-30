@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 
+	"gacha_srv/app/play/internal/modes"
 	"gacha_srv/app/play/internal/playpool"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
@@ -100,6 +101,7 @@ func CreatePlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Cr
 }
 
 func playPoolPrizesToDomain(mode string, prizes []*play.PlayPoolPrize) []*playpool.Prize {
+	ops, _ := modes.Runtime(mode)
 	out := make([]*playpool.Prize, 0, len(prizes))
 	for _, p := range prizes {
 		if p == nil {
@@ -114,7 +116,7 @@ func playPoolPrizesToDomain(mode string, prizes []*play.PlayPoolPrize) []*playpo
 			parentIndex = int(p.ParentIndex)
 		}
 		totalPairs := -1
-		if mode == "memorymatch" {
+		if ops.TotalPairCountFromTarget {
 			totalPairs = int(p.TargetValue)
 		}
 		extra := p.ExtraJson

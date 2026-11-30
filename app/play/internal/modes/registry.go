@@ -17,11 +17,12 @@ import (
 
 // RuntimeOps 是玩法运行表操作集合，由各玩法包自行实现。
 type RuntimeOps struct {
-	Validate    func(in *play.CreatePlayPoolReq) error
-	Disable     func(db *gorm.DB, poolID int64) error
-	Reset       func(db *gorm.DB, poolID int64) error
-	Delete      func(db *gorm.DB, poolID int64) error
-	Materialize func(db *gorm.DB, pool *playpool.Pool) error
+	Validate                 func(in *play.CreatePlayPoolReq) error
+	TotalPairCountFromTarget bool
+	Disable                  func(db *gorm.DB, poolID int64) error
+	Reset                    func(db *gorm.DB, poolID int64) error
+	Delete                   func(db *gorm.DB, poolID int64) error
+	Materialize              func(db *gorm.DB, pool *playpool.Pool) error
 }
 
 var registry = map[string]RuntimeOps{
@@ -61,13 +62,19 @@ var registry = map[string]RuntimeOps{
 		Materialize: groupbuy.Materialize,
 	},
 	"memorymatch": {
-		Validate:    memorymatch.Validate,
-		Disable:     memorymatch.DisableRuntime,
-		Reset:       memorymatch.ResetRuntime,
-		Delete:      memorymatch.DeleteRuntime,
-		Materialize: memorymatch.Materialize,
+		Validate:                 memorymatch.Validate,
+		TotalPairCountFromTarget: true,
+		Disable:                  memorymatch.DisableRuntime,
+		Reset:                    memorymatch.ResetRuntime,
+		Delete:                   memorymatch.DeleteRuntime,
+		Materialize:              memorymatch.Materialize,
 	},
 }
+
+var order = []string{"memorymatch", "gashapon", "fullcar", "combochain", "dig", "groupbuy"}
+
+// Codes 返回全部已注册玩法（固定顺序）。
+func Codes() []string { return append([]string(nil), order...) }
 
 // Runtime 返回玩法运行表操作。
 func Runtime(mode string) (RuntimeOps, bool) {

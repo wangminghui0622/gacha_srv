@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"gacha_srv/app/play/internal/modes"
+	"gacha_srv/app/play/internal/playpool"
 )
 
 func TestRuntimeRegistryCoversModes(t *testing.T) {
@@ -20,5 +21,10 @@ func TestRuntimeRegistryCoversModes(t *testing.T) {
 	}
 	if _, ok := modes.Runtime("unknown"); ok {
 		t.Fatal("unknown mode should not be registered")
+	}
+	for _, code := range modes.Codes() {
+		if !playpool.ValidMode(code) {
+			t.Fatalf("mode %s missing from playpool.ValidMode", code)
+		}
 	}
 }

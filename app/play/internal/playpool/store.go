@@ -23,6 +23,8 @@ const (
 	StatusVoid    int64 = 4
 )
 
+// validModes 是拼表名的安全白名单，必须与 modes.Codes() 保持一致。
+// playpool 不能反向 import modes，故这里保留独立列表，由 registry_test 校验。
 var validModes = map[string]bool{
 	"memorymatch": true,
 	"gashapon":    true,

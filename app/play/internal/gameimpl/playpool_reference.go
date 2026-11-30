@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"gacha_srv/app/play/internal/modes"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 	"gacha_srv/pkg/utils/errorx"
@@ -34,7 +35,7 @@ func NewQueryPlayPoolReferencesLogic(ctx context.Context, svcCtx *svc.ServiceCon
 	return &QueryPlayPoolReferencesLogic{ctx: ctx, svcCtx: svcCtx, Logger: logx.WithContext(ctx)}
 }
 
-var playModesForReference = []string{"memorymatch", "gashapon", "fullcar", "combochain", "dig", "groupbuy"}
+var playModesForReference = modes.Codes()
 
 func playPrizeUnionSQL() string {
 	parts := make([]string, 0, len(playModesForReference))
