@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strings"
 
+	modeMemoryMatch "gacha_srv/app/play/internal/modes/memorymatch"
 	"gacha_srv/app/play/play"
 	gamemodelnc "gacha_srv/pkg/model_nocache/gacha_play"
 
@@ -43,36 +44,6 @@ type digPoolConfig struct {
 type groupBuyPoolConfig struct {
 	TargetBetCount   int64 `json:"targetBetCount"`
 	PerBetAwardLimit int64 `json:"perBetAwardLimit"`
-}
-
-type memoryMatchPoolConfig struct {
-	RoundsPerPurchase     int64           `json:"roundsPerPurchase"`
-	MaxPairCount          int64           `json:"maxPairCount"`
-	WalletKind            int64           `json:"walletKind"`
-	SecondDestinyEnabled  int64           `json:"secondDestinyEnabled"`
-	DeckStrategy          int64           `json:"deckStrategy"`
-	PatternWeights        []int64         `json:"patternWeights"`
-	ExactMinPairCount     int64           `json:"exactMinPairCount"`
-	ExactMaxPairCount     int64           `json:"exactMaxPairCount"`
-	ExactAttemptLimit     int64           `json:"exactAttemptLimit"`
-	FacePresets           json.RawMessage `json:"facePresets"`
-	BackPresets           json.RawMessage `json:"backPresets"`
-	DefaultFacePresetId   int64           `json:"defaultFacePresetId"`
-	DefaultBackPresetId   int64           `json:"defaultBackPresetId"`
-	ChampionMinTotalPairs int64           `json:"championMinTotalPairs"`
-	ChampionShareBps      int64           `json:"championShareBps"`
-
-	// 对对碰全局玩法规则：默认跟随；显式 false 时使用本池字段覆盖。
-	FollowGlobal         *bool  `json:"followGlobal,omitempty"`
-	InitialHandSize      *int64 `json:"initialHandSize,omitempty"`
-	PairSize             *int64 `json:"pairSize,omitempty"`
-	ReplenishCount       *int64 `json:"replenishCount,omitempty"`
-	DestinyDoubleEnabled *int64 `json:"destinyDoubleEnabled,omitempty"`
-	DestinyIncome        *int64 `json:"destinyIncome,omitempty"`
-	DoubleDestinyBuff    *int64 `json:"doubleDestinyBuff,omitempty"`
-	DestinyReplenishCost *int64 `json:"destinyReplenishCost,omitempty"`
-	ResumeEnabled        *int64 `json:"resumeEnabled,omitempty"`
-	HostModeEnabled      *int64 `json:"hostModeEnabled,omitempty"`
 }
 
 func jsonOrDefault(raw string) string {
@@ -131,44 +102,6 @@ func parseGroupBuyPoolConfig(raw string) (groupBuyPoolConfig, error) {
 	}
 	if c.PerBetAwardLimit < 0 {
 		return c, fmt.Errorf("perBetAwardLimit 不能为负")
-	}
-	return c, nil
-}
-
-func parseMemoryMatchPoolConfig(raw string) (memoryMatchPoolConfig, error) {
-	var c memoryMatchPoolConfig
-	if err := json.Unmarshal([]byte(jsonOrDefault(raw)), &c); err != nil {
-		return c, err
-	}
-	if c.WalletKind == 0 {
-		c.WalletKind = 1
-	}
-	if c.DeckStrategy == 0 {
-		c.DeckStrategy = 1
-	}
-	if c.ExactAttemptLimit == 0 {
-		c.ExactAttemptLimit = 32
-	}
-	if c.DefaultFacePresetId == 0 {
-		c.DefaultFacePresetId = 1
-	}
-	if c.DefaultBackPresetId == 0 {
-		c.DefaultBackPresetId = 1
-	}
-	if c.RoundsPerPurchase < 1 || c.RoundsPerPurchase > 100 {
-		return c, fmt.Errorf("roundsPerPurchase 必须在 1..100")
-	}
-	if c.MaxPairCount < 1 || c.MaxPairCount > 27 {
-		return c, fmt.Errorf("maxPairCount 必须在 1..27")
-	}
-	if c.DeckStrategy == 1 && len(c.PatternWeights) != 9 {
-		return c, fmt.Errorf("patternWeights 必须是 9 个权重")
-	}
-	if len(c.FacePresets) == 0 || string(c.FacePresets) == "null" {
-		return c, fmt.Errorf("facePresets 必填")
-	}
-	if len(c.BackPresets) == 0 || string(c.BackPresets) == "null" {
-		return c, fmt.Errorf("backPresets 必填")
 	}
 	return c, nil
 }
@@ -265,7 +198,7 @@ func validatePlayPoolDraft(in *play.CreatePlayPoolDraftReq) error {
 	case "groupbuy":
 		return validateGroupBuyPool(in)
 	case "memorymatch":
-		return validateMemoryMatchPool(in)
+		return modeMemoryMatch.Validate(in)
 	}
 	return nil
 }
@@ -479,78 +412,6 @@ func validateGroupBuyPool(in *play.CreatePlayPoolDraftReq) error {
 			}
 		default:
 			return abortf("拼团不支持 specialKind=%s", p.SpecialKind)
-		}
-	}
-	return nil
-}
-
-func validateMemoryMatchExtRules(cfg memoryMatchPoolConfig) error {
-	if cfg.InitialHandSize != nil && (*cfg.InitialHandSize < 1 || *cfg.InitialHandSize > 9) {
-		return fmt.Errorf("initialHandSize 必须在 1..9（牌桌最多 9 格）")
-	}
-	if cfg.PairSize != nil && (*cfg.PairSize < 2 || *cfg.PairSize > 6) {
-		return fmt.Errorf("pairSize 必须在 2..6")
-	}
-	if cfg.ReplenishCount != nil && (*cfg.ReplenishCount < 0 || *cfg.ReplenishCount > 54) {
-		return fmt.Errorf("replenishCount 必须在 0..54")
-	}
-	for name, value := range map[string]*int64{
-		"destinyIncome":        cfg.DestinyIncome,
-		"doubleDestinyBuff":    cfg.DoubleDestinyBuff,
-		"destinyReplenishCost": cfg.DestinyReplenishCost,
-	} {
-		if value != nil && *value < 0 {
-			return fmt.Errorf("%s 不能为负", name)
-		}
-	}
-	for name, value := range map[string]*int64{
-		"destinyDoubleEnabled": cfg.DestinyDoubleEnabled,
-		"resumeEnabled":        cfg.ResumeEnabled,
-		"hostModeEnabled":      cfg.HostModeEnabled,
-	} {
-		if value != nil && *value != 0 && *value != 1 {
-			return fmt.Errorf("%s 只能是 0 或 1", name)
-		}
-	}
-	return nil
-}
-
-func validateMemoryMatchPool(in *play.CreatePlayPoolDraftReq) error {
-	cfg, err := parseMemoryMatchPoolConfig(in.ConfigJson)
-	if err != nil {
-		return abortf("记忆翻牌 configJson 非法: %v", err)
-	}
-	if err := validateMemoryMatchExtRules(cfg); err != nil {
-		return abortf("记忆翻牌全局规则非法: %v", err)
-	}
-	pairs := map[int64]bool{}
-	skus := map[int64]bool{}
-	for _, p := range in.Prizes {
-		if p.PrizeType == 3 || p.ChildPoolId > 0 || p.HasParent {
-			return abortf("记忆翻牌奖 %s 不支持子赏/箱子类型", p.Name)
-		}
-		if p.SpecialKind != "" {
-			return abortf("记忆翻牌不支持 specialKind=%s", p.SpecialKind)
-		}
-		if p.PrizeType == 2 && p.SkuId > 0 {
-			if skus[p.SkuId] {
-				return abortf("记忆翻牌同一商品不能重复配置：%s", p.Name)
-			}
-			skus[p.SkuId] = true
-		}
-		maxTarget := cfg.RoundsPerPurchase * cfg.MaxPairCount
-		if p.TargetValue < 0 || p.TargetValue > maxTarget {
-			return abortf("记忆翻牌奖 %s 的 targetValue 必须在 0..%d", p.Name, maxTarget)
-		}
-		if pairs[p.TargetValue] {
-			return abortf("记忆翻牌 targetValue 重复: %d", p.TargetValue)
-		}
-		pairs[p.TargetValue] = true
-		if p.Weight <= 0 {
-			return abortf("记忆翻牌奖 %s 权重必须大于 0", p.Name)
-		}
-		if p.PrizeType == 2 && (p.CashFen > 0 || p.PointsAmount > 0 || p.CouponTemplateNo != "") {
-			return abortf("记忆翻牌实物奖 %s 不能同时配置现金/积分/券", p.Name)
 		}
 	}
 	return nil
