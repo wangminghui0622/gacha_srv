@@ -300,7 +300,13 @@ function openRecords() {
 }
 
 onLoad(async (query) => {
-  const raw = Number(query?.configId ?? query?.poolId ?? 0)
+  let raw = Number(query?.configId ?? query?.poolId ?? 0)
+  // #ifdef H5
+  if (!raw && typeof window !== 'undefined') {
+    const match = window.location.hash.match(/[?&]configId=(\d+)/)
+    if (match) raw = Number(match[1])
+  }
+  // #endif
   if (Number.isFinite(raw) && raw > 0) configId.value = raw
   await loadDetail()
   await Promise.allSettled([loadRecords(), refreshProfile()])
