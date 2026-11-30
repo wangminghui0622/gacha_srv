@@ -65,8 +65,9 @@ func TestPlayPoolLifecycle(t *testing.T) {
 			mode:   "gashapon",
 			config: `{}`,
 			prizes: []*play.PlayPoolPrize{
-				{PrizeIndex: 0, PrizeGrade: "A", PrizeType: 1, Name: "普通奖", Weight: 3, Quantity: 10, IsPrize: true, PointsAmount: 10},
+				{PrizeIndex: 0, PrizeGrade: "C", PrizeType: 1, Name: "C赏", Weight: 3, Quantity: 10, IsPrize: true, PointsAmount: 10},
 				{PrizeIndex: 1, PrizeGrade: "Last", PrizeType: 1, Name: "Last赏", SpecialKind: "LAST", Weight: 1, Quantity: 1, IsPrize: true, CashFen: 100},
+				{PrizeIndex: 2, PrizeGrade: "Lucky", PrizeType: 1, Name: "阶段Lucky", SpecialKind: "LUCKY", TargetValue: 1, Weight: 1, Quantity: 1, IsPrize: true, PointsAmount: 50},
 			},
 			table: "gashapon_configs",
 		},
@@ -124,6 +125,9 @@ func TestPlayPoolLifecycle(t *testing.T) {
 			}
 			assertRuntimeStatus(t, ctx, db, tc.table, poolID, 1, "publish")
 			assertInList(t, ctx, cli, poolID, true, "publish")
+			if tc.mode == "gashapon" {
+				assertGashaponDetail(t, ctx, cli, poolID)
+			}
 
 			if _, err := cli.RetirePlayPool(ctx, &play.RetirePlayPoolReq{PoolId: poolID}); err != nil {
 				t.Fatalf("retire: %v", err)
@@ -252,5 +256,31 @@ func assertHistoryOperator(t *testing.T, ctx context.Context, cli play.PlayClien
 		if item.OperatorId != want {
 			t.Fatalf("history %s operator=%d want %d", item.Action, item.OperatorId, want)
 		}
+	}
+}
+
+func assertGashaponDetail(t *testing.T, ctx context.Context, cli play.PlayClient, poolID int64) {
+	t.Helper()
+	resp, err := cli.GetGashapon(ctx, &play.GetGashaponReq{ConfigId: poolID})
+	if err != nil {
+		t.Fatalf("get gashapon: %v", err)
+	}
+	if len(resp.Prizes) != 1 || resp.Prizes[0].PrizeGrade != "C" || resp.Prizes[0].Name != "C赏" {
+		t.Fatalf("gashapon regular prizes = %+v", resp.Prizes)
+	}
+	var lucky *play.GashaponSpecialPrizeItem
+	for _, p := range resp.SpecialPrizes {
+		if p.SpecialKind == "LUCKY" {
+			lucky = p
+		}
+	}
+	if lucky == nil {
+		t.Fatal("gashapon LUCKY prize missing")
+	}
+	if lucky.Name != "阶段Lucky" || lucky.PrizeGrade != "Lucky" {
+		t.Fatalf("lucky name/grade = %q/%q", lucky.Name, lucky.PrizeGrade)
+	}
+	if lucky.StageStart != 1 || lucky.StageEnd != 10 {
+		t.Fatalf("lucky stage range = %d..%d want 1..10", lucky.StageStart, lucky.StageEnd)
 	}
 }

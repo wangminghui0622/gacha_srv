@@ -65,6 +65,9 @@ func Materialize(db *gorm.DB, pool *playpool.Pool) error {
 		CouponTemplateNo string `json:"coupon_template_no"`
 		SkuId            int64  `json:"sku_id,omitempty"`
 		ItemName         string `json:"item_name,omitempty"`
+		Name             string `json:"name,omitempty"`
+		PrizeGrade       string `json:"prize_grade,omitempty"`
+		ImageUrl         string `json:"image_url,omitempty"`
 		Quantity         int32  `json:"quantity"`
 		StageOrder       int32  `json:"stage_order"`
 	}
@@ -93,6 +96,9 @@ func Materialize(db *gorm.DB, pool *playpool.Pool) error {
 				CouponTemplateNo: p.CouponTemplateNo,
 				SkuId:            p.SkuID,
 				ItemName:         itemName,
+				Name:             p.Name,
+				PrizeGrade:       p.PrizeGrade,
+				ImageUrl:         p.ImageURL,
 				Quantity:         int32(p.Quantity),
 				StageOrder:       stage,
 			})

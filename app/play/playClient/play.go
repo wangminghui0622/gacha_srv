@@ -45,6 +45,7 @@ type (
 	FullCarRecordItem                  = play.FullCarRecordItem
 	FullCarSeatItem                    = play.FullCarSeatItem
 	GashaponEntryOutcome               = play.GashaponEntryOutcome
+	GashaponPrizeItem                  = play.GashaponPrizeItem
 	GashaponRecordItem                 = play.GashaponRecordItem
 	GashaponSpecialPrizeItem           = play.GashaponSpecialPrizeItem
 	GetCollectionSetDataReq            = play.GetCollectionSetDataReq

@@ -5239,6 +5239,11 @@ type GashaponSpecialPrizeItem struct {
 	Sent          int64                  `protobuf:"varint,4,opt,name=sent,proto3" json:"sent,omitempty"`             // 已发数量
 	StageOrder    int64                  `protobuf:"varint,5,opt,name=stageOrder,proto3" json:"stageOrder,omitempty"` // 0=不分阶段（LUCKY 专用）
 	Prize         *PrizeItem             `protobuf:"bytes,6,opt,name=prize,proto3" json:"prize,omitempty"`
+	Name          string                 `protobuf:"bytes,7,opt,name=name,proto3" json:"name,omitempty"`
+	PrizeGrade    string                 `protobuf:"bytes,8,opt,name=prizeGrade,proto3" json:"prizeGrade,omitempty"`
+	ImageUrl      string                 `protobuf:"bytes,9,opt,name=imageUrl,proto3" json:"imageUrl,omitempty"`
+	StageStart    int64                  `protobuf:"varint,10,opt,name=stageStart,proto3" json:"stageStart,omitempty"` // LUCKY 阶段票据区间起点（含）
+	StageEnd      int64                  `protobuf:"varint,11,opt,name=stageEnd,proto3" json:"stageEnd,omitempty"`     // LUCKY 阶段票据区间终点（含）
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5315,6 +5320,142 @@ func (x *GashaponSpecialPrizeItem) GetPrize() *PrizeItem {
 	return nil
 }
 
+func (x *GashaponSpecialPrizeItem) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GashaponSpecialPrizeItem) GetPrizeGrade() string {
+	if x != nil {
+		return x.PrizeGrade
+	}
+	return ""
+}
+
+func (x *GashaponSpecialPrizeItem) GetImageUrl() string {
+	if x != nil {
+		return x.ImageUrl
+	}
+	return ""
+}
+
+func (x *GashaponSpecialPrizeItem) GetStageStart() int64 {
+	if x != nil {
+		return x.StageStart
+	}
+	return 0
+}
+
+func (x *GashaponSpecialPrizeItem) GetStageEnd() int64 {
+	if x != nil {
+		return x.StageEnd
+	}
+	return 0
+}
+
+// GashaponPrizeItem 普通赏展示（奖品概览）。
+type GashaponPrizeItem struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PrizeIndex    int64                  `protobuf:"varint,1,opt,name=prizeIndex,proto3" json:"prizeIndex,omitempty"`
+	PrizeGrade    string                 `protobuf:"bytes,2,opt,name=prizeGrade,proto3" json:"prizeGrade,omitempty"`
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	Quantity      int64                  `protobuf:"varint,4,opt,name=quantity,proto3" json:"quantity,omitempty"`
+	Weight        int64                  `protobuf:"varint,5,opt,name=weight,proto3" json:"weight,omitempty"`
+	IsPrize       bool                   `protobuf:"varint,6,opt,name=isPrize,proto3" json:"isPrize,omitempty"`
+	ImageUrl      string                 `protobuf:"bytes,7,opt,name=imageUrl,proto3" json:"imageUrl,omitempty"`
+	Prize         *PrizeItem             `protobuf:"bytes,8,opt,name=prize,proto3" json:"prize,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GashaponPrizeItem) Reset() {
+	*x = GashaponPrizeItem{}
+	mi := &file_play_proto_msgTypes[74]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GashaponPrizeItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GashaponPrizeItem) ProtoMessage() {}
+
+func (x *GashaponPrizeItem) ProtoReflect() protoreflect.Message {
+	mi := &file_play_proto_msgTypes[74]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GashaponPrizeItem.ProtoReflect.Descriptor instead.
+func (*GashaponPrizeItem) Descriptor() ([]byte, []int) {
+	return file_play_proto_rawDescGZIP(), []int{74}
+}
+
+func (x *GashaponPrizeItem) GetPrizeIndex() int64 {
+	if x != nil {
+		return x.PrizeIndex
+	}
+	return 0
+}
+
+func (x *GashaponPrizeItem) GetPrizeGrade() string {
+	if x != nil {
+		return x.PrizeGrade
+	}
+	return ""
+}
+
+func (x *GashaponPrizeItem) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GashaponPrizeItem) GetQuantity() int64 {
+	if x != nil {
+		return x.Quantity
+	}
+	return 0
+}
+
+func (x *GashaponPrizeItem) GetWeight() int64 {
+	if x != nil {
+		return x.Weight
+	}
+	return 0
+}
+
+func (x *GashaponPrizeItem) GetIsPrize() bool {
+	if x != nil {
+		return x.IsPrize
+	}
+	return false
+}
+
+func (x *GashaponPrizeItem) GetImageUrl() string {
+	if x != nil {
+		return x.ImageUrl
+	}
+	return ""
+}
+
+func (x *GashaponPrizeItem) GetPrize() *PrizeItem {
+	if x != nil {
+		return x.Prize
+	}
+	return nil
+}
+
 // GashaponEntryOutcome regular 奖结果（谢谢参与 kind 无法用 PrizeItem 表达，单独结构）
 type GashaponEntryOutcome struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -5327,7 +5468,7 @@ type GashaponEntryOutcome struct {
 
 func (x *GashaponEntryOutcome) Reset() {
 	*x = GashaponEntryOutcome{}
-	mi := &file_play_proto_msgTypes[74]
+	mi := &file_play_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5339,7 +5480,7 @@ func (x *GashaponEntryOutcome) String() string {
 func (*GashaponEntryOutcome) ProtoMessage() {}
 
 func (x *GashaponEntryOutcome) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[74]
+	mi := &file_play_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5352,7 +5493,7 @@ func (x *GashaponEntryOutcome) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GashaponEntryOutcome.ProtoReflect.Descriptor instead.
 func (*GashaponEntryOutcome) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{74}
+	return file_play_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *GashaponEntryOutcome) GetName() string {
@@ -5385,7 +5526,7 @@ type GetGashaponReq struct {
 
 func (x *GetGashaponReq) Reset() {
 	*x = GetGashaponReq{}
-	mi := &file_play_proto_msgTypes[75]
+	mi := &file_play_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5397,7 +5538,7 @@ func (x *GetGashaponReq) String() string {
 func (*GetGashaponReq) ProtoMessage() {}
 
 func (x *GetGashaponReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[75]
+	mi := &file_play_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5410,7 +5551,7 @@ func (x *GetGashaponReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGashaponReq.ProtoReflect.Descriptor instead.
 func (*GetGashaponReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{75}
+	return file_play_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *GetGashaponReq) GetConfigId() int64 {
@@ -5430,13 +5571,14 @@ type GetGashaponResp struct {
 	Participants     int64                       `protobuf:"varint,6,opt,name=participants,proto3" json:"participants,omitempty"` // 参与人数（去重）
 	Status           int64                       `protobuf:"varint,7,opt,name=status,proto3" json:"status,omitempty"`             // 1 OPEN 2 SETTLED
 	SpecialPrizes    []*GashaponSpecialPrizeItem `protobuf:"bytes,8,rep,name=specialPrizes,proto3" json:"specialPrizes,omitempty"`
+	Prizes           []*GashaponPrizeItem        `protobuf:"bytes,9,rep,name=prizes,proto3" json:"prizes,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
 
 func (x *GetGashaponResp) Reset() {
 	*x = GetGashaponResp{}
-	mi := &file_play_proto_msgTypes[76]
+	mi := &file_play_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5448,7 +5590,7 @@ func (x *GetGashaponResp) String() string {
 func (*GetGashaponResp) ProtoMessage() {}
 
 func (x *GetGashaponResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[76]
+	mi := &file_play_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5461,7 +5603,7 @@ func (x *GetGashaponResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGashaponResp.ProtoReflect.Descriptor instead.
 func (*GetGashaponResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{76}
+	return file_play_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *GetGashaponResp) GetConfigId() int64 {
@@ -5520,6 +5662,13 @@ func (x *GetGashaponResp) GetSpecialPrizes() []*GashaponSpecialPrizeItem {
 	return nil
 }
 
+func (x *GetGashaponResp) GetPrizes() []*GashaponPrizeItem {
+	if x != nil {
+		return x.Prizes
+	}
+	return nil
+}
+
 // LockGashaponReq / ReleaseGashaponReq 字段号对齐（DTM 补偿透传正向载荷字节）
 type LockGashaponReq struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -5535,7 +5684,7 @@ type LockGashaponReq struct {
 
 func (x *LockGashaponReq) Reset() {
 	*x = LockGashaponReq{}
-	mi := &file_play_proto_msgTypes[77]
+	mi := &file_play_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5547,7 +5696,7 @@ func (x *LockGashaponReq) String() string {
 func (*LockGashaponReq) ProtoMessage() {}
 
 func (x *LockGashaponReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[77]
+	mi := &file_play_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5560,7 +5709,7 @@ func (x *LockGashaponReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LockGashaponReq.ProtoReflect.Descriptor instead.
 func (*LockGashaponReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{77}
+	return file_play_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *LockGashaponReq) GetRequestId() string {
@@ -5615,7 +5764,7 @@ type LockGashaponResp struct {
 
 func (x *LockGashaponResp) Reset() {
 	*x = LockGashaponResp{}
-	mi := &file_play_proto_msgTypes[78]
+	mi := &file_play_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5627,7 +5776,7 @@ func (x *LockGashaponResp) String() string {
 func (*LockGashaponResp) ProtoMessage() {}
 
 func (x *LockGashaponResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[78]
+	mi := &file_play_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5640,7 +5789,7 @@ func (x *LockGashaponResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LockGashaponResp.ProtoReflect.Descriptor instead.
 func (*LockGashaponResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{78}
+	return file_play_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *LockGashaponResp) GetCount() int64 {
@@ -5671,7 +5820,7 @@ type ReleaseGashaponReq struct {
 
 func (x *ReleaseGashaponReq) Reset() {
 	*x = ReleaseGashaponReq{}
-	mi := &file_play_proto_msgTypes[79]
+	mi := &file_play_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5683,7 +5832,7 @@ func (x *ReleaseGashaponReq) String() string {
 func (*ReleaseGashaponReq) ProtoMessage() {}
 
 func (x *ReleaseGashaponReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[79]
+	mi := &file_play_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5696,7 +5845,7 @@ func (x *ReleaseGashaponReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseGashaponReq.ProtoReflect.Descriptor instead.
 func (*ReleaseGashaponReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{79}
+	return file_play_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *ReleaseGashaponReq) GetRequestId() string {
@@ -5751,7 +5900,7 @@ type ReleaseGashaponResp struct {
 
 func (x *ReleaseGashaponResp) Reset() {
 	*x = ReleaseGashaponResp{}
-	mi := &file_play_proto_msgTypes[80]
+	mi := &file_play_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5763,7 +5912,7 @@ func (x *ReleaseGashaponResp) String() string {
 func (*ReleaseGashaponResp) ProtoMessage() {}
 
 func (x *ReleaseGashaponResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[80]
+	mi := &file_play_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5776,7 +5925,7 @@ func (x *ReleaseGashaponResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseGashaponResp.ProtoReflect.Descriptor instead.
 func (*ReleaseGashaponResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{80}
+	return file_play_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *ReleaseGashaponResp) GetCount() int64 {
@@ -5806,7 +5955,7 @@ type SettleGashaponReq struct {
 
 func (x *SettleGashaponReq) Reset() {
 	*x = SettleGashaponReq{}
-	mi := &file_play_proto_msgTypes[81]
+	mi := &file_play_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5818,7 +5967,7 @@ func (x *SettleGashaponReq) String() string {
 func (*SettleGashaponReq) ProtoMessage() {}
 
 func (x *SettleGashaponReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[81]
+	mi := &file_play_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5831,7 +5980,7 @@ func (x *SettleGashaponReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SettleGashaponReq.ProtoReflect.Descriptor instead.
 func (*SettleGashaponReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{81}
+	return file_play_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *SettleGashaponReq) GetRequestId() string {
@@ -5882,7 +6031,7 @@ type SettleGashaponResp struct {
 
 func (x *SettleGashaponResp) Reset() {
 	*x = SettleGashaponResp{}
-	mi := &file_play_proto_msgTypes[82]
+	mi := &file_play_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5894,7 +6043,7 @@ func (x *SettleGashaponResp) String() string {
 func (*SettleGashaponResp) ProtoMessage() {}
 
 func (x *SettleGashaponResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[82]
+	mi := &file_play_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5907,7 +6056,7 @@ func (x *SettleGashaponResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SettleGashaponResp.ProtoReflect.Descriptor instead.
 func (*SettleGashaponResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{82}
+	return file_play_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *SettleGashaponResp) GetRecordId() int64 {
@@ -5956,7 +6105,7 @@ type GrantGashaponPrizesReq struct {
 
 func (x *GrantGashaponPrizesReq) Reset() {
 	*x = GrantGashaponPrizesReq{}
-	mi := &file_play_proto_msgTypes[83]
+	mi := &file_play_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5968,7 +6117,7 @@ func (x *GrantGashaponPrizesReq) String() string {
 func (*GrantGashaponPrizesReq) ProtoMessage() {}
 
 func (x *GrantGashaponPrizesReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[83]
+	mi := &file_play_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5981,7 +6130,7 @@ func (x *GrantGashaponPrizesReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrantGashaponPrizesReq.ProtoReflect.Descriptor instead.
 func (*GrantGashaponPrizesReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{83}
+	return file_play_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *GrantGashaponPrizesReq) GetRequestId() string {
@@ -6014,7 +6163,7 @@ type GrantGashaponPrizesResp struct {
 
 func (x *GrantGashaponPrizesResp) Reset() {
 	*x = GrantGashaponPrizesResp{}
-	mi := &file_play_proto_msgTypes[84]
+	mi := &file_play_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6026,7 +6175,7 @@ func (x *GrantGashaponPrizesResp) String() string {
 func (*GrantGashaponPrizesResp) ProtoMessage() {}
 
 func (x *GrantGashaponPrizesResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[84]
+	mi := &file_play_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6039,7 +6188,7 @@ func (x *GrantGashaponPrizesResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrantGashaponPrizesResp.ProtoReflect.Descriptor instead.
 func (*GrantGashaponPrizesResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{84}
+	return file_play_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *GrantGashaponPrizesResp) GetStatus() string {
@@ -6061,7 +6210,7 @@ type ListGashaponRecordsReq struct {
 
 func (x *ListGashaponRecordsReq) Reset() {
 	*x = ListGashaponRecordsReq{}
-	mi := &file_play_proto_msgTypes[85]
+	mi := &file_play_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6073,7 +6222,7 @@ func (x *ListGashaponRecordsReq) String() string {
 func (*ListGashaponRecordsReq) ProtoMessage() {}
 
 func (x *ListGashaponRecordsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[85]
+	mi := &file_play_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6086,7 +6235,7 @@ func (x *ListGashaponRecordsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGashaponRecordsReq.ProtoReflect.Descriptor instead.
 func (*ListGashaponRecordsReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{85}
+	return file_play_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *ListGashaponRecordsReq) GetUserId() int64 {
@@ -6133,7 +6282,7 @@ type GashaponRecordItem struct {
 
 func (x *GashaponRecordItem) Reset() {
 	*x = GashaponRecordItem{}
-	mi := &file_play_proto_msgTypes[86]
+	mi := &file_play_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6145,7 +6294,7 @@ func (x *GashaponRecordItem) String() string {
 func (*GashaponRecordItem) ProtoMessage() {}
 
 func (x *GashaponRecordItem) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[86]
+	mi := &file_play_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6158,7 +6307,7 @@ func (x *GashaponRecordItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GashaponRecordItem.ProtoReflect.Descriptor instead.
 func (*GashaponRecordItem) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{86}
+	return file_play_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *GashaponRecordItem) GetRecordId() int64 {
@@ -6227,7 +6376,7 @@ type ListGashaponRecordsResp struct {
 
 func (x *ListGashaponRecordsResp) Reset() {
 	*x = ListGashaponRecordsResp{}
-	mi := &file_play_proto_msgTypes[87]
+	mi := &file_play_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6239,7 +6388,7 @@ func (x *ListGashaponRecordsResp) String() string {
 func (*ListGashaponRecordsResp) ProtoMessage() {}
 
 func (x *ListGashaponRecordsResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[87]
+	mi := &file_play_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6252,7 +6401,7 @@ func (x *ListGashaponRecordsResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGashaponRecordsResp.ProtoReflect.Descriptor instead.
 func (*ListGashaponRecordsResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{87}
+	return file_play_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *ListGashaponRecordsResp) GetItems() []*GashaponRecordItem {
@@ -6280,7 +6429,7 @@ type AssignGashaponLuckyUserReq struct {
 
 func (x *AssignGashaponLuckyUserReq) Reset() {
 	*x = AssignGashaponLuckyUserReq{}
-	mi := &file_play_proto_msgTypes[88]
+	mi := &file_play_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6292,7 +6441,7 @@ func (x *AssignGashaponLuckyUserReq) String() string {
 func (*AssignGashaponLuckyUserReq) ProtoMessage() {}
 
 func (x *AssignGashaponLuckyUserReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[88]
+	mi := &file_play_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6305,7 +6454,7 @@ func (x *AssignGashaponLuckyUserReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AssignGashaponLuckyUserReq.ProtoReflect.Descriptor instead.
 func (*AssignGashaponLuckyUserReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{88}
+	return file_play_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *AssignGashaponLuckyUserReq) GetConfigId() int64 {
@@ -6338,7 +6487,7 @@ type AssignGashaponLuckyUserResp struct {
 
 func (x *AssignGashaponLuckyUserResp) Reset() {
 	*x = AssignGashaponLuckyUserResp{}
-	mi := &file_play_proto_msgTypes[89]
+	mi := &file_play_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6350,7 +6499,7 @@ func (x *AssignGashaponLuckyUserResp) String() string {
 func (*AssignGashaponLuckyUserResp) ProtoMessage() {}
 
 func (x *AssignGashaponLuckyUserResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[89]
+	mi := &file_play_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6363,7 +6512,7 @@ func (x *AssignGashaponLuckyUserResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AssignGashaponLuckyUserResp.ProtoReflect.Descriptor instead.
 func (*AssignGashaponLuckyUserResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{89}
+	return file_play_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *AssignGashaponLuckyUserResp) GetStatus() string {
@@ -6389,7 +6538,7 @@ type ComboChainSharedPrizeItem struct {
 
 func (x *ComboChainSharedPrizeItem) Reset() {
 	*x = ComboChainSharedPrizeItem{}
-	mi := &file_play_proto_msgTypes[90]
+	mi := &file_play_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6401,7 +6550,7 @@ func (x *ComboChainSharedPrizeItem) String() string {
 func (*ComboChainSharedPrizeItem) ProtoMessage() {}
 
 func (x *ComboChainSharedPrizeItem) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[90]
+	mi := &file_play_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6414,7 +6563,7 @@ func (x *ComboChainSharedPrizeItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ComboChainSharedPrizeItem.ProtoReflect.Descriptor instead.
 func (*ComboChainSharedPrizeItem) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{90}
+	return file_play_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *ComboChainSharedPrizeItem) GetKind() string {
@@ -6476,7 +6625,7 @@ type GetComboChainReq struct {
 
 func (x *GetComboChainReq) Reset() {
 	*x = GetComboChainReq{}
-	mi := &file_play_proto_msgTypes[91]
+	mi := &file_play_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6488,7 +6637,7 @@ func (x *GetComboChainReq) String() string {
 func (*GetComboChainReq) ProtoMessage() {}
 
 func (x *GetComboChainReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[91]
+	mi := &file_play_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6501,7 +6650,7 @@ func (x *GetComboChainReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetComboChainReq.ProtoReflect.Descriptor instead.
 func (*GetComboChainReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{91}
+	return file_play_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *GetComboChainReq) GetConfigId() int64 {
@@ -6539,7 +6688,7 @@ type GetComboChainResp struct {
 
 func (x *GetComboChainResp) Reset() {
 	*x = GetComboChainResp{}
-	mi := &file_play_proto_msgTypes[92]
+	mi := &file_play_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6551,7 +6700,7 @@ func (x *GetComboChainResp) String() string {
 func (*GetComboChainResp) ProtoMessage() {}
 
 func (x *GetComboChainResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[92]
+	mi := &file_play_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6564,7 +6713,7 @@ func (x *GetComboChainResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetComboChainResp.ProtoReflect.Descriptor instead.
 func (*GetComboChainResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{92}
+	return file_play_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *GetComboChainResp) GetConfigId() int64 {
@@ -6672,7 +6821,7 @@ type LockComboChainReq struct {
 
 func (x *LockComboChainReq) Reset() {
 	*x = LockComboChainReq{}
-	mi := &file_play_proto_msgTypes[93]
+	mi := &file_play_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6684,7 +6833,7 @@ func (x *LockComboChainReq) String() string {
 func (*LockComboChainReq) ProtoMessage() {}
 
 func (x *LockComboChainReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[93]
+	mi := &file_play_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6697,7 +6846,7 @@ func (x *LockComboChainReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LockComboChainReq.ProtoReflect.Descriptor instead.
 func (*LockComboChainReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{93}
+	return file_play_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *LockComboChainReq) GetRequestId() string {
@@ -6744,7 +6893,7 @@ type LockComboChainResp struct {
 
 func (x *LockComboChainResp) Reset() {
 	*x = LockComboChainResp{}
-	mi := &file_play_proto_msgTypes[94]
+	mi := &file_play_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6756,7 +6905,7 @@ func (x *LockComboChainResp) String() string {
 func (*LockComboChainResp) ProtoMessage() {}
 
 func (x *LockComboChainResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[94]
+	mi := &file_play_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6769,7 +6918,7 @@ func (x *LockComboChainResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LockComboChainResp.ProtoReflect.Descriptor instead.
 func (*LockComboChainResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{94}
+	return file_play_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *LockComboChainResp) GetStatus() string {
@@ -6792,7 +6941,7 @@ type ReleaseComboChainReq struct {
 
 func (x *ReleaseComboChainReq) Reset() {
 	*x = ReleaseComboChainReq{}
-	mi := &file_play_proto_msgTypes[95]
+	mi := &file_play_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6804,7 +6953,7 @@ func (x *ReleaseComboChainReq) String() string {
 func (*ReleaseComboChainReq) ProtoMessage() {}
 
 func (x *ReleaseComboChainReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[95]
+	mi := &file_play_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6817,7 +6966,7 @@ func (x *ReleaseComboChainReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseComboChainReq.ProtoReflect.Descriptor instead.
 func (*ReleaseComboChainReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{95}
+	return file_play_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *ReleaseComboChainReq) GetRequestId() string {
@@ -6864,7 +7013,7 @@ type ReleaseComboChainResp struct {
 
 func (x *ReleaseComboChainResp) Reset() {
 	*x = ReleaseComboChainResp{}
-	mi := &file_play_proto_msgTypes[96]
+	mi := &file_play_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6876,7 +7025,7 @@ func (x *ReleaseComboChainResp) String() string {
 func (*ReleaseComboChainResp) ProtoMessage() {}
 
 func (x *ReleaseComboChainResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[96]
+	mi := &file_play_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6889,7 +7038,7 @@ func (x *ReleaseComboChainResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseComboChainResp.ProtoReflect.Descriptor instead.
 func (*ReleaseComboChainResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{96}
+	return file_play_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *ReleaseComboChainResp) GetStatus() string {
@@ -6911,7 +7060,7 @@ type SettleComboChainReq struct {
 
 func (x *SettleComboChainReq) Reset() {
 	*x = SettleComboChainReq{}
-	mi := &file_play_proto_msgTypes[97]
+	mi := &file_play_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6923,7 +7072,7 @@ func (x *SettleComboChainReq) String() string {
 func (*SettleComboChainReq) ProtoMessage() {}
 
 func (x *SettleComboChainReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[97]
+	mi := &file_play_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6936,7 +7085,7 @@ func (x *SettleComboChainReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SettleComboChainReq.ProtoReflect.Descriptor instead.
 func (*SettleComboChainReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{97}
+	return file_play_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *SettleComboChainReq) GetRequestId() string {
@@ -6979,7 +7128,7 @@ type SettleComboChainResp struct {
 
 func (x *SettleComboChainResp) Reset() {
 	*x = SettleComboChainResp{}
-	mi := &file_play_proto_msgTypes[98]
+	mi := &file_play_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6991,7 +7140,7 @@ func (x *SettleComboChainResp) String() string {
 func (*SettleComboChainResp) ProtoMessage() {}
 
 func (x *SettleComboChainResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[98]
+	mi := &file_play_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7004,7 +7153,7 @@ func (x *SettleComboChainResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SettleComboChainResp.ProtoReflect.Descriptor instead.
 func (*SettleComboChainResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{98}
+	return file_play_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *SettleComboChainResp) GetRecordId() int64 {
@@ -7046,7 +7195,7 @@ type GrantComboChainPrizesReq struct {
 
 func (x *GrantComboChainPrizesReq) Reset() {
 	*x = GrantComboChainPrizesReq{}
-	mi := &file_play_proto_msgTypes[99]
+	mi := &file_play_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7058,7 +7207,7 @@ func (x *GrantComboChainPrizesReq) String() string {
 func (*GrantComboChainPrizesReq) ProtoMessage() {}
 
 func (x *GrantComboChainPrizesReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[99]
+	mi := &file_play_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7071,7 +7220,7 @@ func (x *GrantComboChainPrizesReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrantComboChainPrizesReq.ProtoReflect.Descriptor instead.
 func (*GrantComboChainPrizesReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{99}
+	return file_play_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *GrantComboChainPrizesReq) GetRequestId() string {
@@ -7104,7 +7253,7 @@ type GrantComboChainPrizesResp struct {
 
 func (x *GrantComboChainPrizesResp) Reset() {
 	*x = GrantComboChainPrizesResp{}
-	mi := &file_play_proto_msgTypes[100]
+	mi := &file_play_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7116,7 +7265,7 @@ func (x *GrantComboChainPrizesResp) String() string {
 func (*GrantComboChainPrizesResp) ProtoMessage() {}
 
 func (x *GrantComboChainPrizesResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[100]
+	mi := &file_play_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7129,7 +7278,7 @@ func (x *GrantComboChainPrizesResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrantComboChainPrizesResp.ProtoReflect.Descriptor instead.
 func (*GrantComboChainPrizesResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{100}
+	return file_play_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *GrantComboChainPrizesResp) GetStatus() string {
@@ -7151,7 +7300,7 @@ type ListComboChainRecordsReq struct {
 
 func (x *ListComboChainRecordsReq) Reset() {
 	*x = ListComboChainRecordsReq{}
-	mi := &file_play_proto_msgTypes[101]
+	mi := &file_play_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7163,7 +7312,7 @@ func (x *ListComboChainRecordsReq) String() string {
 func (*ListComboChainRecordsReq) ProtoMessage() {}
 
 func (x *ListComboChainRecordsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[101]
+	mi := &file_play_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7176,7 +7325,7 @@ func (x *ListComboChainRecordsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListComboChainRecordsReq.ProtoReflect.Descriptor instead.
 func (*ListComboChainRecordsReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{101}
+	return file_play_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *ListComboChainRecordsReq) GetUserId() int64 {
@@ -7223,7 +7372,7 @@ type ComboChainRecordItem struct {
 
 func (x *ComboChainRecordItem) Reset() {
 	*x = ComboChainRecordItem{}
-	mi := &file_play_proto_msgTypes[102]
+	mi := &file_play_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7235,7 +7384,7 @@ func (x *ComboChainRecordItem) String() string {
 func (*ComboChainRecordItem) ProtoMessage() {}
 
 func (x *ComboChainRecordItem) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[102]
+	mi := &file_play_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7248,7 +7397,7 @@ func (x *ComboChainRecordItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ComboChainRecordItem.ProtoReflect.Descriptor instead.
 func (*ComboChainRecordItem) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{102}
+	return file_play_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *ComboChainRecordItem) GetRecordId() int64 {
@@ -7317,7 +7466,7 @@ type ListComboChainRecordsResp struct {
 
 func (x *ListComboChainRecordsResp) Reset() {
 	*x = ListComboChainRecordsResp{}
-	mi := &file_play_proto_msgTypes[103]
+	mi := &file_play_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7329,7 +7478,7 @@ func (x *ListComboChainRecordsResp) String() string {
 func (*ListComboChainRecordsResp) ProtoMessage() {}
 
 func (x *ListComboChainRecordsResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[103]
+	mi := &file_play_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7342,7 +7491,7 @@ func (x *ListComboChainRecordsResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListComboChainRecordsResp.ProtoReflect.Descriptor instead.
 func (*ListComboChainRecordsResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{103}
+	return file_play_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *ListComboChainRecordsResp) GetItems() []*ComboChainRecordItem {
@@ -7372,7 +7521,7 @@ type GroupBuyLuckyPrizeItem struct {
 
 func (x *GroupBuyLuckyPrizeItem) Reset() {
 	*x = GroupBuyLuckyPrizeItem{}
-	mi := &file_play_proto_msgTypes[104]
+	mi := &file_play_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7384,7 +7533,7 @@ func (x *GroupBuyLuckyPrizeItem) String() string {
 func (*GroupBuyLuckyPrizeItem) ProtoMessage() {}
 
 func (x *GroupBuyLuckyPrizeItem) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[104]
+	mi := &file_play_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7397,7 +7546,7 @@ func (x *GroupBuyLuckyPrizeItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GroupBuyLuckyPrizeItem.ProtoReflect.Descriptor instead.
 func (*GroupBuyLuckyPrizeItem) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{104}
+	return file_play_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *GroupBuyLuckyPrizeItem) GetPrizeIndex() int64 {
@@ -7438,7 +7587,7 @@ type GetGroupBuyReq struct {
 
 func (x *GetGroupBuyReq) Reset() {
 	*x = GetGroupBuyReq{}
-	mi := &file_play_proto_msgTypes[105]
+	mi := &file_play_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7450,7 +7599,7 @@ func (x *GetGroupBuyReq) String() string {
 func (*GetGroupBuyReq) ProtoMessage() {}
 
 func (x *GetGroupBuyReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[105]
+	mi := &file_play_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7463,7 +7612,7 @@ func (x *GetGroupBuyReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGroupBuyReq.ProtoReflect.Descriptor instead.
 func (*GetGroupBuyReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{105}
+	return file_play_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *GetGroupBuyReq) GetConfigId() int64 {
@@ -7498,7 +7647,7 @@ type GetGroupBuyResp struct {
 
 func (x *GetGroupBuyResp) Reset() {
 	*x = GetGroupBuyResp{}
-	mi := &file_play_proto_msgTypes[106]
+	mi := &file_play_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7510,7 +7659,7 @@ func (x *GetGroupBuyResp) String() string {
 func (*GetGroupBuyResp) ProtoMessage() {}
 
 func (x *GetGroupBuyResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[106]
+	mi := &file_play_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7523,7 +7672,7 @@ func (x *GetGroupBuyResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGroupBuyResp.ProtoReflect.Descriptor instead.
 func (*GetGroupBuyResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{106}
+	return file_play_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *GetGroupBuyResp) GetConfigId() int64 {
@@ -7611,7 +7760,7 @@ type LockGroupBuyReq struct {
 
 func (x *LockGroupBuyReq) Reset() {
 	*x = LockGroupBuyReq{}
-	mi := &file_play_proto_msgTypes[107]
+	mi := &file_play_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7623,7 +7772,7 @@ func (x *LockGroupBuyReq) String() string {
 func (*LockGroupBuyReq) ProtoMessage() {}
 
 func (x *LockGroupBuyReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[107]
+	mi := &file_play_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7636,7 +7785,7 @@ func (x *LockGroupBuyReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LockGroupBuyReq.ProtoReflect.Descriptor instead.
 func (*LockGroupBuyReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{107}
+	return file_play_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *LockGroupBuyReq) GetRequestId() string {
@@ -7691,7 +7840,7 @@ type LockGroupBuyResp struct {
 
 func (x *LockGroupBuyResp) Reset() {
 	*x = LockGroupBuyResp{}
-	mi := &file_play_proto_msgTypes[108]
+	mi := &file_play_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7703,7 +7852,7 @@ func (x *LockGroupBuyResp) String() string {
 func (*LockGroupBuyResp) ProtoMessage() {}
 
 func (x *LockGroupBuyResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[108]
+	mi := &file_play_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7716,7 +7865,7 @@ func (x *LockGroupBuyResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LockGroupBuyResp.ProtoReflect.Descriptor instead.
 func (*LockGroupBuyResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{108}
+	return file_play_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *LockGroupBuyResp) GetCount() int64 {
@@ -7747,7 +7896,7 @@ type ReleaseGroupBuyReq struct {
 
 func (x *ReleaseGroupBuyReq) Reset() {
 	*x = ReleaseGroupBuyReq{}
-	mi := &file_play_proto_msgTypes[109]
+	mi := &file_play_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7759,7 +7908,7 @@ func (x *ReleaseGroupBuyReq) String() string {
 func (*ReleaseGroupBuyReq) ProtoMessage() {}
 
 func (x *ReleaseGroupBuyReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[109]
+	mi := &file_play_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7772,7 +7921,7 @@ func (x *ReleaseGroupBuyReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseGroupBuyReq.ProtoReflect.Descriptor instead.
 func (*ReleaseGroupBuyReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{109}
+	return file_play_proto_rawDescGZIP(), []int{110}
 }
 
 func (x *ReleaseGroupBuyReq) GetRequestId() string {
@@ -7827,7 +7976,7 @@ type ReleaseGroupBuyResp struct {
 
 func (x *ReleaseGroupBuyResp) Reset() {
 	*x = ReleaseGroupBuyResp{}
-	mi := &file_play_proto_msgTypes[110]
+	mi := &file_play_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7839,7 +7988,7 @@ func (x *ReleaseGroupBuyResp) String() string {
 func (*ReleaseGroupBuyResp) ProtoMessage() {}
 
 func (x *ReleaseGroupBuyResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[110]
+	mi := &file_play_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7852,7 +8001,7 @@ func (x *ReleaseGroupBuyResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseGroupBuyResp.ProtoReflect.Descriptor instead.
 func (*ReleaseGroupBuyResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{110}
+	return file_play_proto_rawDescGZIP(), []int{111}
 }
 
 func (x *ReleaseGroupBuyResp) GetCount() int64 {
@@ -7882,7 +8031,7 @@ type SettleGroupBuyReq struct {
 
 func (x *SettleGroupBuyReq) Reset() {
 	*x = SettleGroupBuyReq{}
-	mi := &file_play_proto_msgTypes[111]
+	mi := &file_play_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7894,7 +8043,7 @@ func (x *SettleGroupBuyReq) String() string {
 func (*SettleGroupBuyReq) ProtoMessage() {}
 
 func (x *SettleGroupBuyReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[111]
+	mi := &file_play_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7907,7 +8056,7 @@ func (x *SettleGroupBuyReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SettleGroupBuyReq.ProtoReflect.Descriptor instead.
 func (*SettleGroupBuyReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{111}
+	return file_play_proto_rawDescGZIP(), []int{112}
 }
 
 func (x *SettleGroupBuyReq) GetRequestId() string {
@@ -7957,7 +8106,7 @@ type SettleGroupBuyResp struct {
 
 func (x *SettleGroupBuyResp) Reset() {
 	*x = SettleGroupBuyResp{}
-	mi := &file_play_proto_msgTypes[112]
+	mi := &file_play_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7969,7 +8118,7 @@ func (x *SettleGroupBuyResp) String() string {
 func (*SettleGroupBuyResp) ProtoMessage() {}
 
 func (x *SettleGroupBuyResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[112]
+	mi := &file_play_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7982,7 +8131,7 @@ func (x *SettleGroupBuyResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SettleGroupBuyResp.ProtoReflect.Descriptor instead.
 func (*SettleGroupBuyResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{112}
+	return file_play_proto_rawDescGZIP(), []int{113}
 }
 
 func (x *SettleGroupBuyResp) GetRecordId() int64 {
@@ -8024,7 +8173,7 @@ type GrantGroupBuyPrizesReq struct {
 
 func (x *GrantGroupBuyPrizesReq) Reset() {
 	*x = GrantGroupBuyPrizesReq{}
-	mi := &file_play_proto_msgTypes[113]
+	mi := &file_play_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8036,7 +8185,7 @@ func (x *GrantGroupBuyPrizesReq) String() string {
 func (*GrantGroupBuyPrizesReq) ProtoMessage() {}
 
 func (x *GrantGroupBuyPrizesReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[113]
+	mi := &file_play_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8049,7 +8198,7 @@ func (x *GrantGroupBuyPrizesReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrantGroupBuyPrizesReq.ProtoReflect.Descriptor instead.
 func (*GrantGroupBuyPrizesReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{113}
+	return file_play_proto_rawDescGZIP(), []int{114}
 }
 
 func (x *GrantGroupBuyPrizesReq) GetRequestId() string {
@@ -8082,7 +8231,7 @@ type GrantGroupBuyPrizesResp struct {
 
 func (x *GrantGroupBuyPrizesResp) Reset() {
 	*x = GrantGroupBuyPrizesResp{}
-	mi := &file_play_proto_msgTypes[114]
+	mi := &file_play_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8094,7 +8243,7 @@ func (x *GrantGroupBuyPrizesResp) String() string {
 func (*GrantGroupBuyPrizesResp) ProtoMessage() {}
 
 func (x *GrantGroupBuyPrizesResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[114]
+	mi := &file_play_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8107,7 +8256,7 @@ func (x *GrantGroupBuyPrizesResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrantGroupBuyPrizesResp.ProtoReflect.Descriptor instead.
 func (*GrantGroupBuyPrizesResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{114}
+	return file_play_proto_rawDescGZIP(), []int{115}
 }
 
 func (x *GrantGroupBuyPrizesResp) GetStatus() string {
@@ -8129,7 +8278,7 @@ type ListGroupBuyRecordsReq struct {
 
 func (x *ListGroupBuyRecordsReq) Reset() {
 	*x = ListGroupBuyRecordsReq{}
-	mi := &file_play_proto_msgTypes[115]
+	mi := &file_play_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8141,7 +8290,7 @@ func (x *ListGroupBuyRecordsReq) String() string {
 func (*ListGroupBuyRecordsReq) ProtoMessage() {}
 
 func (x *ListGroupBuyRecordsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[115]
+	mi := &file_play_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8154,7 +8303,7 @@ func (x *ListGroupBuyRecordsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGroupBuyRecordsReq.ProtoReflect.Descriptor instead.
 func (*ListGroupBuyRecordsReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{115}
+	return file_play_proto_rawDescGZIP(), []int{116}
 }
 
 func (x *ListGroupBuyRecordsReq) GetUserId() int64 {
@@ -8201,7 +8350,7 @@ type GroupBuyRecordItem struct {
 
 func (x *GroupBuyRecordItem) Reset() {
 	*x = GroupBuyRecordItem{}
-	mi := &file_play_proto_msgTypes[116]
+	mi := &file_play_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8213,7 +8362,7 @@ func (x *GroupBuyRecordItem) String() string {
 func (*GroupBuyRecordItem) ProtoMessage() {}
 
 func (x *GroupBuyRecordItem) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[116]
+	mi := &file_play_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8226,7 +8375,7 @@ func (x *GroupBuyRecordItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GroupBuyRecordItem.ProtoReflect.Descriptor instead.
 func (*GroupBuyRecordItem) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{116}
+	return file_play_proto_rawDescGZIP(), []int{117}
 }
 
 func (x *GroupBuyRecordItem) GetRecordId() int64 {
@@ -8295,7 +8444,7 @@ type ListGroupBuyRecordsResp struct {
 
 func (x *ListGroupBuyRecordsResp) Reset() {
 	*x = ListGroupBuyRecordsResp{}
-	mi := &file_play_proto_msgTypes[117]
+	mi := &file_play_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8307,7 +8456,7 @@ func (x *ListGroupBuyRecordsResp) String() string {
 func (*ListGroupBuyRecordsResp) ProtoMessage() {}
 
 func (x *ListGroupBuyRecordsResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[117]
+	mi := &file_play_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8320,7 +8469,7 @@ func (x *ListGroupBuyRecordsResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGroupBuyRecordsResp.ProtoReflect.Descriptor instead.
 func (*ListGroupBuyRecordsResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{117}
+	return file_play_proto_rawDescGZIP(), []int{118}
 }
 
 func (x *ListGroupBuyRecordsResp) GetItems() []*GroupBuyRecordItem {
@@ -8348,7 +8497,7 @@ type MemoryMatchFaceItem struct {
 
 func (x *MemoryMatchFaceItem) Reset() {
 	*x = MemoryMatchFaceItem{}
-	mi := &file_play_proto_msgTypes[118]
+	mi := &file_play_proto_msgTypes[119]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8360,7 +8509,7 @@ func (x *MemoryMatchFaceItem) String() string {
 func (*MemoryMatchFaceItem) ProtoMessage() {}
 
 func (x *MemoryMatchFaceItem) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[118]
+	mi := &file_play_proto_msgTypes[119]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8373,7 +8522,7 @@ func (x *MemoryMatchFaceItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemoryMatchFaceItem.ProtoReflect.Descriptor instead.
 func (*MemoryMatchFaceItem) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{118}
+	return file_play_proto_rawDescGZIP(), []int{119}
 }
 
 func (x *MemoryMatchFaceItem) GetPatternId() int32 {
@@ -8408,7 +8557,7 @@ type MemoryMatchFacePreset struct {
 
 func (x *MemoryMatchFacePreset) Reset() {
 	*x = MemoryMatchFacePreset{}
-	mi := &file_play_proto_msgTypes[119]
+	mi := &file_play_proto_msgTypes[120]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8420,7 +8569,7 @@ func (x *MemoryMatchFacePreset) String() string {
 func (*MemoryMatchFacePreset) ProtoMessage() {}
 
 func (x *MemoryMatchFacePreset) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[119]
+	mi := &file_play_proto_msgTypes[120]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8433,7 +8582,7 @@ func (x *MemoryMatchFacePreset) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemoryMatchFacePreset.ProtoReflect.Descriptor instead.
 func (*MemoryMatchFacePreset) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{119}
+	return file_play_proto_rawDescGZIP(), []int{120}
 }
 
 func (x *MemoryMatchFacePreset) GetPresetId() int32 {
@@ -8469,7 +8618,7 @@ type MemoryMatchBackPreset struct {
 
 func (x *MemoryMatchBackPreset) Reset() {
 	*x = MemoryMatchBackPreset{}
-	mi := &file_play_proto_msgTypes[120]
+	mi := &file_play_proto_msgTypes[121]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8481,7 +8630,7 @@ func (x *MemoryMatchBackPreset) String() string {
 func (*MemoryMatchBackPreset) ProtoMessage() {}
 
 func (x *MemoryMatchBackPreset) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[120]
+	mi := &file_play_proto_msgTypes[121]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8494,7 +8643,7 @@ func (x *MemoryMatchBackPreset) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemoryMatchBackPreset.ProtoReflect.Descriptor instead.
 func (*MemoryMatchBackPreset) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{120}
+	return file_play_proto_rawDescGZIP(), []int{121}
 }
 
 func (x *MemoryMatchBackPreset) GetPresetId() int32 {
@@ -8540,7 +8689,7 @@ type MemoryMatchEntryItem struct {
 
 func (x *MemoryMatchEntryItem) Reset() {
 	*x = MemoryMatchEntryItem{}
-	mi := &file_play_proto_msgTypes[121]
+	mi := &file_play_proto_msgTypes[122]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8552,7 +8701,7 @@ func (x *MemoryMatchEntryItem) String() string {
 func (*MemoryMatchEntryItem) ProtoMessage() {}
 
 func (x *MemoryMatchEntryItem) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[121]
+	mi := &file_play_proto_msgTypes[122]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8565,7 +8714,7 @@ func (x *MemoryMatchEntryItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemoryMatchEntryItem.ProtoReflect.Descriptor instead.
 func (*MemoryMatchEntryItem) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{121}
+	return file_play_proto_rawDescGZIP(), []int{122}
 }
 
 func (x *MemoryMatchEntryItem) GetEntryId() int64 {
@@ -8629,7 +8778,7 @@ type MemoryMatchChampionInfo struct {
 
 func (x *MemoryMatchChampionInfo) Reset() {
 	*x = MemoryMatchChampionInfo{}
-	mi := &file_play_proto_msgTypes[122]
+	mi := &file_play_proto_msgTypes[123]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8641,7 +8790,7 @@ func (x *MemoryMatchChampionInfo) String() string {
 func (*MemoryMatchChampionInfo) ProtoMessage() {}
 
 func (x *MemoryMatchChampionInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[122]
+	mi := &file_play_proto_msgTypes[123]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8654,7 +8803,7 @@ func (x *MemoryMatchChampionInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemoryMatchChampionInfo.ProtoReflect.Descriptor instead.
 func (*MemoryMatchChampionInfo) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{122}
+	return file_play_proto_rawDescGZIP(), []int{123}
 }
 
 func (x *MemoryMatchChampionInfo) GetExists() bool {
@@ -8723,7 +8872,7 @@ type MemoryMatchConfigItem struct {
 
 func (x *MemoryMatchConfigItem) Reset() {
 	*x = MemoryMatchConfigItem{}
-	mi := &file_play_proto_msgTypes[123]
+	mi := &file_play_proto_msgTypes[124]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8735,7 +8884,7 @@ func (x *MemoryMatchConfigItem) String() string {
 func (*MemoryMatchConfigItem) ProtoMessage() {}
 
 func (x *MemoryMatchConfigItem) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[123]
+	mi := &file_play_proto_msgTypes[124]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8748,7 +8897,7 @@ func (x *MemoryMatchConfigItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemoryMatchConfigItem.ProtoReflect.Descriptor instead.
 func (*MemoryMatchConfigItem) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{123}
+	return file_play_proto_rawDescGZIP(), []int{124}
 }
 
 func (x *MemoryMatchConfigItem) GetConfigId() int64 {
@@ -8970,7 +9119,7 @@ type MemoryMatchConfigSummary struct {
 
 func (x *MemoryMatchConfigSummary) Reset() {
 	*x = MemoryMatchConfigSummary{}
-	mi := &file_play_proto_msgTypes[124]
+	mi := &file_play_proto_msgTypes[125]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8982,7 +9131,7 @@ func (x *MemoryMatchConfigSummary) String() string {
 func (*MemoryMatchConfigSummary) ProtoMessage() {}
 
 func (x *MemoryMatchConfigSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[124]
+	mi := &file_play_proto_msgTypes[125]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8995,7 +9144,7 @@ func (x *MemoryMatchConfigSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemoryMatchConfigSummary.ProtoReflect.Descriptor instead.
 func (*MemoryMatchConfigSummary) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{124}
+	return file_play_proto_rawDescGZIP(), []int{125}
 }
 
 func (x *MemoryMatchConfigSummary) GetConfigId() int64 {
@@ -9055,7 +9204,7 @@ type ListMemoryMatchConfigsReq struct {
 
 func (x *ListMemoryMatchConfigsReq) Reset() {
 	*x = ListMemoryMatchConfigsReq{}
-	mi := &file_play_proto_msgTypes[125]
+	mi := &file_play_proto_msgTypes[126]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9067,7 +9216,7 @@ func (x *ListMemoryMatchConfigsReq) String() string {
 func (*ListMemoryMatchConfigsReq) ProtoMessage() {}
 
 func (x *ListMemoryMatchConfigsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[125]
+	mi := &file_play_proto_msgTypes[126]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9080,7 +9229,7 @@ func (x *ListMemoryMatchConfigsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMemoryMatchConfigsReq.ProtoReflect.Descriptor instead.
 func (*ListMemoryMatchConfigsReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{125}
+	return file_play_proto_rawDescGZIP(), []int{126}
 }
 
 type ListMemoryMatchConfigsResp struct {
@@ -9092,7 +9241,7 @@ type ListMemoryMatchConfigsResp struct {
 
 func (x *ListMemoryMatchConfigsResp) Reset() {
 	*x = ListMemoryMatchConfigsResp{}
-	mi := &file_play_proto_msgTypes[126]
+	mi := &file_play_proto_msgTypes[127]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9104,7 +9253,7 @@ func (x *ListMemoryMatchConfigsResp) String() string {
 func (*ListMemoryMatchConfigsResp) ProtoMessage() {}
 
 func (x *ListMemoryMatchConfigsResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[126]
+	mi := &file_play_proto_msgTypes[127]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9117,7 +9266,7 @@ func (x *ListMemoryMatchConfigsResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMemoryMatchConfigsResp.ProtoReflect.Descriptor instead.
 func (*ListMemoryMatchConfigsResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{126}
+	return file_play_proto_rawDescGZIP(), []int{127}
 }
 
 func (x *ListMemoryMatchConfigsResp) GetConfigs() []*MemoryMatchConfigSummary {
@@ -9148,7 +9297,7 @@ type CollectionSet struct {
 
 func (x *CollectionSet) Reset() {
 	*x = CollectionSet{}
-	mi := &file_play_proto_msgTypes[127]
+	mi := &file_play_proto_msgTypes[128]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9160,7 +9309,7 @@ func (x *CollectionSet) String() string {
 func (*CollectionSet) ProtoMessage() {}
 
 func (x *CollectionSet) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[127]
+	mi := &file_play_proto_msgTypes[128]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9173,7 +9322,7 @@ func (x *CollectionSet) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CollectionSet.ProtoReflect.Descriptor instead.
 func (*CollectionSet) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{127}
+	return file_play_proto_rawDescGZIP(), []int{128}
 }
 
 func (x *CollectionSet) GetId() int64 {
@@ -9278,7 +9427,7 @@ type CollectionRewardStat struct {
 
 func (x *CollectionRewardStat) Reset() {
 	*x = CollectionRewardStat{}
-	mi := &file_play_proto_msgTypes[128]
+	mi := &file_play_proto_msgTypes[129]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9290,7 +9439,7 @@ func (x *CollectionRewardStat) String() string {
 func (*CollectionRewardStat) ProtoMessage() {}
 
 func (x *CollectionRewardStat) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[128]
+	mi := &file_play_proto_msgTypes[129]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9303,7 +9452,7 @@ func (x *CollectionRewardStat) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CollectionRewardStat.ProtoReflect.Descriptor instead.
 func (*CollectionRewardStat) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{128}
+	return file_play_proto_rawDescGZIP(), []int{129}
 }
 
 func (x *CollectionRewardStat) GetName() string {
@@ -9339,7 +9488,7 @@ type ListCollectionSetsReq struct {
 
 func (x *ListCollectionSetsReq) Reset() {
 	*x = ListCollectionSetsReq{}
-	mi := &file_play_proto_msgTypes[129]
+	mi := &file_play_proto_msgTypes[130]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9351,7 +9500,7 @@ func (x *ListCollectionSetsReq) String() string {
 func (*ListCollectionSetsReq) ProtoMessage() {}
 
 func (x *ListCollectionSetsReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[129]
+	mi := &file_play_proto_msgTypes[130]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9364,7 +9513,7 @@ func (x *ListCollectionSetsReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCollectionSetsReq.ProtoReflect.Descriptor instead.
 func (*ListCollectionSetsReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{129}
+	return file_play_proto_rawDescGZIP(), []int{130}
 }
 
 func (x *ListCollectionSetsReq) GetKeyword() string {
@@ -9407,7 +9556,7 @@ type ListCollectionSetsResp struct {
 
 func (x *ListCollectionSetsResp) Reset() {
 	*x = ListCollectionSetsResp{}
-	mi := &file_play_proto_msgTypes[130]
+	mi := &file_play_proto_msgTypes[131]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9419,7 +9568,7 @@ func (x *ListCollectionSetsResp) String() string {
 func (*ListCollectionSetsResp) ProtoMessage() {}
 
 func (x *ListCollectionSetsResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[130]
+	mi := &file_play_proto_msgTypes[131]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9432,7 +9581,7 @@ func (x *ListCollectionSetsResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCollectionSetsResp.ProtoReflect.Descriptor instead.
 func (*ListCollectionSetsResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{130}
+	return file_play_proto_rawDescGZIP(), []int{131}
 }
 
 func (x *ListCollectionSetsResp) GetItems() []*CollectionSet {
@@ -9480,7 +9629,7 @@ type CreateCollectionSetReq struct {
 
 func (x *CreateCollectionSetReq) Reset() {
 	*x = CreateCollectionSetReq{}
-	mi := &file_play_proto_msgTypes[131]
+	mi := &file_play_proto_msgTypes[132]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9492,7 +9641,7 @@ func (x *CreateCollectionSetReq) String() string {
 func (*CreateCollectionSetReq) ProtoMessage() {}
 
 func (x *CreateCollectionSetReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[131]
+	mi := &file_play_proto_msgTypes[132]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9505,7 +9654,7 @@ func (x *CreateCollectionSetReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateCollectionSetReq.ProtoReflect.Descriptor instead.
 func (*CreateCollectionSetReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{131}
+	return file_play_proto_rawDescGZIP(), []int{132}
 }
 
 func (x *CreateCollectionSetReq) GetCode() string {
@@ -9588,7 +9737,7 @@ type UpdateCollectionSetReq struct {
 
 func (x *UpdateCollectionSetReq) Reset() {
 	*x = UpdateCollectionSetReq{}
-	mi := &file_play_proto_msgTypes[132]
+	mi := &file_play_proto_msgTypes[133]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9600,7 +9749,7 @@ func (x *UpdateCollectionSetReq) String() string {
 func (*UpdateCollectionSetReq) ProtoMessage() {}
 
 func (x *UpdateCollectionSetReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[132]
+	mi := &file_play_proto_msgTypes[133]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9613,7 +9762,7 @@ func (x *UpdateCollectionSetReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateCollectionSetReq.ProtoReflect.Descriptor instead.
 func (*UpdateCollectionSetReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{132}
+	return file_play_proto_rawDescGZIP(), []int{133}
 }
 
 func (x *UpdateCollectionSetReq) GetId() int64 {
@@ -9689,7 +9838,7 @@ type SetCollectionSetStatusReq struct {
 
 func (x *SetCollectionSetStatusReq) Reset() {
 	*x = SetCollectionSetStatusReq{}
-	mi := &file_play_proto_msgTypes[133]
+	mi := &file_play_proto_msgTypes[134]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9701,7 +9850,7 @@ func (x *SetCollectionSetStatusReq) String() string {
 func (*SetCollectionSetStatusReq) ProtoMessage() {}
 
 func (x *SetCollectionSetStatusReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[133]
+	mi := &file_play_proto_msgTypes[134]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9714,7 +9863,7 @@ func (x *SetCollectionSetStatusReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetCollectionSetStatusReq.ProtoReflect.Descriptor instead.
 func (*SetCollectionSetStatusReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{133}
+	return file_play_proto_rawDescGZIP(), []int{134}
 }
 
 func (x *SetCollectionSetStatusReq) GetId() int64 {
@@ -9740,7 +9889,7 @@ type GetCollectionSetDataReq struct {
 
 func (x *GetCollectionSetDataReq) Reset() {
 	*x = GetCollectionSetDataReq{}
-	mi := &file_play_proto_msgTypes[134]
+	mi := &file_play_proto_msgTypes[135]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9752,7 +9901,7 @@ func (x *GetCollectionSetDataReq) String() string {
 func (*GetCollectionSetDataReq) ProtoMessage() {}
 
 func (x *GetCollectionSetDataReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[134]
+	mi := &file_play_proto_msgTypes[135]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9765,7 +9914,7 @@ func (x *GetCollectionSetDataReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCollectionSetDataReq.ProtoReflect.Descriptor instead.
 func (*GetCollectionSetDataReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{134}
+	return file_play_proto_rawDescGZIP(), []int{135}
 }
 
 func (x *GetCollectionSetDataReq) GetId() int64 {
@@ -9788,7 +9937,7 @@ type GetCollectionSetDataResp struct {
 
 func (x *GetCollectionSetDataResp) Reset() {
 	*x = GetCollectionSetDataResp{}
-	mi := &file_play_proto_msgTypes[135]
+	mi := &file_play_proto_msgTypes[136]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9800,7 +9949,7 @@ func (x *GetCollectionSetDataResp) String() string {
 func (*GetCollectionSetDataResp) ProtoMessage() {}
 
 func (x *GetCollectionSetDataResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[135]
+	mi := &file_play_proto_msgTypes[136]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9813,7 +9962,7 @@ func (x *GetCollectionSetDataResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCollectionSetDataResp.ProtoReflect.Descriptor instead.
 func (*GetCollectionSetDataResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{135}
+	return file_play_proto_rawDescGZIP(), []int{136}
 }
 
 func (x *GetCollectionSetDataResp) GetParticipants() int64 {
@@ -9861,7 +10010,7 @@ type GetMemoryMatchConfigReq struct {
 
 func (x *GetMemoryMatchConfigReq) Reset() {
 	*x = GetMemoryMatchConfigReq{}
-	mi := &file_play_proto_msgTypes[136]
+	mi := &file_play_proto_msgTypes[137]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9873,7 +10022,7 @@ func (x *GetMemoryMatchConfigReq) String() string {
 func (*GetMemoryMatchConfigReq) ProtoMessage() {}
 
 func (x *GetMemoryMatchConfigReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[136]
+	mi := &file_play_proto_msgTypes[137]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9886,7 +10035,7 @@ func (x *GetMemoryMatchConfigReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMemoryMatchConfigReq.ProtoReflect.Descriptor instead.
 func (*GetMemoryMatchConfigReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{136}
+	return file_play_proto_rawDescGZIP(), []int{137}
 }
 
 func (x *GetMemoryMatchConfigReq) GetConfigId() int64 {
@@ -9914,7 +10063,7 @@ type GetMemoryMatchConfigResp struct {
 
 func (x *GetMemoryMatchConfigResp) Reset() {
 	*x = GetMemoryMatchConfigResp{}
-	mi := &file_play_proto_msgTypes[137]
+	mi := &file_play_proto_msgTypes[138]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9926,7 +10075,7 @@ func (x *GetMemoryMatchConfigResp) String() string {
 func (*GetMemoryMatchConfigResp) ProtoMessage() {}
 
 func (x *GetMemoryMatchConfigResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[137]
+	mi := &file_play_proto_msgTypes[138]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9939,7 +10088,7 @@ func (x *GetMemoryMatchConfigResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMemoryMatchConfigResp.ProtoReflect.Descriptor instead.
 func (*GetMemoryMatchConfigResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{137}
+	return file_play_proto_rawDescGZIP(), []int{138}
 }
 
 func (x *GetMemoryMatchConfigResp) GetConfig() *MemoryMatchConfigItem {
@@ -9991,7 +10140,7 @@ type MemoryMatchGlobalRules struct {
 
 func (x *MemoryMatchGlobalRules) Reset() {
 	*x = MemoryMatchGlobalRules{}
-	mi := &file_play_proto_msgTypes[138]
+	mi := &file_play_proto_msgTypes[139]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10003,7 +10152,7 @@ func (x *MemoryMatchGlobalRules) String() string {
 func (*MemoryMatchGlobalRules) ProtoMessage() {}
 
 func (x *MemoryMatchGlobalRules) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[138]
+	mi := &file_play_proto_msgTypes[139]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10016,7 +10165,7 @@ func (x *MemoryMatchGlobalRules) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemoryMatchGlobalRules.ProtoReflect.Descriptor instead.
 func (*MemoryMatchGlobalRules) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{138}
+	return file_play_proto_rawDescGZIP(), []int{139}
 }
 
 func (x *MemoryMatchGlobalRules) GetId() int64 {
@@ -10167,7 +10316,7 @@ type GetMemoryMatchGlobalRulesReq struct {
 
 func (x *GetMemoryMatchGlobalRulesReq) Reset() {
 	*x = GetMemoryMatchGlobalRulesReq{}
-	mi := &file_play_proto_msgTypes[139]
+	mi := &file_play_proto_msgTypes[140]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10179,7 +10328,7 @@ func (x *GetMemoryMatchGlobalRulesReq) String() string {
 func (*GetMemoryMatchGlobalRulesReq) ProtoMessage() {}
 
 func (x *GetMemoryMatchGlobalRulesReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[139]
+	mi := &file_play_proto_msgTypes[140]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10192,7 +10341,7 @@ func (x *GetMemoryMatchGlobalRulesReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMemoryMatchGlobalRulesReq.ProtoReflect.Descriptor instead.
 func (*GetMemoryMatchGlobalRulesReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{139}
+	return file_play_proto_rawDescGZIP(), []int{140}
 }
 
 type GetMemoryMatchGlobalRulesResp struct {
@@ -10204,7 +10353,7 @@ type GetMemoryMatchGlobalRulesResp struct {
 
 func (x *GetMemoryMatchGlobalRulesResp) Reset() {
 	*x = GetMemoryMatchGlobalRulesResp{}
-	mi := &file_play_proto_msgTypes[140]
+	mi := &file_play_proto_msgTypes[141]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10216,7 +10365,7 @@ func (x *GetMemoryMatchGlobalRulesResp) String() string {
 func (*GetMemoryMatchGlobalRulesResp) ProtoMessage() {}
 
 func (x *GetMemoryMatchGlobalRulesResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[140]
+	mi := &file_play_proto_msgTypes[141]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10229,7 +10378,7 @@ func (x *GetMemoryMatchGlobalRulesResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMemoryMatchGlobalRulesResp.ProtoReflect.Descriptor instead.
 func (*GetMemoryMatchGlobalRulesResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{140}
+	return file_play_proto_rawDescGZIP(), []int{141}
 }
 
 func (x *GetMemoryMatchGlobalRulesResp) GetRules() *MemoryMatchGlobalRules {
@@ -10248,7 +10397,7 @@ type SaveMemoryMatchGlobalRulesReq struct {
 
 func (x *SaveMemoryMatchGlobalRulesReq) Reset() {
 	*x = SaveMemoryMatchGlobalRulesReq{}
-	mi := &file_play_proto_msgTypes[141]
+	mi := &file_play_proto_msgTypes[142]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10260,7 +10409,7 @@ func (x *SaveMemoryMatchGlobalRulesReq) String() string {
 func (*SaveMemoryMatchGlobalRulesReq) ProtoMessage() {}
 
 func (x *SaveMemoryMatchGlobalRulesReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[141]
+	mi := &file_play_proto_msgTypes[142]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10273,7 +10422,7 @@ func (x *SaveMemoryMatchGlobalRulesReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveMemoryMatchGlobalRulesReq.ProtoReflect.Descriptor instead.
 func (*SaveMemoryMatchGlobalRulesReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{141}
+	return file_play_proto_rawDescGZIP(), []int{142}
 }
 
 func (x *SaveMemoryMatchGlobalRulesReq) GetRules() *MemoryMatchGlobalRules {
@@ -10292,7 +10441,7 @@ type SaveMemoryMatchGlobalRulesResp struct {
 
 func (x *SaveMemoryMatchGlobalRulesResp) Reset() {
 	*x = SaveMemoryMatchGlobalRulesResp{}
-	mi := &file_play_proto_msgTypes[142]
+	mi := &file_play_proto_msgTypes[143]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10304,7 +10453,7 @@ func (x *SaveMemoryMatchGlobalRulesResp) String() string {
 func (*SaveMemoryMatchGlobalRulesResp) ProtoMessage() {}
 
 func (x *SaveMemoryMatchGlobalRulesResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[142]
+	mi := &file_play_proto_msgTypes[143]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10317,7 +10466,7 @@ func (x *SaveMemoryMatchGlobalRulesResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveMemoryMatchGlobalRulesResp.ProtoReflect.Descriptor instead.
 func (*SaveMemoryMatchGlobalRulesResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{142}
+	return file_play_proto_rawDescGZIP(), []int{143}
 }
 
 func (x *SaveMemoryMatchGlobalRulesResp) GetRules() *MemoryMatchGlobalRules {
@@ -10343,7 +10492,7 @@ type MemoryMatchDeckTemplate struct {
 
 func (x *MemoryMatchDeckTemplate) Reset() {
 	*x = MemoryMatchDeckTemplate{}
-	mi := &file_play_proto_msgTypes[143]
+	mi := &file_play_proto_msgTypes[144]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10355,7 +10504,7 @@ func (x *MemoryMatchDeckTemplate) String() string {
 func (*MemoryMatchDeckTemplate) ProtoMessage() {}
 
 func (x *MemoryMatchDeckTemplate) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[143]
+	mi := &file_play_proto_msgTypes[144]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10368,7 +10517,7 @@ func (x *MemoryMatchDeckTemplate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemoryMatchDeckTemplate.ProtoReflect.Descriptor instead.
 func (*MemoryMatchDeckTemplate) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{143}
+	return file_play_proto_rawDescGZIP(), []int{144}
 }
 
 func (x *MemoryMatchDeckTemplate) GetId() int64 {
@@ -10439,7 +10588,7 @@ type ListMemoryMatchDeckTemplatesReq struct {
 
 func (x *ListMemoryMatchDeckTemplatesReq) Reset() {
 	*x = ListMemoryMatchDeckTemplatesReq{}
-	mi := &file_play_proto_msgTypes[144]
+	mi := &file_play_proto_msgTypes[145]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10451,7 +10600,7 @@ func (x *ListMemoryMatchDeckTemplatesReq) String() string {
 func (*ListMemoryMatchDeckTemplatesReq) ProtoMessage() {}
 
 func (x *ListMemoryMatchDeckTemplatesReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[144]
+	mi := &file_play_proto_msgTypes[145]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10464,7 +10613,7 @@ func (x *ListMemoryMatchDeckTemplatesReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMemoryMatchDeckTemplatesReq.ProtoReflect.Descriptor instead.
 func (*ListMemoryMatchDeckTemplatesReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{144}
+	return file_play_proto_rawDescGZIP(), []int{145}
 }
 
 func (x *ListMemoryMatchDeckTemplatesReq) GetKeyword() string {
@@ -10505,7 +10654,7 @@ type ListMemoryMatchDeckTemplatesResp struct {
 
 func (x *ListMemoryMatchDeckTemplatesResp) Reset() {
 	*x = ListMemoryMatchDeckTemplatesResp{}
-	mi := &file_play_proto_msgTypes[145]
+	mi := &file_play_proto_msgTypes[146]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10517,7 +10666,7 @@ func (x *ListMemoryMatchDeckTemplatesResp) String() string {
 func (*ListMemoryMatchDeckTemplatesResp) ProtoMessage() {}
 
 func (x *ListMemoryMatchDeckTemplatesResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[145]
+	mi := &file_play_proto_msgTypes[146]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10530,7 +10679,7 @@ func (x *ListMemoryMatchDeckTemplatesResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMemoryMatchDeckTemplatesResp.ProtoReflect.Descriptor instead.
 func (*ListMemoryMatchDeckTemplatesResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{145}
+	return file_play_proto_rawDescGZIP(), []int{146}
 }
 
 func (x *ListMemoryMatchDeckTemplatesResp) GetItems() []*MemoryMatchDeckTemplate {
@@ -10556,7 +10705,7 @@ type SaveMemoryMatchDeckTemplateReq struct {
 
 func (x *SaveMemoryMatchDeckTemplateReq) Reset() {
 	*x = SaveMemoryMatchDeckTemplateReq{}
-	mi := &file_play_proto_msgTypes[146]
+	mi := &file_play_proto_msgTypes[147]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10568,7 +10717,7 @@ func (x *SaveMemoryMatchDeckTemplateReq) String() string {
 func (*SaveMemoryMatchDeckTemplateReq) ProtoMessage() {}
 
 func (x *SaveMemoryMatchDeckTemplateReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[146]
+	mi := &file_play_proto_msgTypes[147]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10581,7 +10730,7 @@ func (x *SaveMemoryMatchDeckTemplateReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveMemoryMatchDeckTemplateReq.ProtoReflect.Descriptor instead.
 func (*SaveMemoryMatchDeckTemplateReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{146}
+	return file_play_proto_rawDescGZIP(), []int{147}
 }
 
 func (x *SaveMemoryMatchDeckTemplateReq) GetTemplate() *MemoryMatchDeckTemplate {
@@ -10600,7 +10749,7 @@ type SaveMemoryMatchDeckTemplateResp struct {
 
 func (x *SaveMemoryMatchDeckTemplateResp) Reset() {
 	*x = SaveMemoryMatchDeckTemplateResp{}
-	mi := &file_play_proto_msgTypes[147]
+	mi := &file_play_proto_msgTypes[148]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10612,7 +10761,7 @@ func (x *SaveMemoryMatchDeckTemplateResp) String() string {
 func (*SaveMemoryMatchDeckTemplateResp) ProtoMessage() {}
 
 func (x *SaveMemoryMatchDeckTemplateResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[147]
+	mi := &file_play_proto_msgTypes[148]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10625,7 +10774,7 @@ func (x *SaveMemoryMatchDeckTemplateResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveMemoryMatchDeckTemplateResp.ProtoReflect.Descriptor instead.
 func (*SaveMemoryMatchDeckTemplateResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{147}
+	return file_play_proto_rawDescGZIP(), []int{148}
 }
 
 func (x *SaveMemoryMatchDeckTemplateResp) GetTemplate() *MemoryMatchDeckTemplate {
@@ -10644,7 +10793,7 @@ type DeleteMemoryMatchDeckTemplateReq struct {
 
 func (x *DeleteMemoryMatchDeckTemplateReq) Reset() {
 	*x = DeleteMemoryMatchDeckTemplateReq{}
-	mi := &file_play_proto_msgTypes[148]
+	mi := &file_play_proto_msgTypes[149]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10656,7 +10805,7 @@ func (x *DeleteMemoryMatchDeckTemplateReq) String() string {
 func (*DeleteMemoryMatchDeckTemplateReq) ProtoMessage() {}
 
 func (x *DeleteMemoryMatchDeckTemplateReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[148]
+	mi := &file_play_proto_msgTypes[149]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10669,7 +10818,7 @@ func (x *DeleteMemoryMatchDeckTemplateReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMemoryMatchDeckTemplateReq.ProtoReflect.Descriptor instead.
 func (*DeleteMemoryMatchDeckTemplateReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{148}
+	return file_play_proto_rawDescGZIP(), []int{149}
 }
 
 func (x *DeleteMemoryMatchDeckTemplateReq) GetId() int64 {
@@ -10688,7 +10837,7 @@ type DeleteMemoryMatchDeckTemplateResp struct {
 
 func (x *DeleteMemoryMatchDeckTemplateResp) Reset() {
 	*x = DeleteMemoryMatchDeckTemplateResp{}
-	mi := &file_play_proto_msgTypes[149]
+	mi := &file_play_proto_msgTypes[150]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10700,7 +10849,7 @@ func (x *DeleteMemoryMatchDeckTemplateResp) String() string {
 func (*DeleteMemoryMatchDeckTemplateResp) ProtoMessage() {}
 
 func (x *DeleteMemoryMatchDeckTemplateResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[149]
+	mi := &file_play_proto_msgTypes[150]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10713,7 +10862,7 @@ func (x *DeleteMemoryMatchDeckTemplateResp) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use DeleteMemoryMatchDeckTemplateResp.ProtoReflect.Descriptor instead.
 func (*DeleteMemoryMatchDeckTemplateResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{149}
+	return file_play_proto_rawDescGZIP(), []int{150}
 }
 
 func (x *DeleteMemoryMatchDeckTemplateResp) GetDeleted() bool {
@@ -10744,7 +10893,7 @@ type MemoryMatchAppearanceItem struct {
 
 func (x *MemoryMatchAppearanceItem) Reset() {
 	*x = MemoryMatchAppearanceItem{}
-	mi := &file_play_proto_msgTypes[150]
+	mi := &file_play_proto_msgTypes[151]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10756,7 +10905,7 @@ func (x *MemoryMatchAppearanceItem) String() string {
 func (*MemoryMatchAppearanceItem) ProtoMessage() {}
 
 func (x *MemoryMatchAppearanceItem) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[150]
+	mi := &file_play_proto_msgTypes[151]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10769,7 +10918,7 @@ func (x *MemoryMatchAppearanceItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemoryMatchAppearanceItem.ProtoReflect.Descriptor instead.
 func (*MemoryMatchAppearanceItem) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{150}
+	return file_play_proto_rawDescGZIP(), []int{151}
 }
 
 func (x *MemoryMatchAppearanceItem) GetId() int64 {
@@ -10876,7 +11025,7 @@ type ListMemoryMatchAppearancesReq struct {
 
 func (x *ListMemoryMatchAppearancesReq) Reset() {
 	*x = ListMemoryMatchAppearancesReq{}
-	mi := &file_play_proto_msgTypes[151]
+	mi := &file_play_proto_msgTypes[152]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10888,7 +11037,7 @@ func (x *ListMemoryMatchAppearancesReq) String() string {
 func (*ListMemoryMatchAppearancesReq) ProtoMessage() {}
 
 func (x *ListMemoryMatchAppearancesReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[151]
+	mi := &file_play_proto_msgTypes[152]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10901,7 +11050,7 @@ func (x *ListMemoryMatchAppearancesReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMemoryMatchAppearancesReq.ProtoReflect.Descriptor instead.
 func (*ListMemoryMatchAppearancesReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{151}
+	return file_play_proto_rawDescGZIP(), []int{152}
 }
 
 func (x *ListMemoryMatchAppearancesReq) GetType() int64 {
@@ -10949,7 +11098,7 @@ type ListMemoryMatchAppearancesResp struct {
 
 func (x *ListMemoryMatchAppearancesResp) Reset() {
 	*x = ListMemoryMatchAppearancesResp{}
-	mi := &file_play_proto_msgTypes[152]
+	mi := &file_play_proto_msgTypes[153]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10961,7 +11110,7 @@ func (x *ListMemoryMatchAppearancesResp) String() string {
 func (*ListMemoryMatchAppearancesResp) ProtoMessage() {}
 
 func (x *ListMemoryMatchAppearancesResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[152]
+	mi := &file_play_proto_msgTypes[153]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10974,7 +11123,7 @@ func (x *ListMemoryMatchAppearancesResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMemoryMatchAppearancesResp.ProtoReflect.Descriptor instead.
 func (*ListMemoryMatchAppearancesResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{152}
+	return file_play_proto_rawDescGZIP(), []int{153}
 }
 
 func (x *ListMemoryMatchAppearancesResp) GetItems() []*MemoryMatchAppearanceItem {
@@ -11000,7 +11149,7 @@ type SaveMemoryMatchAppearanceReq struct {
 
 func (x *SaveMemoryMatchAppearanceReq) Reset() {
 	*x = SaveMemoryMatchAppearanceReq{}
-	mi := &file_play_proto_msgTypes[153]
+	mi := &file_play_proto_msgTypes[154]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11012,7 +11161,7 @@ func (x *SaveMemoryMatchAppearanceReq) String() string {
 func (*SaveMemoryMatchAppearanceReq) ProtoMessage() {}
 
 func (x *SaveMemoryMatchAppearanceReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[153]
+	mi := &file_play_proto_msgTypes[154]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11025,7 +11174,7 @@ func (x *SaveMemoryMatchAppearanceReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveMemoryMatchAppearanceReq.ProtoReflect.Descriptor instead.
 func (*SaveMemoryMatchAppearanceReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{153}
+	return file_play_proto_rawDescGZIP(), []int{154}
 }
 
 func (x *SaveMemoryMatchAppearanceReq) GetItem() *MemoryMatchAppearanceItem {
@@ -11044,7 +11193,7 @@ type SaveMemoryMatchAppearanceResp struct {
 
 func (x *SaveMemoryMatchAppearanceResp) Reset() {
 	*x = SaveMemoryMatchAppearanceResp{}
-	mi := &file_play_proto_msgTypes[154]
+	mi := &file_play_proto_msgTypes[155]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11056,7 +11205,7 @@ func (x *SaveMemoryMatchAppearanceResp) String() string {
 func (*SaveMemoryMatchAppearanceResp) ProtoMessage() {}
 
 func (x *SaveMemoryMatchAppearanceResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[154]
+	mi := &file_play_proto_msgTypes[155]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11069,7 +11218,7 @@ func (x *SaveMemoryMatchAppearanceResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveMemoryMatchAppearanceResp.ProtoReflect.Descriptor instead.
 func (*SaveMemoryMatchAppearanceResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{154}
+	return file_play_proto_rawDescGZIP(), []int{155}
 }
 
 func (x *SaveMemoryMatchAppearanceResp) GetItem() *MemoryMatchAppearanceItem {
@@ -11088,7 +11237,7 @@ type DeleteMemoryMatchAppearanceReq struct {
 
 func (x *DeleteMemoryMatchAppearanceReq) Reset() {
 	*x = DeleteMemoryMatchAppearanceReq{}
-	mi := &file_play_proto_msgTypes[155]
+	mi := &file_play_proto_msgTypes[156]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11100,7 +11249,7 @@ func (x *DeleteMemoryMatchAppearanceReq) String() string {
 func (*DeleteMemoryMatchAppearanceReq) ProtoMessage() {}
 
 func (x *DeleteMemoryMatchAppearanceReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[155]
+	mi := &file_play_proto_msgTypes[156]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11113,7 +11262,7 @@ func (x *DeleteMemoryMatchAppearanceReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMemoryMatchAppearanceReq.ProtoReflect.Descriptor instead.
 func (*DeleteMemoryMatchAppearanceReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{155}
+	return file_play_proto_rawDescGZIP(), []int{156}
 }
 
 func (x *DeleteMemoryMatchAppearanceReq) GetId() int64 {
@@ -11132,7 +11281,7 @@ type DeleteMemoryMatchAppearanceResp struct {
 
 func (x *DeleteMemoryMatchAppearanceResp) Reset() {
 	*x = DeleteMemoryMatchAppearanceResp{}
-	mi := &file_play_proto_msgTypes[156]
+	mi := &file_play_proto_msgTypes[157]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11144,7 +11293,7 @@ func (x *DeleteMemoryMatchAppearanceResp) String() string {
 func (*DeleteMemoryMatchAppearanceResp) ProtoMessage() {}
 
 func (x *DeleteMemoryMatchAppearanceResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[156]
+	mi := &file_play_proto_msgTypes[157]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11157,7 +11306,7 @@ func (x *DeleteMemoryMatchAppearanceResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteMemoryMatchAppearanceResp.ProtoReflect.Descriptor instead.
 func (*DeleteMemoryMatchAppearanceResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{156}
+	return file_play_proto_rawDescGZIP(), []int{157}
 }
 
 func (x *DeleteMemoryMatchAppearanceResp) GetDeleted() bool {
@@ -11179,7 +11328,7 @@ type MemoryMatchAppearanceView struct {
 
 func (x *MemoryMatchAppearanceView) Reset() {
 	*x = MemoryMatchAppearanceView{}
-	mi := &file_play_proto_msgTypes[157]
+	mi := &file_play_proto_msgTypes[158]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11191,7 +11340,7 @@ func (x *MemoryMatchAppearanceView) String() string {
 func (*MemoryMatchAppearanceView) ProtoMessage() {}
 
 func (x *MemoryMatchAppearanceView) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[157]
+	mi := &file_play_proto_msgTypes[158]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11204,7 +11353,7 @@ func (x *MemoryMatchAppearanceView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemoryMatchAppearanceView.ProtoReflect.Descriptor instead.
 func (*MemoryMatchAppearanceView) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{157}
+	return file_play_proto_rawDescGZIP(), []int{158}
 }
 
 func (x *MemoryMatchAppearanceView) GetFacePresetId() int64 {
@@ -11238,7 +11387,7 @@ type GetMemoryMatchAppearanceReq struct {
 
 func (x *GetMemoryMatchAppearanceReq) Reset() {
 	*x = GetMemoryMatchAppearanceReq{}
-	mi := &file_play_proto_msgTypes[158]
+	mi := &file_play_proto_msgTypes[159]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11250,7 +11399,7 @@ func (x *GetMemoryMatchAppearanceReq) String() string {
 func (*GetMemoryMatchAppearanceReq) ProtoMessage() {}
 
 func (x *GetMemoryMatchAppearanceReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[158]
+	mi := &file_play_proto_msgTypes[159]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11263,7 +11412,7 @@ func (x *GetMemoryMatchAppearanceReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMemoryMatchAppearanceReq.ProtoReflect.Descriptor instead.
 func (*GetMemoryMatchAppearanceReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{158}
+	return file_play_proto_rawDescGZIP(), []int{159}
 }
 
 func (x *GetMemoryMatchAppearanceReq) GetConfigId() int64 {
@@ -11289,7 +11438,7 @@ type GetMemoryMatchAppearanceResp struct {
 
 func (x *GetMemoryMatchAppearanceResp) Reset() {
 	*x = GetMemoryMatchAppearanceResp{}
-	mi := &file_play_proto_msgTypes[159]
+	mi := &file_play_proto_msgTypes[160]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11301,7 +11450,7 @@ func (x *GetMemoryMatchAppearanceResp) String() string {
 func (*GetMemoryMatchAppearanceResp) ProtoMessage() {}
 
 func (x *GetMemoryMatchAppearanceResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[159]
+	mi := &file_play_proto_msgTypes[160]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11314,7 +11463,7 @@ func (x *GetMemoryMatchAppearanceResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMemoryMatchAppearanceResp.ProtoReflect.Descriptor instead.
 func (*GetMemoryMatchAppearanceResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{159}
+	return file_play_proto_rawDescGZIP(), []int{160}
 }
 
 func (x *GetMemoryMatchAppearanceResp) GetAppearance() *MemoryMatchAppearanceView {
@@ -11336,7 +11485,7 @@ type SetMemoryMatchAppearanceReq struct {
 
 func (x *SetMemoryMatchAppearanceReq) Reset() {
 	*x = SetMemoryMatchAppearanceReq{}
-	mi := &file_play_proto_msgTypes[160]
+	mi := &file_play_proto_msgTypes[161]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11348,7 +11497,7 @@ func (x *SetMemoryMatchAppearanceReq) String() string {
 func (*SetMemoryMatchAppearanceReq) ProtoMessage() {}
 
 func (x *SetMemoryMatchAppearanceReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[160]
+	mi := &file_play_proto_msgTypes[161]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11361,7 +11510,7 @@ func (x *SetMemoryMatchAppearanceReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetMemoryMatchAppearanceReq.ProtoReflect.Descriptor instead.
 func (*SetMemoryMatchAppearanceReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{160}
+	return file_play_proto_rawDescGZIP(), []int{161}
 }
 
 func (x *SetMemoryMatchAppearanceReq) GetConfigId() int64 {
@@ -11401,7 +11550,7 @@ type SetMemoryMatchAppearanceResp struct {
 
 func (x *SetMemoryMatchAppearanceResp) Reset() {
 	*x = SetMemoryMatchAppearanceResp{}
-	mi := &file_play_proto_msgTypes[161]
+	mi := &file_play_proto_msgTypes[162]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11413,7 +11562,7 @@ func (x *SetMemoryMatchAppearanceResp) String() string {
 func (*SetMemoryMatchAppearanceResp) ProtoMessage() {}
 
 func (x *SetMemoryMatchAppearanceResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[161]
+	mi := &file_play_proto_msgTypes[162]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11426,7 +11575,7 @@ func (x *SetMemoryMatchAppearanceResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetMemoryMatchAppearanceResp.ProtoReflect.Descriptor instead.
 func (*SetMemoryMatchAppearanceResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{161}
+	return file_play_proto_rawDescGZIP(), []int{162}
 }
 
 func (x *SetMemoryMatchAppearanceResp) GetAppearance() *MemoryMatchAppearanceView {
@@ -11447,7 +11596,7 @@ type SelectMemoryMatchDestinyReq struct {
 
 func (x *SelectMemoryMatchDestinyReq) Reset() {
 	*x = SelectMemoryMatchDestinyReq{}
-	mi := &file_play_proto_msgTypes[162]
+	mi := &file_play_proto_msgTypes[163]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11459,7 +11608,7 @@ func (x *SelectMemoryMatchDestinyReq) String() string {
 func (*SelectMemoryMatchDestinyReq) ProtoMessage() {}
 
 func (x *SelectMemoryMatchDestinyReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[162]
+	mi := &file_play_proto_msgTypes[163]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11472,7 +11621,7 @@ func (x *SelectMemoryMatchDestinyReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SelectMemoryMatchDestinyReq.ProtoReflect.Descriptor instead.
 func (*SelectMemoryMatchDestinyReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{162}
+	return file_play_proto_rawDescGZIP(), []int{163}
 }
 
 func (x *SelectMemoryMatchDestinyReq) GetSessionId() int64 {
@@ -11506,7 +11655,7 @@ type SelectMemoryMatchDestinyResp struct {
 
 func (x *SelectMemoryMatchDestinyResp) Reset() {
 	*x = SelectMemoryMatchDestinyResp{}
-	mi := &file_play_proto_msgTypes[163]
+	mi := &file_play_proto_msgTypes[164]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11518,7 +11667,7 @@ func (x *SelectMemoryMatchDestinyResp) String() string {
 func (*SelectMemoryMatchDestinyResp) ProtoMessage() {}
 
 func (x *SelectMemoryMatchDestinyResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[163]
+	mi := &file_play_proto_msgTypes[164]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11531,7 +11680,7 @@ func (x *SelectMemoryMatchDestinyResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SelectMemoryMatchDestinyResp.ProtoReflect.Descriptor instead.
 func (*SelectMemoryMatchDestinyResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{163}
+	return file_play_proto_rawDescGZIP(), []int{164}
 }
 
 func (x *SelectMemoryMatchDestinyResp) GetPatternId() int32 {
@@ -11559,7 +11708,7 @@ type SelectMemoryMatchSecondDestinyReq struct {
 
 func (x *SelectMemoryMatchSecondDestinyReq) Reset() {
 	*x = SelectMemoryMatchSecondDestinyReq{}
-	mi := &file_play_proto_msgTypes[164]
+	mi := &file_play_proto_msgTypes[165]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11571,7 +11720,7 @@ func (x *SelectMemoryMatchSecondDestinyReq) String() string {
 func (*SelectMemoryMatchSecondDestinyReq) ProtoMessage() {}
 
 func (x *SelectMemoryMatchSecondDestinyReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[164]
+	mi := &file_play_proto_msgTypes[165]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11584,7 +11733,7 @@ func (x *SelectMemoryMatchSecondDestinyReq) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use SelectMemoryMatchSecondDestinyReq.ProtoReflect.Descriptor instead.
 func (*SelectMemoryMatchSecondDestinyReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{164}
+	return file_play_proto_rawDescGZIP(), []int{165}
 }
 
 func (x *SelectMemoryMatchSecondDestinyReq) GetSessionId() int64 {
@@ -11618,7 +11767,7 @@ type SelectMemoryMatchSecondDestinyResp struct {
 
 func (x *SelectMemoryMatchSecondDestinyResp) Reset() {
 	*x = SelectMemoryMatchSecondDestinyResp{}
-	mi := &file_play_proto_msgTypes[165]
+	mi := &file_play_proto_msgTypes[166]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11630,7 +11779,7 @@ func (x *SelectMemoryMatchSecondDestinyResp) String() string {
 func (*SelectMemoryMatchSecondDestinyResp) ProtoMessage() {}
 
 func (x *SelectMemoryMatchSecondDestinyResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[165]
+	mi := &file_play_proto_msgTypes[166]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11643,7 +11792,7 @@ func (x *SelectMemoryMatchSecondDestinyResp) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use SelectMemoryMatchSecondDestinyResp.ProtoReflect.Descriptor instead.
 func (*SelectMemoryMatchSecondDestinyResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{165}
+	return file_play_proto_rawDescGZIP(), []int{166}
 }
 
 func (x *SelectMemoryMatchSecondDestinyResp) GetPatternId() int32 {
@@ -11671,7 +11820,7 @@ type MemoryMatchRoundBrief struct {
 
 func (x *MemoryMatchRoundBrief) Reset() {
 	*x = MemoryMatchRoundBrief{}
-	mi := &file_play_proto_msgTypes[166]
+	mi := &file_play_proto_msgTypes[167]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11683,7 +11832,7 @@ func (x *MemoryMatchRoundBrief) String() string {
 func (*MemoryMatchRoundBrief) ProtoMessage() {}
 
 func (x *MemoryMatchRoundBrief) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[166]
+	mi := &file_play_proto_msgTypes[167]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11696,7 +11845,7 @@ func (x *MemoryMatchRoundBrief) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemoryMatchRoundBrief.ProtoReflect.Descriptor instead.
 func (*MemoryMatchRoundBrief) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{166}
+	return file_play_proto_rawDescGZIP(), []int{167}
 }
 
 func (x *MemoryMatchRoundBrief) GetRoundNo() int64 {
@@ -11732,7 +11881,7 @@ type MemoryMatchSettlementView struct {
 
 func (x *MemoryMatchSettlementView) Reset() {
 	*x = MemoryMatchSettlementView{}
-	mi := &file_play_proto_msgTypes[167]
+	mi := &file_play_proto_msgTypes[168]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11744,7 +11893,7 @@ func (x *MemoryMatchSettlementView) String() string {
 func (*MemoryMatchSettlementView) ProtoMessage() {}
 
 func (x *MemoryMatchSettlementView) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[167]
+	mi := &file_play_proto_msgTypes[168]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11757,7 +11906,7 @@ func (x *MemoryMatchSettlementView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemoryMatchSettlementView.ProtoReflect.Descriptor instead.
 func (*MemoryMatchSettlementView) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{167}
+	return file_play_proto_rawDescGZIP(), []int{168}
 }
 
 func (x *MemoryMatchSettlementView) GetTotalPairCount() int64 {
@@ -11798,7 +11947,7 @@ type GetMemoryMatchSessionReq struct {
 
 func (x *GetMemoryMatchSessionReq) Reset() {
 	*x = GetMemoryMatchSessionReq{}
-	mi := &file_play_proto_msgTypes[168]
+	mi := &file_play_proto_msgTypes[169]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11810,7 +11959,7 @@ func (x *GetMemoryMatchSessionReq) String() string {
 func (*GetMemoryMatchSessionReq) ProtoMessage() {}
 
 func (x *GetMemoryMatchSessionReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[168]
+	mi := &file_play_proto_msgTypes[169]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11823,7 +11972,7 @@ func (x *GetMemoryMatchSessionReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMemoryMatchSessionReq.ProtoReflect.Descriptor instead.
 func (*GetMemoryMatchSessionReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{168}
+	return file_play_proto_rawDescGZIP(), []int{169}
 }
 
 func (x *GetMemoryMatchSessionReq) GetSessionId() int64 {
@@ -11861,7 +12010,7 @@ type GetMemoryMatchSessionResp struct {
 
 func (x *GetMemoryMatchSessionResp) Reset() {
 	*x = GetMemoryMatchSessionResp{}
-	mi := &file_play_proto_msgTypes[169]
+	mi := &file_play_proto_msgTypes[170]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11873,7 +12022,7 @@ func (x *GetMemoryMatchSessionResp) String() string {
 func (*GetMemoryMatchSessionResp) ProtoMessage() {}
 
 func (x *GetMemoryMatchSessionResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[169]
+	mi := &file_play_proto_msgTypes[170]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11886,7 +12035,7 @@ func (x *GetMemoryMatchSessionResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMemoryMatchSessionResp.ProtoReflect.Descriptor instead.
 func (*GetMemoryMatchSessionResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{169}
+	return file_play_proto_rawDescGZIP(), []int{170}
 }
 
 func (x *GetMemoryMatchSessionResp) GetSessionId() int64 {
@@ -11991,7 +12140,7 @@ type GetMemoryMatchRoundReq struct {
 
 func (x *GetMemoryMatchRoundReq) Reset() {
 	*x = GetMemoryMatchRoundReq{}
-	mi := &file_play_proto_msgTypes[170]
+	mi := &file_play_proto_msgTypes[171]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12003,7 +12152,7 @@ func (x *GetMemoryMatchRoundReq) String() string {
 func (*GetMemoryMatchRoundReq) ProtoMessage() {}
 
 func (x *GetMemoryMatchRoundReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[170]
+	mi := &file_play_proto_msgTypes[171]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12016,7 +12165,7 @@ func (x *GetMemoryMatchRoundReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMemoryMatchRoundReq.ProtoReflect.Descriptor instead.
 func (*GetMemoryMatchRoundReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{170}
+	return file_play_proto_rawDescGZIP(), []int{171}
 }
 
 func (x *GetMemoryMatchRoundReq) GetSessionId() int64 {
@@ -12053,7 +12202,7 @@ type GetMemoryMatchSessionByRequestReq struct {
 
 func (x *GetMemoryMatchSessionByRequestReq) Reset() {
 	*x = GetMemoryMatchSessionByRequestReq{}
-	mi := &file_play_proto_msgTypes[171]
+	mi := &file_play_proto_msgTypes[172]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12065,7 +12214,7 @@ func (x *GetMemoryMatchSessionByRequestReq) String() string {
 func (*GetMemoryMatchSessionByRequestReq) ProtoMessage() {}
 
 func (x *GetMemoryMatchSessionByRequestReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[171]
+	mi := &file_play_proto_msgTypes[172]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12078,7 +12227,7 @@ func (x *GetMemoryMatchSessionByRequestReq) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use GetMemoryMatchSessionByRequestReq.ProtoReflect.Descriptor instead.
 func (*GetMemoryMatchSessionByRequestReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{171}
+	return file_play_proto_rawDescGZIP(), []int{172}
 }
 
 func (x *GetMemoryMatchSessionByRequestReq) GetRequestId() string {
@@ -12109,7 +12258,7 @@ type GetMemoryMatchSessionByRequestResp struct {
 
 func (x *GetMemoryMatchSessionByRequestResp) Reset() {
 	*x = GetMemoryMatchSessionByRequestResp{}
-	mi := &file_play_proto_msgTypes[172]
+	mi := &file_play_proto_msgTypes[173]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12121,7 +12270,7 @@ func (x *GetMemoryMatchSessionByRequestResp) String() string {
 func (*GetMemoryMatchSessionByRequestResp) ProtoMessage() {}
 
 func (x *GetMemoryMatchSessionByRequestResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[172]
+	mi := &file_play_proto_msgTypes[173]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12134,7 +12283,7 @@ func (x *GetMemoryMatchSessionByRequestResp) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use GetMemoryMatchSessionByRequestResp.ProtoReflect.Descriptor instead.
 func (*GetMemoryMatchSessionByRequestResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{172}
+	return file_play_proto_rawDescGZIP(), []int{173}
 }
 
 func (x *GetMemoryMatchSessionByRequestResp) GetSessionId() int64 {
@@ -12202,7 +12351,7 @@ type GetMemoryMatchRoundResp struct {
 
 func (x *GetMemoryMatchRoundResp) Reset() {
 	*x = GetMemoryMatchRoundResp{}
-	mi := &file_play_proto_msgTypes[173]
+	mi := &file_play_proto_msgTypes[174]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12214,7 +12363,7 @@ func (x *GetMemoryMatchRoundResp) String() string {
 func (*GetMemoryMatchRoundResp) ProtoMessage() {}
 
 func (x *GetMemoryMatchRoundResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[173]
+	mi := &file_play_proto_msgTypes[174]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12227,7 +12376,7 @@ func (x *GetMemoryMatchRoundResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMemoryMatchRoundResp.ProtoReflect.Descriptor instead.
 func (*GetMemoryMatchRoundResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{173}
+	return file_play_proto_rawDescGZIP(), []int{174}
 }
 
 func (x *GetMemoryMatchRoundResp) GetRoundNo() int64 {
@@ -12349,7 +12498,7 @@ type ApplyMemoryMatchPairReq struct {
 
 func (x *ApplyMemoryMatchPairReq) Reset() {
 	*x = ApplyMemoryMatchPairReq{}
-	mi := &file_play_proto_msgTypes[174]
+	mi := &file_play_proto_msgTypes[175]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12361,7 +12510,7 @@ func (x *ApplyMemoryMatchPairReq) String() string {
 func (*ApplyMemoryMatchPairReq) ProtoMessage() {}
 
 func (x *ApplyMemoryMatchPairReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[174]
+	mi := &file_play_proto_msgTypes[175]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12374,7 +12523,7 @@ func (x *ApplyMemoryMatchPairReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApplyMemoryMatchPairReq.ProtoReflect.Descriptor instead.
 func (*ApplyMemoryMatchPairReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{174}
+	return file_play_proto_rawDescGZIP(), []int{175}
 }
 
 func (x *ApplyMemoryMatchPairReq) GetSessionId() int64 {
@@ -12428,7 +12577,7 @@ type ApplyMemoryMatchPairResp struct {
 
 func (x *ApplyMemoryMatchPairResp) Reset() {
 	*x = ApplyMemoryMatchPairResp{}
-	mi := &file_play_proto_msgTypes[175]
+	mi := &file_play_proto_msgTypes[176]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12440,7 +12589,7 @@ func (x *ApplyMemoryMatchPairResp) String() string {
 func (*ApplyMemoryMatchPairResp) ProtoMessage() {}
 
 func (x *ApplyMemoryMatchPairResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[175]
+	mi := &file_play_proto_msgTypes[176]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12453,7 +12602,7 @@ func (x *ApplyMemoryMatchPairResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApplyMemoryMatchPairResp.ProtoReflect.Descriptor instead.
 func (*ApplyMemoryMatchPairResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{175}
+	return file_play_proto_rawDescGZIP(), []int{176}
 }
 
 func (x *ApplyMemoryMatchPairResp) GetRound() *GetMemoryMatchRoundResp {
@@ -12474,7 +12623,7 @@ type ApplyMemoryMatchDestinyDrawReq struct {
 
 func (x *ApplyMemoryMatchDestinyDrawReq) Reset() {
 	*x = ApplyMemoryMatchDestinyDrawReq{}
-	mi := &file_play_proto_msgTypes[176]
+	mi := &file_play_proto_msgTypes[177]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12486,7 +12635,7 @@ func (x *ApplyMemoryMatchDestinyDrawReq) String() string {
 func (*ApplyMemoryMatchDestinyDrawReq) ProtoMessage() {}
 
 func (x *ApplyMemoryMatchDestinyDrawReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[176]
+	mi := &file_play_proto_msgTypes[177]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12499,7 +12648,7 @@ func (x *ApplyMemoryMatchDestinyDrawReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApplyMemoryMatchDestinyDrawReq.ProtoReflect.Descriptor instead.
 func (*ApplyMemoryMatchDestinyDrawReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{176}
+	return file_play_proto_rawDescGZIP(), []int{177}
 }
 
 func (x *ApplyMemoryMatchDestinyDrawReq) GetSessionId() int64 {
@@ -12532,7 +12681,7 @@ type ApplyMemoryMatchDestinyDrawResp struct {
 
 func (x *ApplyMemoryMatchDestinyDrawResp) Reset() {
 	*x = ApplyMemoryMatchDestinyDrawResp{}
-	mi := &file_play_proto_msgTypes[177]
+	mi := &file_play_proto_msgTypes[178]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12544,7 +12693,7 @@ func (x *ApplyMemoryMatchDestinyDrawResp) String() string {
 func (*ApplyMemoryMatchDestinyDrawResp) ProtoMessage() {}
 
 func (x *ApplyMemoryMatchDestinyDrawResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[177]
+	mi := &file_play_proto_msgTypes[178]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12557,7 +12706,7 @@ func (x *ApplyMemoryMatchDestinyDrawResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApplyMemoryMatchDestinyDrawResp.ProtoReflect.Descriptor instead.
 func (*ApplyMemoryMatchDestinyDrawResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{177}
+	return file_play_proto_rawDescGZIP(), []int{178}
 }
 
 func (x *ApplyMemoryMatchDestinyDrawResp) GetRound() *GetMemoryMatchRoundResp {
@@ -12578,7 +12727,7 @@ type CompleteMemoryMatchRoundReq struct {
 
 func (x *CompleteMemoryMatchRoundReq) Reset() {
 	*x = CompleteMemoryMatchRoundReq{}
-	mi := &file_play_proto_msgTypes[178]
+	mi := &file_play_proto_msgTypes[179]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12590,7 +12739,7 @@ func (x *CompleteMemoryMatchRoundReq) String() string {
 func (*CompleteMemoryMatchRoundReq) ProtoMessage() {}
 
 func (x *CompleteMemoryMatchRoundReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[178]
+	mi := &file_play_proto_msgTypes[179]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12603,7 +12752,7 @@ func (x *CompleteMemoryMatchRoundReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompleteMemoryMatchRoundReq.ProtoReflect.Descriptor instead.
 func (*CompleteMemoryMatchRoundReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{178}
+	return file_play_proto_rawDescGZIP(), []int{179}
 }
 
 func (x *CompleteMemoryMatchRoundReq) GetSessionId() int64 {
@@ -12638,7 +12787,7 @@ type CompleteMemoryMatchRoundResp struct {
 
 func (x *CompleteMemoryMatchRoundResp) Reset() {
 	*x = CompleteMemoryMatchRoundResp{}
-	mi := &file_play_proto_msgTypes[179]
+	mi := &file_play_proto_msgTypes[180]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12650,7 +12799,7 @@ func (x *CompleteMemoryMatchRoundResp) String() string {
 func (*CompleteMemoryMatchRoundResp) ProtoMessage() {}
 
 func (x *CompleteMemoryMatchRoundResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[179]
+	mi := &file_play_proto_msgTypes[180]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12663,7 +12812,7 @@ func (x *CompleteMemoryMatchRoundResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CompleteMemoryMatchRoundResp.ProtoReflect.Descriptor instead.
 func (*CompleteMemoryMatchRoundResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{179}
+	return file_play_proto_rawDescGZIP(), []int{180}
 }
 
 func (x *CompleteMemoryMatchRoundResp) GetRound() *GetMemoryMatchRoundResp {
@@ -12697,7 +12846,7 @@ type SkipMemoryMatchReq struct {
 
 func (x *SkipMemoryMatchReq) Reset() {
 	*x = SkipMemoryMatchReq{}
-	mi := &file_play_proto_msgTypes[180]
+	mi := &file_play_proto_msgTypes[181]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12709,7 +12858,7 @@ func (x *SkipMemoryMatchReq) String() string {
 func (*SkipMemoryMatchReq) ProtoMessage() {}
 
 func (x *SkipMemoryMatchReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[180]
+	mi := &file_play_proto_msgTypes[181]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12722,7 +12871,7 @@ func (x *SkipMemoryMatchReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SkipMemoryMatchReq.ProtoReflect.Descriptor instead.
 func (*SkipMemoryMatchReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{180}
+	return file_play_proto_rawDescGZIP(), []int{181}
 }
 
 func (x *SkipMemoryMatchReq) GetSessionId() int64 {
@@ -12750,7 +12899,7 @@ type SkipMemoryMatchResp struct {
 
 func (x *SkipMemoryMatchResp) Reset() {
 	*x = SkipMemoryMatchResp{}
-	mi := &file_play_proto_msgTypes[181]
+	mi := &file_play_proto_msgTypes[182]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12762,7 +12911,7 @@ func (x *SkipMemoryMatchResp) String() string {
 func (*SkipMemoryMatchResp) ProtoMessage() {}
 
 func (x *SkipMemoryMatchResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[181]
+	mi := &file_play_proto_msgTypes[182]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12775,7 +12924,7 @@ func (x *SkipMemoryMatchResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SkipMemoryMatchResp.ProtoReflect.Descriptor instead.
 func (*SkipMemoryMatchResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{181}
+	return file_play_proto_rawDescGZIP(), []int{182}
 }
 
 func (x *SkipMemoryMatchResp) GetSessionId() int64 {
@@ -12816,7 +12965,7 @@ type LockMemoryMatchReq struct {
 
 func (x *LockMemoryMatchReq) Reset() {
 	*x = LockMemoryMatchReq{}
-	mi := &file_play_proto_msgTypes[182]
+	mi := &file_play_proto_msgTypes[183]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12828,7 +12977,7 @@ func (x *LockMemoryMatchReq) String() string {
 func (*LockMemoryMatchReq) ProtoMessage() {}
 
 func (x *LockMemoryMatchReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[182]
+	mi := &file_play_proto_msgTypes[183]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12841,7 +12990,7 @@ func (x *LockMemoryMatchReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LockMemoryMatchReq.ProtoReflect.Descriptor instead.
 func (*LockMemoryMatchReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{182}
+	return file_play_proto_rawDescGZIP(), []int{183}
 }
 
 func (x *LockMemoryMatchReq) GetRequestId() string {
@@ -12903,7 +13052,7 @@ type LockMemoryMatchResp struct {
 
 func (x *LockMemoryMatchResp) Reset() {
 	*x = LockMemoryMatchResp{}
-	mi := &file_play_proto_msgTypes[183]
+	mi := &file_play_proto_msgTypes[184]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12915,7 +13064,7 @@ func (x *LockMemoryMatchResp) String() string {
 func (*LockMemoryMatchResp) ProtoMessage() {}
 
 func (x *LockMemoryMatchResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[183]
+	mi := &file_play_proto_msgTypes[184]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12928,7 +13077,7 @@ func (x *LockMemoryMatchResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LockMemoryMatchResp.ProtoReflect.Descriptor instead.
 func (*LockMemoryMatchResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{183}
+	return file_play_proto_rawDescGZIP(), []int{184}
 }
 
 func (x *LockMemoryMatchResp) GetSessionId() int64 {
@@ -12958,7 +13107,7 @@ type SettleMemoryMatchReq struct {
 
 func (x *SettleMemoryMatchReq) Reset() {
 	*x = SettleMemoryMatchReq{}
-	mi := &file_play_proto_msgTypes[184]
+	mi := &file_play_proto_msgTypes[185]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12970,7 +13119,7 @@ func (x *SettleMemoryMatchReq) String() string {
 func (*SettleMemoryMatchReq) ProtoMessage() {}
 
 func (x *SettleMemoryMatchReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[184]
+	mi := &file_play_proto_msgTypes[185]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12983,7 +13132,7 @@ func (x *SettleMemoryMatchReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SettleMemoryMatchReq.ProtoReflect.Descriptor instead.
 func (*SettleMemoryMatchReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{184}
+	return file_play_proto_rawDescGZIP(), []int{185}
 }
 
 func (x *SettleMemoryMatchReq) GetRequestId() string {
@@ -13031,7 +13180,7 @@ type SettleMemoryMatchResp struct {
 
 func (x *SettleMemoryMatchResp) Reset() {
 	*x = SettleMemoryMatchResp{}
-	mi := &file_play_proto_msgTypes[185]
+	mi := &file_play_proto_msgTypes[186]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13043,7 +13192,7 @@ func (x *SettleMemoryMatchResp) String() string {
 func (*SettleMemoryMatchResp) ProtoMessage() {}
 
 func (x *SettleMemoryMatchResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[185]
+	mi := &file_play_proto_msgTypes[186]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13056,7 +13205,7 @@ func (x *SettleMemoryMatchResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SettleMemoryMatchResp.ProtoReflect.Descriptor instead.
 func (*SettleMemoryMatchResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{185}
+	return file_play_proto_rawDescGZIP(), []int{186}
 }
 
 func (x *SettleMemoryMatchResp) GetSessionId() int64 {
@@ -13085,7 +13234,7 @@ type GrantMemoryMatchPrizesReq struct {
 
 func (x *GrantMemoryMatchPrizesReq) Reset() {
 	*x = GrantMemoryMatchPrizesReq{}
-	mi := &file_play_proto_msgTypes[186]
+	mi := &file_play_proto_msgTypes[187]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13097,7 +13246,7 @@ func (x *GrantMemoryMatchPrizesReq) String() string {
 func (*GrantMemoryMatchPrizesReq) ProtoMessage() {}
 
 func (x *GrantMemoryMatchPrizesReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[186]
+	mi := &file_play_proto_msgTypes[187]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13110,7 +13259,7 @@ func (x *GrantMemoryMatchPrizesReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrantMemoryMatchPrizesReq.ProtoReflect.Descriptor instead.
 func (*GrantMemoryMatchPrizesReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{186}
+	return file_play_proto_rawDescGZIP(), []int{187}
 }
 
 func (x *GrantMemoryMatchPrizesReq) GetRequestId() string {
@@ -13150,7 +13299,7 @@ type GrantMemoryMatchPrizesResp struct {
 
 func (x *GrantMemoryMatchPrizesResp) Reset() {
 	*x = GrantMemoryMatchPrizesResp{}
-	mi := &file_play_proto_msgTypes[187]
+	mi := &file_play_proto_msgTypes[188]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13162,7 +13311,7 @@ func (x *GrantMemoryMatchPrizesResp) String() string {
 func (*GrantMemoryMatchPrizesResp) ProtoMessage() {}
 
 func (x *GrantMemoryMatchPrizesResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[187]
+	mi := &file_play_proto_msgTypes[188]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13175,7 +13324,7 @@ func (x *GrantMemoryMatchPrizesResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GrantMemoryMatchPrizesResp.ProtoReflect.Descriptor instead.
 func (*GrantMemoryMatchPrizesResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{187}
+	return file_play_proto_rawDescGZIP(), []int{188}
 }
 
 func (x *GrantMemoryMatchPrizesResp) GetStatus() string {
@@ -13195,7 +13344,7 @@ type CheckPrizesGrantedReq struct {
 
 func (x *CheckPrizesGrantedReq) Reset() {
 	*x = CheckPrizesGrantedReq{}
-	mi := &file_play_proto_msgTypes[188]
+	mi := &file_play_proto_msgTypes[189]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13207,7 +13356,7 @@ func (x *CheckPrizesGrantedReq) String() string {
 func (*CheckPrizesGrantedReq) ProtoMessage() {}
 
 func (x *CheckPrizesGrantedReq) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[188]
+	mi := &file_play_proto_msgTypes[189]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13220,7 +13369,7 @@ func (x *CheckPrizesGrantedReq) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckPrizesGrantedReq.ProtoReflect.Descriptor instead.
 func (*CheckPrizesGrantedReq) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{188}
+	return file_play_proto_rawDescGZIP(), []int{189}
 }
 
 func (x *CheckPrizesGrantedReq) GetRequestId() string {
@@ -13239,7 +13388,7 @@ type CheckPrizesGrantedResp struct {
 
 func (x *CheckPrizesGrantedResp) Reset() {
 	*x = CheckPrizesGrantedResp{}
-	mi := &file_play_proto_msgTypes[189]
+	mi := &file_play_proto_msgTypes[190]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -13251,7 +13400,7 @@ func (x *CheckPrizesGrantedResp) String() string {
 func (*CheckPrizesGrantedResp) ProtoMessage() {}
 
 func (x *CheckPrizesGrantedResp) ProtoReflect() protoreflect.Message {
-	mi := &file_play_proto_msgTypes[189]
+	mi := &file_play_proto_msgTypes[190]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -13264,7 +13413,7 @@ func (x *CheckPrizesGrantedResp) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckPrizesGrantedResp.ProtoReflect.Descriptor instead.
 func (*CheckPrizesGrantedResp) Descriptor() ([]byte, []int) {
-	return file_play_proto_rawDescGZIP(), []int{189}
+	return file_play_proto_rawDescGZIP(), []int{190}
 }
 
 func (x *CheckPrizesGrantedResp) GetGranted() bool {
@@ -13678,7 +13827,7 @@ const file_play_proto_rawDesc = "" +
 	" \x01(\x03R\x05skuId\"]\n" +
 	"\x16ListFullCarRecordsResp\x12-\n" +
 	"\x05items\x18\x01 \x03(\v2\x17.play.FullCarRecordItemR\x05items\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x03R\x05total\"\xd3\x01\n" +
+	"\x05total\x18\x02 \x01(\x03R\x05total\"\xdf\x02\n" +
 	"\x18GashaponSpecialPrizeItem\x12\x1e\n" +
 	"\n" +
 	"prizeIndex\x18\x01 \x01(\x03R\n" +
@@ -13689,13 +13838,36 @@ const file_play_proto_rawDesc = "" +
 	"\n" +
 	"stageOrder\x18\x05 \x01(\x03R\n" +
 	"stageOrder\x12%\n" +
-	"\x05prize\x18\x06 \x01(\v2\x0f.play.PrizeItemR\x05prize\"Z\n" +
+	"\x05prize\x18\x06 \x01(\v2\x0f.play.PrizeItemR\x05prize\x12\x12\n" +
+	"\x04name\x18\a \x01(\tR\x04name\x12\x1e\n" +
+	"\n" +
+	"prizeGrade\x18\b \x01(\tR\n" +
+	"prizeGrade\x12\x1a\n" +
+	"\bimageUrl\x18\t \x01(\tR\bimageUrl\x12\x1e\n" +
+	"\n" +
+	"stageStart\x18\n" +
+	" \x01(\x03R\n" +
+	"stageStart\x12\x1a\n" +
+	"\bstageEnd\x18\v \x01(\x03R\bstageEnd\"\xf8\x01\n" +
+	"\x11GashaponPrizeItem\x12\x1e\n" +
+	"\n" +
+	"prizeIndex\x18\x01 \x01(\x03R\n" +
+	"prizeIndex\x12\x1e\n" +
+	"\n" +
+	"prizeGrade\x18\x02 \x01(\tR\n" +
+	"prizeGrade\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12\x1a\n" +
+	"\bquantity\x18\x04 \x01(\x03R\bquantity\x12\x16\n" +
+	"\x06weight\x18\x05 \x01(\x03R\x06weight\x12\x18\n" +
+	"\aisPrize\x18\x06 \x01(\bR\aisPrize\x12\x1a\n" +
+	"\bimageUrl\x18\a \x01(\tR\bimageUrl\x12%\n" +
+	"\x05prize\x18\b \x01(\v2\x0f.play.PrizeItemR\x05prize\"Z\n" +
 	"\x14GashaponEntryOutcome\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x18\n" +
 	"\aisPrize\x18\x02 \x01(\bR\aisPrize\x12\x14\n" +
 	"\x05skuId\x18\x03 \x01(\x03R\x05skuId\",\n" +
 	"\x0eGetGashaponReq\x12\x1a\n" +
-	"\bconfigId\x18\x01 \x01(\x03R\bconfigId\"\xa9\x02\n" +
+	"\bconfigId\x18\x01 \x01(\x03R\bconfigId\"\xda\x02\n" +
 	"\x0fGetGashaponResp\x12\x1a\n" +
 	"\bconfigId\x18\x01 \x01(\x03R\bconfigId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
@@ -13704,7 +13876,8 @@ const file_play_proto_rawDesc = "" +
 	"\ftotalTickets\x18\x05 \x01(\x03R\ftotalTickets\x12\"\n" +
 	"\fparticipants\x18\x06 \x01(\x03R\fparticipants\x12\x16\n" +
 	"\x06status\x18\a \x01(\x03R\x06status\x12D\n" +
-	"\rspecialPrizes\x18\b \x03(\v2\x1e.play.GashaponSpecialPrizeItemR\rspecialPrizes\"\xbf\x01\n" +
+	"\rspecialPrizes\x18\b \x03(\v2\x1e.play.GashaponSpecialPrizeItemR\rspecialPrizes\x12/\n" +
+	"\x06prizes\x18\t \x03(\v2\x17.play.GashaponPrizeItemR\x06prizes\"\xbf\x01\n" +
 	"\x0fLockGashaponReq\x12\x1c\n" +
 	"\trequestId\x18\x01 \x01(\tR\trequestId\x12\x1e\n" +
 	"\n" +
@@ -14441,7 +14614,7 @@ func file_play_proto_rawDescGZIP() []byte {
 }
 
 var file_play_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_play_proto_msgTypes = make([]protoimpl.MessageInfo, 190)
+var file_play_proto_msgTypes = make([]protoimpl.MessageInfo, 191)
 var file_play_proto_goTypes = []any{
 	(PlayMode)(0),                              // 0: play.PlayMode
 	(PlayPoolStatus)(0),                        // 1: play.PlayPoolStatus
@@ -14522,122 +14695,123 @@ var file_play_proto_goTypes = []any{
 	(*FullCarRecordItem)(nil),                  // 76: play.FullCarRecordItem
 	(*ListFullCarRecordsResp)(nil),             // 77: play.ListFullCarRecordsResp
 	(*GashaponSpecialPrizeItem)(nil),           // 78: play.GashaponSpecialPrizeItem
-	(*GashaponEntryOutcome)(nil),               // 79: play.GashaponEntryOutcome
-	(*GetGashaponReq)(nil),                     // 80: play.GetGashaponReq
-	(*GetGashaponResp)(nil),                    // 81: play.GetGashaponResp
-	(*LockGashaponReq)(nil),                    // 82: play.LockGashaponReq
-	(*LockGashaponResp)(nil),                   // 83: play.LockGashaponResp
-	(*ReleaseGashaponReq)(nil),                 // 84: play.ReleaseGashaponReq
-	(*ReleaseGashaponResp)(nil),                // 85: play.ReleaseGashaponResp
-	(*SettleGashaponReq)(nil),                  // 86: play.SettleGashaponReq
-	(*SettleGashaponResp)(nil),                 // 87: play.SettleGashaponResp
-	(*GrantGashaponPrizesReq)(nil),             // 88: play.GrantGashaponPrizesReq
-	(*GrantGashaponPrizesResp)(nil),            // 89: play.GrantGashaponPrizesResp
-	(*ListGashaponRecordsReq)(nil),             // 90: play.ListGashaponRecordsReq
-	(*GashaponRecordItem)(nil),                 // 91: play.GashaponRecordItem
-	(*ListGashaponRecordsResp)(nil),            // 92: play.ListGashaponRecordsResp
-	(*AssignGashaponLuckyUserReq)(nil),         // 93: play.AssignGashaponLuckyUserReq
-	(*AssignGashaponLuckyUserResp)(nil),        // 94: play.AssignGashaponLuckyUserResp
-	(*ComboChainSharedPrizeItem)(nil),          // 95: play.ComboChainSharedPrizeItem
-	(*GetComboChainReq)(nil),                   // 96: play.GetComboChainReq
-	(*GetComboChainResp)(nil),                  // 97: play.GetComboChainResp
-	(*LockComboChainReq)(nil),                  // 98: play.LockComboChainReq
-	(*LockComboChainResp)(nil),                 // 99: play.LockComboChainResp
-	(*ReleaseComboChainReq)(nil),               // 100: play.ReleaseComboChainReq
-	(*ReleaseComboChainResp)(nil),              // 101: play.ReleaseComboChainResp
-	(*SettleComboChainReq)(nil),                // 102: play.SettleComboChainReq
-	(*SettleComboChainResp)(nil),               // 103: play.SettleComboChainResp
-	(*GrantComboChainPrizesReq)(nil),           // 104: play.GrantComboChainPrizesReq
-	(*GrantComboChainPrizesResp)(nil),          // 105: play.GrantComboChainPrizesResp
-	(*ListComboChainRecordsReq)(nil),           // 106: play.ListComboChainRecordsReq
-	(*ComboChainRecordItem)(nil),               // 107: play.ComboChainRecordItem
-	(*ListComboChainRecordsResp)(nil),          // 108: play.ListComboChainRecordsResp
-	(*GroupBuyLuckyPrizeItem)(nil),             // 109: play.GroupBuyLuckyPrizeItem
-	(*GetGroupBuyReq)(nil),                     // 110: play.GetGroupBuyReq
-	(*GetGroupBuyResp)(nil),                    // 111: play.GetGroupBuyResp
-	(*LockGroupBuyReq)(nil),                    // 112: play.LockGroupBuyReq
-	(*LockGroupBuyResp)(nil),                   // 113: play.LockGroupBuyResp
-	(*ReleaseGroupBuyReq)(nil),                 // 114: play.ReleaseGroupBuyReq
-	(*ReleaseGroupBuyResp)(nil),                // 115: play.ReleaseGroupBuyResp
-	(*SettleGroupBuyReq)(nil),                  // 116: play.SettleGroupBuyReq
-	(*SettleGroupBuyResp)(nil),                 // 117: play.SettleGroupBuyResp
-	(*GrantGroupBuyPrizesReq)(nil),             // 118: play.GrantGroupBuyPrizesReq
-	(*GrantGroupBuyPrizesResp)(nil),            // 119: play.GrantGroupBuyPrizesResp
-	(*ListGroupBuyRecordsReq)(nil),             // 120: play.ListGroupBuyRecordsReq
-	(*GroupBuyRecordItem)(nil),                 // 121: play.GroupBuyRecordItem
-	(*ListGroupBuyRecordsResp)(nil),            // 122: play.ListGroupBuyRecordsResp
-	(*MemoryMatchFaceItem)(nil),                // 123: play.MemoryMatchFaceItem
-	(*MemoryMatchFacePreset)(nil),              // 124: play.MemoryMatchFacePreset
-	(*MemoryMatchBackPreset)(nil),              // 125: play.MemoryMatchBackPreset
-	(*MemoryMatchEntryItem)(nil),               // 126: play.MemoryMatchEntryItem
-	(*MemoryMatchChampionInfo)(nil),            // 127: play.MemoryMatchChampionInfo
-	(*MemoryMatchConfigItem)(nil),              // 128: play.MemoryMatchConfigItem
-	(*MemoryMatchConfigSummary)(nil),           // 129: play.MemoryMatchConfigSummary
-	(*ListMemoryMatchConfigsReq)(nil),          // 130: play.ListMemoryMatchConfigsReq
-	(*ListMemoryMatchConfigsResp)(nil),         // 131: play.ListMemoryMatchConfigsResp
-	(*CollectionSet)(nil),                      // 132: play.CollectionSet
-	(*CollectionRewardStat)(nil),               // 133: play.CollectionRewardStat
-	(*ListCollectionSetsReq)(nil),              // 134: play.ListCollectionSetsReq
-	(*ListCollectionSetsResp)(nil),             // 135: play.ListCollectionSetsResp
-	(*CreateCollectionSetReq)(nil),             // 136: play.CreateCollectionSetReq
-	(*UpdateCollectionSetReq)(nil),             // 137: play.UpdateCollectionSetReq
-	(*SetCollectionSetStatusReq)(nil),          // 138: play.SetCollectionSetStatusReq
-	(*GetCollectionSetDataReq)(nil),            // 139: play.GetCollectionSetDataReq
-	(*GetCollectionSetDataResp)(nil),           // 140: play.GetCollectionSetDataResp
-	(*GetMemoryMatchConfigReq)(nil),            // 141: play.GetMemoryMatchConfigReq
-	(*GetMemoryMatchConfigResp)(nil),           // 142: play.GetMemoryMatchConfigResp
-	(*MemoryMatchGlobalRules)(nil),             // 143: play.MemoryMatchGlobalRules
-	(*GetMemoryMatchGlobalRulesReq)(nil),       // 144: play.GetMemoryMatchGlobalRulesReq
-	(*GetMemoryMatchGlobalRulesResp)(nil),      // 145: play.GetMemoryMatchGlobalRulesResp
-	(*SaveMemoryMatchGlobalRulesReq)(nil),      // 146: play.SaveMemoryMatchGlobalRulesReq
-	(*SaveMemoryMatchGlobalRulesResp)(nil),     // 147: play.SaveMemoryMatchGlobalRulesResp
-	(*MemoryMatchDeckTemplate)(nil),            // 148: play.MemoryMatchDeckTemplate
-	(*ListMemoryMatchDeckTemplatesReq)(nil),    // 149: play.ListMemoryMatchDeckTemplatesReq
-	(*ListMemoryMatchDeckTemplatesResp)(nil),   // 150: play.ListMemoryMatchDeckTemplatesResp
-	(*SaveMemoryMatchDeckTemplateReq)(nil),     // 151: play.SaveMemoryMatchDeckTemplateReq
-	(*SaveMemoryMatchDeckTemplateResp)(nil),    // 152: play.SaveMemoryMatchDeckTemplateResp
-	(*DeleteMemoryMatchDeckTemplateReq)(nil),   // 153: play.DeleteMemoryMatchDeckTemplateReq
-	(*DeleteMemoryMatchDeckTemplateResp)(nil),  // 154: play.DeleteMemoryMatchDeckTemplateResp
-	(*MemoryMatchAppearanceItem)(nil),          // 155: play.MemoryMatchAppearanceItem
-	(*ListMemoryMatchAppearancesReq)(nil),      // 156: play.ListMemoryMatchAppearancesReq
-	(*ListMemoryMatchAppearancesResp)(nil),     // 157: play.ListMemoryMatchAppearancesResp
-	(*SaveMemoryMatchAppearanceReq)(nil),       // 158: play.SaveMemoryMatchAppearanceReq
-	(*SaveMemoryMatchAppearanceResp)(nil),      // 159: play.SaveMemoryMatchAppearanceResp
-	(*DeleteMemoryMatchAppearanceReq)(nil),     // 160: play.DeleteMemoryMatchAppearanceReq
-	(*DeleteMemoryMatchAppearanceResp)(nil),    // 161: play.DeleteMemoryMatchAppearanceResp
-	(*MemoryMatchAppearanceView)(nil),          // 162: play.MemoryMatchAppearanceView
-	(*GetMemoryMatchAppearanceReq)(nil),        // 163: play.GetMemoryMatchAppearanceReq
-	(*GetMemoryMatchAppearanceResp)(nil),       // 164: play.GetMemoryMatchAppearanceResp
-	(*SetMemoryMatchAppearanceReq)(nil),        // 165: play.SetMemoryMatchAppearanceReq
-	(*SetMemoryMatchAppearanceResp)(nil),       // 166: play.SetMemoryMatchAppearanceResp
-	(*SelectMemoryMatchDestinyReq)(nil),        // 167: play.SelectMemoryMatchDestinyReq
-	(*SelectMemoryMatchDestinyResp)(nil),       // 168: play.SelectMemoryMatchDestinyResp
-	(*SelectMemoryMatchSecondDestinyReq)(nil),  // 169: play.SelectMemoryMatchSecondDestinyReq
-	(*SelectMemoryMatchSecondDestinyResp)(nil), // 170: play.SelectMemoryMatchSecondDestinyResp
-	(*MemoryMatchRoundBrief)(nil),              // 171: play.MemoryMatchRoundBrief
-	(*MemoryMatchSettlementView)(nil),          // 172: play.MemoryMatchSettlementView
-	(*GetMemoryMatchSessionReq)(nil),           // 173: play.GetMemoryMatchSessionReq
-	(*GetMemoryMatchSessionResp)(nil),          // 174: play.GetMemoryMatchSessionResp
-	(*GetMemoryMatchRoundReq)(nil),             // 175: play.GetMemoryMatchRoundReq
-	(*GetMemoryMatchSessionByRequestReq)(nil),  // 176: play.GetMemoryMatchSessionByRequestReq
-	(*GetMemoryMatchSessionByRequestResp)(nil), // 177: play.GetMemoryMatchSessionByRequestResp
-	(*GetMemoryMatchRoundResp)(nil),            // 178: play.GetMemoryMatchRoundResp
-	(*ApplyMemoryMatchPairReq)(nil),            // 179: play.ApplyMemoryMatchPairReq
-	(*ApplyMemoryMatchPairResp)(nil),           // 180: play.ApplyMemoryMatchPairResp
-	(*ApplyMemoryMatchDestinyDrawReq)(nil),     // 181: play.ApplyMemoryMatchDestinyDrawReq
-	(*ApplyMemoryMatchDestinyDrawResp)(nil),    // 182: play.ApplyMemoryMatchDestinyDrawResp
-	(*CompleteMemoryMatchRoundReq)(nil),        // 183: play.CompleteMemoryMatchRoundReq
-	(*CompleteMemoryMatchRoundResp)(nil),       // 184: play.CompleteMemoryMatchRoundResp
-	(*SkipMemoryMatchReq)(nil),                 // 185: play.SkipMemoryMatchReq
-	(*SkipMemoryMatchResp)(nil),                // 186: play.SkipMemoryMatchResp
-	(*LockMemoryMatchReq)(nil),                 // 187: play.LockMemoryMatchReq
-	(*LockMemoryMatchResp)(nil),                // 188: play.LockMemoryMatchResp
-	(*SettleMemoryMatchReq)(nil),               // 189: play.SettleMemoryMatchReq
-	(*SettleMemoryMatchResp)(nil),              // 190: play.SettleMemoryMatchResp
-	(*GrantMemoryMatchPrizesReq)(nil),          // 191: play.GrantMemoryMatchPrizesReq
-	(*GrantMemoryMatchPrizesResp)(nil),         // 192: play.GrantMemoryMatchPrizesResp
-	(*CheckPrizesGrantedReq)(nil),              // 193: play.CheckPrizesGrantedReq
-	(*CheckPrizesGrantedResp)(nil),             // 194: play.CheckPrizesGrantedResp
+	(*GashaponPrizeItem)(nil),                  // 79: play.GashaponPrizeItem
+	(*GashaponEntryOutcome)(nil),               // 80: play.GashaponEntryOutcome
+	(*GetGashaponReq)(nil),                     // 81: play.GetGashaponReq
+	(*GetGashaponResp)(nil),                    // 82: play.GetGashaponResp
+	(*LockGashaponReq)(nil),                    // 83: play.LockGashaponReq
+	(*LockGashaponResp)(nil),                   // 84: play.LockGashaponResp
+	(*ReleaseGashaponReq)(nil),                 // 85: play.ReleaseGashaponReq
+	(*ReleaseGashaponResp)(nil),                // 86: play.ReleaseGashaponResp
+	(*SettleGashaponReq)(nil),                  // 87: play.SettleGashaponReq
+	(*SettleGashaponResp)(nil),                 // 88: play.SettleGashaponResp
+	(*GrantGashaponPrizesReq)(nil),             // 89: play.GrantGashaponPrizesReq
+	(*GrantGashaponPrizesResp)(nil),            // 90: play.GrantGashaponPrizesResp
+	(*ListGashaponRecordsReq)(nil),             // 91: play.ListGashaponRecordsReq
+	(*GashaponRecordItem)(nil),                 // 92: play.GashaponRecordItem
+	(*ListGashaponRecordsResp)(nil),            // 93: play.ListGashaponRecordsResp
+	(*AssignGashaponLuckyUserReq)(nil),         // 94: play.AssignGashaponLuckyUserReq
+	(*AssignGashaponLuckyUserResp)(nil),        // 95: play.AssignGashaponLuckyUserResp
+	(*ComboChainSharedPrizeItem)(nil),          // 96: play.ComboChainSharedPrizeItem
+	(*GetComboChainReq)(nil),                   // 97: play.GetComboChainReq
+	(*GetComboChainResp)(nil),                  // 98: play.GetComboChainResp
+	(*LockComboChainReq)(nil),                  // 99: play.LockComboChainReq
+	(*LockComboChainResp)(nil),                 // 100: play.LockComboChainResp
+	(*ReleaseComboChainReq)(nil),               // 101: play.ReleaseComboChainReq
+	(*ReleaseComboChainResp)(nil),              // 102: play.ReleaseComboChainResp
+	(*SettleComboChainReq)(nil),                // 103: play.SettleComboChainReq
+	(*SettleComboChainResp)(nil),               // 104: play.SettleComboChainResp
+	(*GrantComboChainPrizesReq)(nil),           // 105: play.GrantComboChainPrizesReq
+	(*GrantComboChainPrizesResp)(nil),          // 106: play.GrantComboChainPrizesResp
+	(*ListComboChainRecordsReq)(nil),           // 107: play.ListComboChainRecordsReq
+	(*ComboChainRecordItem)(nil),               // 108: play.ComboChainRecordItem
+	(*ListComboChainRecordsResp)(nil),          // 109: play.ListComboChainRecordsResp
+	(*GroupBuyLuckyPrizeItem)(nil),             // 110: play.GroupBuyLuckyPrizeItem
+	(*GetGroupBuyReq)(nil),                     // 111: play.GetGroupBuyReq
+	(*GetGroupBuyResp)(nil),                    // 112: play.GetGroupBuyResp
+	(*LockGroupBuyReq)(nil),                    // 113: play.LockGroupBuyReq
+	(*LockGroupBuyResp)(nil),                   // 114: play.LockGroupBuyResp
+	(*ReleaseGroupBuyReq)(nil),                 // 115: play.ReleaseGroupBuyReq
+	(*ReleaseGroupBuyResp)(nil),                // 116: play.ReleaseGroupBuyResp
+	(*SettleGroupBuyReq)(nil),                  // 117: play.SettleGroupBuyReq
+	(*SettleGroupBuyResp)(nil),                 // 118: play.SettleGroupBuyResp
+	(*GrantGroupBuyPrizesReq)(nil),             // 119: play.GrantGroupBuyPrizesReq
+	(*GrantGroupBuyPrizesResp)(nil),            // 120: play.GrantGroupBuyPrizesResp
+	(*ListGroupBuyRecordsReq)(nil),             // 121: play.ListGroupBuyRecordsReq
+	(*GroupBuyRecordItem)(nil),                 // 122: play.GroupBuyRecordItem
+	(*ListGroupBuyRecordsResp)(nil),            // 123: play.ListGroupBuyRecordsResp
+	(*MemoryMatchFaceItem)(nil),                // 124: play.MemoryMatchFaceItem
+	(*MemoryMatchFacePreset)(nil),              // 125: play.MemoryMatchFacePreset
+	(*MemoryMatchBackPreset)(nil),              // 126: play.MemoryMatchBackPreset
+	(*MemoryMatchEntryItem)(nil),               // 127: play.MemoryMatchEntryItem
+	(*MemoryMatchChampionInfo)(nil),            // 128: play.MemoryMatchChampionInfo
+	(*MemoryMatchConfigItem)(nil),              // 129: play.MemoryMatchConfigItem
+	(*MemoryMatchConfigSummary)(nil),           // 130: play.MemoryMatchConfigSummary
+	(*ListMemoryMatchConfigsReq)(nil),          // 131: play.ListMemoryMatchConfigsReq
+	(*ListMemoryMatchConfigsResp)(nil),         // 132: play.ListMemoryMatchConfigsResp
+	(*CollectionSet)(nil),                      // 133: play.CollectionSet
+	(*CollectionRewardStat)(nil),               // 134: play.CollectionRewardStat
+	(*ListCollectionSetsReq)(nil),              // 135: play.ListCollectionSetsReq
+	(*ListCollectionSetsResp)(nil),             // 136: play.ListCollectionSetsResp
+	(*CreateCollectionSetReq)(nil),             // 137: play.CreateCollectionSetReq
+	(*UpdateCollectionSetReq)(nil),             // 138: play.UpdateCollectionSetReq
+	(*SetCollectionSetStatusReq)(nil),          // 139: play.SetCollectionSetStatusReq
+	(*GetCollectionSetDataReq)(nil),            // 140: play.GetCollectionSetDataReq
+	(*GetCollectionSetDataResp)(nil),           // 141: play.GetCollectionSetDataResp
+	(*GetMemoryMatchConfigReq)(nil),            // 142: play.GetMemoryMatchConfigReq
+	(*GetMemoryMatchConfigResp)(nil),           // 143: play.GetMemoryMatchConfigResp
+	(*MemoryMatchGlobalRules)(nil),             // 144: play.MemoryMatchGlobalRules
+	(*GetMemoryMatchGlobalRulesReq)(nil),       // 145: play.GetMemoryMatchGlobalRulesReq
+	(*GetMemoryMatchGlobalRulesResp)(nil),      // 146: play.GetMemoryMatchGlobalRulesResp
+	(*SaveMemoryMatchGlobalRulesReq)(nil),      // 147: play.SaveMemoryMatchGlobalRulesReq
+	(*SaveMemoryMatchGlobalRulesResp)(nil),     // 148: play.SaveMemoryMatchGlobalRulesResp
+	(*MemoryMatchDeckTemplate)(nil),            // 149: play.MemoryMatchDeckTemplate
+	(*ListMemoryMatchDeckTemplatesReq)(nil),    // 150: play.ListMemoryMatchDeckTemplatesReq
+	(*ListMemoryMatchDeckTemplatesResp)(nil),   // 151: play.ListMemoryMatchDeckTemplatesResp
+	(*SaveMemoryMatchDeckTemplateReq)(nil),     // 152: play.SaveMemoryMatchDeckTemplateReq
+	(*SaveMemoryMatchDeckTemplateResp)(nil),    // 153: play.SaveMemoryMatchDeckTemplateResp
+	(*DeleteMemoryMatchDeckTemplateReq)(nil),   // 154: play.DeleteMemoryMatchDeckTemplateReq
+	(*DeleteMemoryMatchDeckTemplateResp)(nil),  // 155: play.DeleteMemoryMatchDeckTemplateResp
+	(*MemoryMatchAppearanceItem)(nil),          // 156: play.MemoryMatchAppearanceItem
+	(*ListMemoryMatchAppearancesReq)(nil),      // 157: play.ListMemoryMatchAppearancesReq
+	(*ListMemoryMatchAppearancesResp)(nil),     // 158: play.ListMemoryMatchAppearancesResp
+	(*SaveMemoryMatchAppearanceReq)(nil),       // 159: play.SaveMemoryMatchAppearanceReq
+	(*SaveMemoryMatchAppearanceResp)(nil),      // 160: play.SaveMemoryMatchAppearanceResp
+	(*DeleteMemoryMatchAppearanceReq)(nil),     // 161: play.DeleteMemoryMatchAppearanceReq
+	(*DeleteMemoryMatchAppearanceResp)(nil),    // 162: play.DeleteMemoryMatchAppearanceResp
+	(*MemoryMatchAppearanceView)(nil),          // 163: play.MemoryMatchAppearanceView
+	(*GetMemoryMatchAppearanceReq)(nil),        // 164: play.GetMemoryMatchAppearanceReq
+	(*GetMemoryMatchAppearanceResp)(nil),       // 165: play.GetMemoryMatchAppearanceResp
+	(*SetMemoryMatchAppearanceReq)(nil),        // 166: play.SetMemoryMatchAppearanceReq
+	(*SetMemoryMatchAppearanceResp)(nil),       // 167: play.SetMemoryMatchAppearanceResp
+	(*SelectMemoryMatchDestinyReq)(nil),        // 168: play.SelectMemoryMatchDestinyReq
+	(*SelectMemoryMatchDestinyResp)(nil),       // 169: play.SelectMemoryMatchDestinyResp
+	(*SelectMemoryMatchSecondDestinyReq)(nil),  // 170: play.SelectMemoryMatchSecondDestinyReq
+	(*SelectMemoryMatchSecondDestinyResp)(nil), // 171: play.SelectMemoryMatchSecondDestinyResp
+	(*MemoryMatchRoundBrief)(nil),              // 172: play.MemoryMatchRoundBrief
+	(*MemoryMatchSettlementView)(nil),          // 173: play.MemoryMatchSettlementView
+	(*GetMemoryMatchSessionReq)(nil),           // 174: play.GetMemoryMatchSessionReq
+	(*GetMemoryMatchSessionResp)(nil),          // 175: play.GetMemoryMatchSessionResp
+	(*GetMemoryMatchRoundReq)(nil),             // 176: play.GetMemoryMatchRoundReq
+	(*GetMemoryMatchSessionByRequestReq)(nil),  // 177: play.GetMemoryMatchSessionByRequestReq
+	(*GetMemoryMatchSessionByRequestResp)(nil), // 178: play.GetMemoryMatchSessionByRequestResp
+	(*GetMemoryMatchRoundResp)(nil),            // 179: play.GetMemoryMatchRoundResp
+	(*ApplyMemoryMatchPairReq)(nil),            // 180: play.ApplyMemoryMatchPairReq
+	(*ApplyMemoryMatchPairResp)(nil),           // 181: play.ApplyMemoryMatchPairResp
+	(*ApplyMemoryMatchDestinyDrawReq)(nil),     // 182: play.ApplyMemoryMatchDestinyDrawReq
+	(*ApplyMemoryMatchDestinyDrawResp)(nil),    // 183: play.ApplyMemoryMatchDestinyDrawResp
+	(*CompleteMemoryMatchRoundReq)(nil),        // 184: play.CompleteMemoryMatchRoundReq
+	(*CompleteMemoryMatchRoundResp)(nil),       // 185: play.CompleteMemoryMatchRoundResp
+	(*SkipMemoryMatchReq)(nil),                 // 186: play.SkipMemoryMatchReq
+	(*SkipMemoryMatchResp)(nil),                // 187: play.SkipMemoryMatchResp
+	(*LockMemoryMatchReq)(nil),                 // 188: play.LockMemoryMatchReq
+	(*LockMemoryMatchResp)(nil),                // 189: play.LockMemoryMatchResp
+	(*SettleMemoryMatchReq)(nil),               // 190: play.SettleMemoryMatchReq
+	(*SettleMemoryMatchResp)(nil),              // 191: play.SettleMemoryMatchResp
+	(*GrantMemoryMatchPrizesReq)(nil),          // 192: play.GrantMemoryMatchPrizesReq
+	(*GrantMemoryMatchPrizesResp)(nil),         // 193: play.GrantMemoryMatchPrizesResp
+	(*CheckPrizesGrantedReq)(nil),              // 194: play.CheckPrizesGrantedReq
+	(*CheckPrizesGrantedResp)(nil),             // 195: play.CheckPrizesGrantedResp
 }
 var file_play_proto_depIdxs = []int32{
 	0,   // 0: play.PlayLockReq.mode:type_name -> play.PlayMode
@@ -14660,173 +14834,175 @@ var file_play_proto_depIdxs = []int32{
 	64,  // 17: play.GetFullCarResp.awards:type_name -> play.FullCarAwardItem
 	76,  // 18: play.ListFullCarRecordsResp.items:type_name -> play.FullCarRecordItem
 	46,  // 19: play.GashaponSpecialPrizeItem.prize:type_name -> play.PrizeItem
-	78,  // 20: play.GetGashaponResp.specialPrizes:type_name -> play.GashaponSpecialPrizeItem
-	79,  // 21: play.SettleGashaponResp.regularPrizes:type_name -> play.GashaponEntryOutcome
-	46,  // 22: play.SettleGashaponResp.specialAwards:type_name -> play.PrizeItem
-	79,  // 23: play.GashaponRecordItem.entries:type_name -> play.GashaponEntryOutcome
-	91,  // 24: play.ListGashaponRecordsResp.items:type_name -> play.GashaponRecordItem
-	46,  // 25: play.ComboChainSharedPrizeItem.prize:type_name -> play.PrizeItem
-	46,  // 26: play.GetComboChainResp.globalSlots:type_name -> play.PrizeItem
-	95,  // 27: play.GetComboChainResp.sharedPrizes:type_name -> play.ComboChainSharedPrizeItem
-	46,  // 28: play.SettleComboChainResp.awards:type_name -> play.PrizeItem
-	46,  // 29: play.ComboChainRecordItem.awards:type_name -> play.PrizeItem
-	107, // 30: play.ListComboChainRecordsResp.items:type_name -> play.ComboChainRecordItem
-	46,  // 31: play.GroupBuyLuckyPrizeItem.prize:type_name -> play.PrizeItem
-	109, // 32: play.GetGroupBuyResp.luckyPrizes:type_name -> play.GroupBuyLuckyPrizeItem
-	46,  // 33: play.SettleGroupBuyResp.awards:type_name -> play.PrizeItem
-	46,  // 34: play.GroupBuyRecordItem.awards:type_name -> play.PrizeItem
-	121, // 35: play.ListGroupBuyRecordsResp.items:type_name -> play.GroupBuyRecordItem
-	123, // 36: play.MemoryMatchFacePreset.faces:type_name -> play.MemoryMatchFaceItem
-	46,  // 37: play.MemoryMatchEntryItem.prize:type_name -> play.PrizeItem
-	4,   // 38: play.MemoryMatchConfigItem.deckStrategy:type_name -> play.MemoryMatchDeckStrategy
-	124, // 39: play.MemoryMatchConfigItem.facePresets:type_name -> play.MemoryMatchFacePreset
-	125, // 40: play.MemoryMatchConfigItem.backPresets:type_name -> play.MemoryMatchBackPreset
-	126, // 41: play.MemoryMatchConfigItem.entries:type_name -> play.MemoryMatchEntryItem
-	129, // 42: play.ListMemoryMatchConfigsResp.configs:type_name -> play.MemoryMatchConfigSummary
-	132, // 43: play.ListCollectionSetsResp.items:type_name -> play.CollectionSet
-	133, // 44: play.GetCollectionSetDataResp.rewards:type_name -> play.CollectionRewardStat
-	128, // 45: play.GetMemoryMatchConfigResp.config:type_name -> play.MemoryMatchConfigItem
-	127, // 46: play.GetMemoryMatchConfigResp.champion:type_name -> play.MemoryMatchChampionInfo
-	162, // 47: play.GetMemoryMatchConfigResp.appearance:type_name -> play.MemoryMatchAppearanceView
-	143, // 48: play.GetMemoryMatchGlobalRulesResp.rules:type_name -> play.MemoryMatchGlobalRules
-	143, // 49: play.SaveMemoryMatchGlobalRulesReq.rules:type_name -> play.MemoryMatchGlobalRules
-	143, // 50: play.SaveMemoryMatchGlobalRulesResp.rules:type_name -> play.MemoryMatchGlobalRules
-	148, // 51: play.ListMemoryMatchDeckTemplatesResp.items:type_name -> play.MemoryMatchDeckTemplate
-	148, // 52: play.SaveMemoryMatchDeckTemplateReq.template:type_name -> play.MemoryMatchDeckTemplate
-	148, // 53: play.SaveMemoryMatchDeckTemplateResp.template:type_name -> play.MemoryMatchDeckTemplate
-	155, // 54: play.ListMemoryMatchAppearancesResp.items:type_name -> play.MemoryMatchAppearanceItem
-	155, // 55: play.SaveMemoryMatchAppearanceReq.item:type_name -> play.MemoryMatchAppearanceItem
-	155, // 56: play.SaveMemoryMatchAppearanceResp.item:type_name -> play.MemoryMatchAppearanceItem
-	162, // 57: play.GetMemoryMatchAppearanceResp.appearance:type_name -> play.MemoryMatchAppearanceView
-	162, // 58: play.SetMemoryMatchAppearanceResp.appearance:type_name -> play.MemoryMatchAppearanceView
-	3,   // 59: play.MemoryMatchRoundBrief.state:type_name -> play.MemoryMatchRoundState
-	46,  // 60: play.MemoryMatchSettlementView.prize:type_name -> play.PrizeItem
-	2,   // 61: play.GetMemoryMatchSessionResp.state:type_name -> play.MemoryMatchSessionState
-	171, // 62: play.GetMemoryMatchSessionResp.rounds:type_name -> play.MemoryMatchRoundBrief
-	172, // 63: play.GetMemoryMatchSessionResp.settlement:type_name -> play.MemoryMatchSettlementView
-	2,   // 64: play.GetMemoryMatchSessionByRequestResp.state:type_name -> play.MemoryMatchSessionState
-	3,   // 65: play.GetMemoryMatchRoundResp.state:type_name -> play.MemoryMatchRoundState
-	178, // 66: play.ApplyMemoryMatchPairResp.round:type_name -> play.GetMemoryMatchRoundResp
-	178, // 67: play.ApplyMemoryMatchDestinyDrawResp.round:type_name -> play.GetMemoryMatchRoundResp
-	178, // 68: play.CompleteMemoryMatchRoundResp.round:type_name -> play.GetMemoryMatchRoundResp
-	2,   // 69: play.CompleteMemoryMatchRoundResp.sessionState:type_name -> play.MemoryMatchSessionState
-	172, // 70: play.CompleteMemoryMatchRoundResp.settlement:type_name -> play.MemoryMatchSettlementView
-	2,   // 71: play.SkipMemoryMatchResp.sessionState:type_name -> play.MemoryMatchSessionState
-	172, // 72: play.SkipMemoryMatchResp.settlement:type_name -> play.MemoryMatchSettlementView
-	2,   // 73: play.SettleMemoryMatchResp.state:type_name -> play.MemoryMatchSessionState
-	5,   // 74: play.Play.PlayLock:input_type -> play.PlayLockReq
-	5,   // 75: play.Play.PlayRelease:input_type -> play.PlayLockReq
-	8,   // 76: play.Play.PlaySettle:input_type -> play.PlaySettleReq
-	8,   // 77: play.Play.PlaySettleRevert:input_type -> play.PlaySettleReq
-	10,  // 78: play.Play.PlayGrant:input_type -> play.PlayGrantReq
-	10,  // 79: play.Play.PlayGrantRevert:input_type -> play.PlayGrantReq
-	12,  // 80: play.Play.PlayListRecords:input_type -> play.PlayListRecordsReq
-	15,  // 81: play.Play.CreatePlayPool:input_type -> play.CreatePlayPoolReq
-	17,  // 82: play.Play.PublishPlayPool:input_type -> play.PublishPlayPoolReq
-	19,  // 83: play.Play.RetirePlayPool:input_type -> play.RetirePlayPoolReq
-	21,  // 84: play.Play.VoidPlayPool:input_type -> play.VoidPlayPoolReq
-	23,  // 85: play.Play.GetPlayPool:input_type -> play.GetPlayPoolReq
-	26,  // 86: play.Play.ListPlayPools:input_type -> play.ListPlayPoolsReq
-	28,  // 87: play.Play.ListPlayPoolHistory:input_type -> play.ListPlayPoolHistoryReq
-	32,  // 88: play.Play.ListPrizeGrades:input_type -> play.ListPrizeGradesReq
-	35,  // 89: play.Play.ListAdminPlayPools:input_type -> play.ListAdminPlayPoolsReq
-	37,  // 90: play.Play.UpdateAdminPlayPool:input_type -> play.UpdateAdminPlayPoolReq
-	38,  // 91: play.Play.SaveAdminPlayPoolWeights:input_type -> play.SaveAdminPlayPoolWeightsReq
-	41,  // 92: play.Play.DeleteAdminPlayPools:input_type -> play.DeleteAdminPlayPoolsReq
-	44,  // 93: play.Play.QueryPlayPoolReferences:input_type -> play.QueryPlayPoolReferencesReq
-	48,  // 94: play.Play.ListDigBoxes:input_type -> play.ListDigBoxesReq
-	50,  // 95: play.Play.GetDigBoxSession:input_type -> play.GetDigBoxSessionReq
-	65,  // 96: play.Play.GetFullCar:input_type -> play.GetFullCarReq
-	80,  // 97: play.Play.GetGashapon:input_type -> play.GetGashaponReq
-	93,  // 98: play.Play.AssignGashaponLuckyUser:input_type -> play.AssignGashaponLuckyUserReq
-	96,  // 99: play.Play.GetComboChain:input_type -> play.GetComboChainReq
-	110, // 100: play.Play.GetGroupBuy:input_type -> play.GetGroupBuyReq
-	141, // 101: play.Play.GetMemoryMatchConfig:input_type -> play.GetMemoryMatchConfigReq
-	130, // 102: play.Play.ListMemoryMatchConfigs:input_type -> play.ListMemoryMatchConfigsReq
-	134, // 103: play.Play.ListCollectionSets:input_type -> play.ListCollectionSetsReq
-	136, // 104: play.Play.CreateCollectionSet:input_type -> play.CreateCollectionSetReq
-	137, // 105: play.Play.UpdateCollectionSet:input_type -> play.UpdateCollectionSetReq
-	138, // 106: play.Play.SetCollectionSetStatus:input_type -> play.SetCollectionSetStatusReq
-	139, // 107: play.Play.GetCollectionSetData:input_type -> play.GetCollectionSetDataReq
-	144, // 108: play.Play.GetMemoryMatchGlobalRules:input_type -> play.GetMemoryMatchGlobalRulesReq
-	146, // 109: play.Play.SaveMemoryMatchGlobalRules:input_type -> play.SaveMemoryMatchGlobalRulesReq
-	149, // 110: play.Play.ListMemoryMatchDeckTemplates:input_type -> play.ListMemoryMatchDeckTemplatesReq
-	151, // 111: play.Play.SaveMemoryMatchDeckTemplate:input_type -> play.SaveMemoryMatchDeckTemplateReq
-	153, // 112: play.Play.DeleteMemoryMatchDeckTemplate:input_type -> play.DeleteMemoryMatchDeckTemplateReq
-	156, // 113: play.Play.ListMemoryMatchAppearances:input_type -> play.ListMemoryMatchAppearancesReq
-	158, // 114: play.Play.SaveMemoryMatchAppearance:input_type -> play.SaveMemoryMatchAppearanceReq
-	160, // 115: play.Play.DeleteMemoryMatchAppearance:input_type -> play.DeleteMemoryMatchAppearanceReq
-	163, // 116: play.Play.GetMemoryMatchAppearance:input_type -> play.GetMemoryMatchAppearanceReq
-	165, // 117: play.Play.SetMemoryMatchAppearance:input_type -> play.SetMemoryMatchAppearanceReq
-	167, // 118: play.Play.SelectMemoryMatchDestiny:input_type -> play.SelectMemoryMatchDestinyReq
-	169, // 119: play.Play.SelectMemoryMatchSecondDestiny:input_type -> play.SelectMemoryMatchSecondDestinyReq
-	173, // 120: play.Play.GetMemoryMatchSession:input_type -> play.GetMemoryMatchSessionReq
-	176, // 121: play.Play.GetMemoryMatchSessionByRequest:input_type -> play.GetMemoryMatchSessionByRequestReq
-	175, // 122: play.Play.GetMemoryMatchRound:input_type -> play.GetMemoryMatchRoundReq
-	179, // 123: play.Play.ApplyMemoryMatchPair:input_type -> play.ApplyMemoryMatchPairReq
-	181, // 124: play.Play.ApplyMemoryMatchDestinyDraw:input_type -> play.ApplyMemoryMatchDestinyDrawReq
-	183, // 125: play.Play.CompleteMemoryMatchRound:input_type -> play.CompleteMemoryMatchRoundReq
-	185, // 126: play.Play.SkipMemoryMatch:input_type -> play.SkipMemoryMatchReq
-	193, // 127: play.Play.CheckPrizesGranted:input_type -> play.CheckPrizesGrantedReq
-	6,   // 128: play.Play.PlayLock:output_type -> play.PlayLockResp
-	7,   // 129: play.Play.PlayRelease:output_type -> play.PlayReleaseResp
-	9,   // 130: play.Play.PlaySettle:output_type -> play.PlaySettleResp
-	9,   // 131: play.Play.PlaySettleRevert:output_type -> play.PlaySettleResp
-	11,  // 132: play.Play.PlayGrant:output_type -> play.PlayGrantResp
-	11,  // 133: play.Play.PlayGrantRevert:output_type -> play.PlayGrantResp
-	13,  // 134: play.Play.PlayListRecords:output_type -> play.PlayListRecordsResp
-	16,  // 135: play.Play.CreatePlayPool:output_type -> play.CreatePlayPoolResp
-	18,  // 136: play.Play.PublishPlayPool:output_type -> play.PublishPlayPoolResp
-	20,  // 137: play.Play.RetirePlayPool:output_type -> play.RetirePlayPoolResp
-	22,  // 138: play.Play.VoidPlayPool:output_type -> play.VoidPlayPoolResp
-	24,  // 139: play.Play.GetPlayPool:output_type -> play.GetPlayPoolResp
-	27,  // 140: play.Play.ListPlayPools:output_type -> play.ListPlayPoolsResp
-	30,  // 141: play.Play.ListPlayPoolHistory:output_type -> play.ListPlayPoolHistoryResp
-	33,  // 142: play.Play.ListPrizeGrades:output_type -> play.ListPrizeGradesResp
-	36,  // 143: play.Play.ListAdminPlayPools:output_type -> play.ListAdminPlayPoolsResp
-	34,  // 144: play.Play.UpdateAdminPlayPool:output_type -> play.AdminPlayPool
-	40,  // 145: play.Play.SaveAdminPlayPoolWeights:output_type -> play.SaveAdminPlayPoolWeightsResp
-	42,  // 146: play.Play.DeleteAdminPlayPools:output_type -> play.DeleteAdminPlayPoolsResp
-	45,  // 147: play.Play.QueryPlayPoolReferences:output_type -> play.QueryPlayPoolReferencesResp
-	49,  // 148: play.Play.ListDigBoxes:output_type -> play.ListDigBoxesResp
-	51,  // 149: play.Play.GetDigBoxSession:output_type -> play.GetDigBoxSessionResp
-	66,  // 150: play.Play.GetFullCar:output_type -> play.GetFullCarResp
-	81,  // 151: play.Play.GetGashapon:output_type -> play.GetGashaponResp
-	94,  // 152: play.Play.AssignGashaponLuckyUser:output_type -> play.AssignGashaponLuckyUserResp
-	97,  // 153: play.Play.GetComboChain:output_type -> play.GetComboChainResp
-	111, // 154: play.Play.GetGroupBuy:output_type -> play.GetGroupBuyResp
-	142, // 155: play.Play.GetMemoryMatchConfig:output_type -> play.GetMemoryMatchConfigResp
-	131, // 156: play.Play.ListMemoryMatchConfigs:output_type -> play.ListMemoryMatchConfigsResp
-	135, // 157: play.Play.ListCollectionSets:output_type -> play.ListCollectionSetsResp
-	132, // 158: play.Play.CreateCollectionSet:output_type -> play.CollectionSet
-	132, // 159: play.Play.UpdateCollectionSet:output_type -> play.CollectionSet
-	132, // 160: play.Play.SetCollectionSetStatus:output_type -> play.CollectionSet
-	140, // 161: play.Play.GetCollectionSetData:output_type -> play.GetCollectionSetDataResp
-	145, // 162: play.Play.GetMemoryMatchGlobalRules:output_type -> play.GetMemoryMatchGlobalRulesResp
-	147, // 163: play.Play.SaveMemoryMatchGlobalRules:output_type -> play.SaveMemoryMatchGlobalRulesResp
-	150, // 164: play.Play.ListMemoryMatchDeckTemplates:output_type -> play.ListMemoryMatchDeckTemplatesResp
-	152, // 165: play.Play.SaveMemoryMatchDeckTemplate:output_type -> play.SaveMemoryMatchDeckTemplateResp
-	154, // 166: play.Play.DeleteMemoryMatchDeckTemplate:output_type -> play.DeleteMemoryMatchDeckTemplateResp
-	157, // 167: play.Play.ListMemoryMatchAppearances:output_type -> play.ListMemoryMatchAppearancesResp
-	159, // 168: play.Play.SaveMemoryMatchAppearance:output_type -> play.SaveMemoryMatchAppearanceResp
-	161, // 169: play.Play.DeleteMemoryMatchAppearance:output_type -> play.DeleteMemoryMatchAppearanceResp
-	164, // 170: play.Play.GetMemoryMatchAppearance:output_type -> play.GetMemoryMatchAppearanceResp
-	166, // 171: play.Play.SetMemoryMatchAppearance:output_type -> play.SetMemoryMatchAppearanceResp
-	168, // 172: play.Play.SelectMemoryMatchDestiny:output_type -> play.SelectMemoryMatchDestinyResp
-	170, // 173: play.Play.SelectMemoryMatchSecondDestiny:output_type -> play.SelectMemoryMatchSecondDestinyResp
-	174, // 174: play.Play.GetMemoryMatchSession:output_type -> play.GetMemoryMatchSessionResp
-	177, // 175: play.Play.GetMemoryMatchSessionByRequest:output_type -> play.GetMemoryMatchSessionByRequestResp
-	178, // 176: play.Play.GetMemoryMatchRound:output_type -> play.GetMemoryMatchRoundResp
-	180, // 177: play.Play.ApplyMemoryMatchPair:output_type -> play.ApplyMemoryMatchPairResp
-	182, // 178: play.Play.ApplyMemoryMatchDestinyDraw:output_type -> play.ApplyMemoryMatchDestinyDrawResp
-	184, // 179: play.Play.CompleteMemoryMatchRound:output_type -> play.CompleteMemoryMatchRoundResp
-	186, // 180: play.Play.SkipMemoryMatch:output_type -> play.SkipMemoryMatchResp
-	194, // 181: play.Play.CheckPrizesGranted:output_type -> play.CheckPrizesGrantedResp
-	128, // [128:182] is the sub-list for method output_type
-	74,  // [74:128] is the sub-list for method input_type
-	74,  // [74:74] is the sub-list for extension type_name
-	74,  // [74:74] is the sub-list for extension extendee
-	0,   // [0:74] is the sub-list for field type_name
+	46,  // 20: play.GashaponPrizeItem.prize:type_name -> play.PrizeItem
+	78,  // 21: play.GetGashaponResp.specialPrizes:type_name -> play.GashaponSpecialPrizeItem
+	79,  // 22: play.GetGashaponResp.prizes:type_name -> play.GashaponPrizeItem
+	80,  // 23: play.SettleGashaponResp.regularPrizes:type_name -> play.GashaponEntryOutcome
+	46,  // 24: play.SettleGashaponResp.specialAwards:type_name -> play.PrizeItem
+	80,  // 25: play.GashaponRecordItem.entries:type_name -> play.GashaponEntryOutcome
+	92,  // 26: play.ListGashaponRecordsResp.items:type_name -> play.GashaponRecordItem
+	46,  // 27: play.ComboChainSharedPrizeItem.prize:type_name -> play.PrizeItem
+	46,  // 28: play.GetComboChainResp.globalSlots:type_name -> play.PrizeItem
+	96,  // 29: play.GetComboChainResp.sharedPrizes:type_name -> play.ComboChainSharedPrizeItem
+	46,  // 30: play.SettleComboChainResp.awards:type_name -> play.PrizeItem
+	46,  // 31: play.ComboChainRecordItem.awards:type_name -> play.PrizeItem
+	108, // 32: play.ListComboChainRecordsResp.items:type_name -> play.ComboChainRecordItem
+	46,  // 33: play.GroupBuyLuckyPrizeItem.prize:type_name -> play.PrizeItem
+	110, // 34: play.GetGroupBuyResp.luckyPrizes:type_name -> play.GroupBuyLuckyPrizeItem
+	46,  // 35: play.SettleGroupBuyResp.awards:type_name -> play.PrizeItem
+	46,  // 36: play.GroupBuyRecordItem.awards:type_name -> play.PrizeItem
+	122, // 37: play.ListGroupBuyRecordsResp.items:type_name -> play.GroupBuyRecordItem
+	124, // 38: play.MemoryMatchFacePreset.faces:type_name -> play.MemoryMatchFaceItem
+	46,  // 39: play.MemoryMatchEntryItem.prize:type_name -> play.PrizeItem
+	4,   // 40: play.MemoryMatchConfigItem.deckStrategy:type_name -> play.MemoryMatchDeckStrategy
+	125, // 41: play.MemoryMatchConfigItem.facePresets:type_name -> play.MemoryMatchFacePreset
+	126, // 42: play.MemoryMatchConfigItem.backPresets:type_name -> play.MemoryMatchBackPreset
+	127, // 43: play.MemoryMatchConfigItem.entries:type_name -> play.MemoryMatchEntryItem
+	130, // 44: play.ListMemoryMatchConfigsResp.configs:type_name -> play.MemoryMatchConfigSummary
+	133, // 45: play.ListCollectionSetsResp.items:type_name -> play.CollectionSet
+	134, // 46: play.GetCollectionSetDataResp.rewards:type_name -> play.CollectionRewardStat
+	129, // 47: play.GetMemoryMatchConfigResp.config:type_name -> play.MemoryMatchConfigItem
+	128, // 48: play.GetMemoryMatchConfigResp.champion:type_name -> play.MemoryMatchChampionInfo
+	163, // 49: play.GetMemoryMatchConfigResp.appearance:type_name -> play.MemoryMatchAppearanceView
+	144, // 50: play.GetMemoryMatchGlobalRulesResp.rules:type_name -> play.MemoryMatchGlobalRules
+	144, // 51: play.SaveMemoryMatchGlobalRulesReq.rules:type_name -> play.MemoryMatchGlobalRules
+	144, // 52: play.SaveMemoryMatchGlobalRulesResp.rules:type_name -> play.MemoryMatchGlobalRules
+	149, // 53: play.ListMemoryMatchDeckTemplatesResp.items:type_name -> play.MemoryMatchDeckTemplate
+	149, // 54: play.SaveMemoryMatchDeckTemplateReq.template:type_name -> play.MemoryMatchDeckTemplate
+	149, // 55: play.SaveMemoryMatchDeckTemplateResp.template:type_name -> play.MemoryMatchDeckTemplate
+	156, // 56: play.ListMemoryMatchAppearancesResp.items:type_name -> play.MemoryMatchAppearanceItem
+	156, // 57: play.SaveMemoryMatchAppearanceReq.item:type_name -> play.MemoryMatchAppearanceItem
+	156, // 58: play.SaveMemoryMatchAppearanceResp.item:type_name -> play.MemoryMatchAppearanceItem
+	163, // 59: play.GetMemoryMatchAppearanceResp.appearance:type_name -> play.MemoryMatchAppearanceView
+	163, // 60: play.SetMemoryMatchAppearanceResp.appearance:type_name -> play.MemoryMatchAppearanceView
+	3,   // 61: play.MemoryMatchRoundBrief.state:type_name -> play.MemoryMatchRoundState
+	46,  // 62: play.MemoryMatchSettlementView.prize:type_name -> play.PrizeItem
+	2,   // 63: play.GetMemoryMatchSessionResp.state:type_name -> play.MemoryMatchSessionState
+	172, // 64: play.GetMemoryMatchSessionResp.rounds:type_name -> play.MemoryMatchRoundBrief
+	173, // 65: play.GetMemoryMatchSessionResp.settlement:type_name -> play.MemoryMatchSettlementView
+	2,   // 66: play.GetMemoryMatchSessionByRequestResp.state:type_name -> play.MemoryMatchSessionState
+	3,   // 67: play.GetMemoryMatchRoundResp.state:type_name -> play.MemoryMatchRoundState
+	179, // 68: play.ApplyMemoryMatchPairResp.round:type_name -> play.GetMemoryMatchRoundResp
+	179, // 69: play.ApplyMemoryMatchDestinyDrawResp.round:type_name -> play.GetMemoryMatchRoundResp
+	179, // 70: play.CompleteMemoryMatchRoundResp.round:type_name -> play.GetMemoryMatchRoundResp
+	2,   // 71: play.CompleteMemoryMatchRoundResp.sessionState:type_name -> play.MemoryMatchSessionState
+	173, // 72: play.CompleteMemoryMatchRoundResp.settlement:type_name -> play.MemoryMatchSettlementView
+	2,   // 73: play.SkipMemoryMatchResp.sessionState:type_name -> play.MemoryMatchSessionState
+	173, // 74: play.SkipMemoryMatchResp.settlement:type_name -> play.MemoryMatchSettlementView
+	2,   // 75: play.SettleMemoryMatchResp.state:type_name -> play.MemoryMatchSessionState
+	5,   // 76: play.Play.PlayLock:input_type -> play.PlayLockReq
+	5,   // 77: play.Play.PlayRelease:input_type -> play.PlayLockReq
+	8,   // 78: play.Play.PlaySettle:input_type -> play.PlaySettleReq
+	8,   // 79: play.Play.PlaySettleRevert:input_type -> play.PlaySettleReq
+	10,  // 80: play.Play.PlayGrant:input_type -> play.PlayGrantReq
+	10,  // 81: play.Play.PlayGrantRevert:input_type -> play.PlayGrantReq
+	12,  // 82: play.Play.PlayListRecords:input_type -> play.PlayListRecordsReq
+	15,  // 83: play.Play.CreatePlayPool:input_type -> play.CreatePlayPoolReq
+	17,  // 84: play.Play.PublishPlayPool:input_type -> play.PublishPlayPoolReq
+	19,  // 85: play.Play.RetirePlayPool:input_type -> play.RetirePlayPoolReq
+	21,  // 86: play.Play.VoidPlayPool:input_type -> play.VoidPlayPoolReq
+	23,  // 87: play.Play.GetPlayPool:input_type -> play.GetPlayPoolReq
+	26,  // 88: play.Play.ListPlayPools:input_type -> play.ListPlayPoolsReq
+	28,  // 89: play.Play.ListPlayPoolHistory:input_type -> play.ListPlayPoolHistoryReq
+	32,  // 90: play.Play.ListPrizeGrades:input_type -> play.ListPrizeGradesReq
+	35,  // 91: play.Play.ListAdminPlayPools:input_type -> play.ListAdminPlayPoolsReq
+	37,  // 92: play.Play.UpdateAdminPlayPool:input_type -> play.UpdateAdminPlayPoolReq
+	38,  // 93: play.Play.SaveAdminPlayPoolWeights:input_type -> play.SaveAdminPlayPoolWeightsReq
+	41,  // 94: play.Play.DeleteAdminPlayPools:input_type -> play.DeleteAdminPlayPoolsReq
+	44,  // 95: play.Play.QueryPlayPoolReferences:input_type -> play.QueryPlayPoolReferencesReq
+	48,  // 96: play.Play.ListDigBoxes:input_type -> play.ListDigBoxesReq
+	50,  // 97: play.Play.GetDigBoxSession:input_type -> play.GetDigBoxSessionReq
+	65,  // 98: play.Play.GetFullCar:input_type -> play.GetFullCarReq
+	81,  // 99: play.Play.GetGashapon:input_type -> play.GetGashaponReq
+	94,  // 100: play.Play.AssignGashaponLuckyUser:input_type -> play.AssignGashaponLuckyUserReq
+	97,  // 101: play.Play.GetComboChain:input_type -> play.GetComboChainReq
+	111, // 102: play.Play.GetGroupBuy:input_type -> play.GetGroupBuyReq
+	142, // 103: play.Play.GetMemoryMatchConfig:input_type -> play.GetMemoryMatchConfigReq
+	131, // 104: play.Play.ListMemoryMatchConfigs:input_type -> play.ListMemoryMatchConfigsReq
+	135, // 105: play.Play.ListCollectionSets:input_type -> play.ListCollectionSetsReq
+	137, // 106: play.Play.CreateCollectionSet:input_type -> play.CreateCollectionSetReq
+	138, // 107: play.Play.UpdateCollectionSet:input_type -> play.UpdateCollectionSetReq
+	139, // 108: play.Play.SetCollectionSetStatus:input_type -> play.SetCollectionSetStatusReq
+	140, // 109: play.Play.GetCollectionSetData:input_type -> play.GetCollectionSetDataReq
+	145, // 110: play.Play.GetMemoryMatchGlobalRules:input_type -> play.GetMemoryMatchGlobalRulesReq
+	147, // 111: play.Play.SaveMemoryMatchGlobalRules:input_type -> play.SaveMemoryMatchGlobalRulesReq
+	150, // 112: play.Play.ListMemoryMatchDeckTemplates:input_type -> play.ListMemoryMatchDeckTemplatesReq
+	152, // 113: play.Play.SaveMemoryMatchDeckTemplate:input_type -> play.SaveMemoryMatchDeckTemplateReq
+	154, // 114: play.Play.DeleteMemoryMatchDeckTemplate:input_type -> play.DeleteMemoryMatchDeckTemplateReq
+	157, // 115: play.Play.ListMemoryMatchAppearances:input_type -> play.ListMemoryMatchAppearancesReq
+	159, // 116: play.Play.SaveMemoryMatchAppearance:input_type -> play.SaveMemoryMatchAppearanceReq
+	161, // 117: play.Play.DeleteMemoryMatchAppearance:input_type -> play.DeleteMemoryMatchAppearanceReq
+	164, // 118: play.Play.GetMemoryMatchAppearance:input_type -> play.GetMemoryMatchAppearanceReq
+	166, // 119: play.Play.SetMemoryMatchAppearance:input_type -> play.SetMemoryMatchAppearanceReq
+	168, // 120: play.Play.SelectMemoryMatchDestiny:input_type -> play.SelectMemoryMatchDestinyReq
+	170, // 121: play.Play.SelectMemoryMatchSecondDestiny:input_type -> play.SelectMemoryMatchSecondDestinyReq
+	174, // 122: play.Play.GetMemoryMatchSession:input_type -> play.GetMemoryMatchSessionReq
+	177, // 123: play.Play.GetMemoryMatchSessionByRequest:input_type -> play.GetMemoryMatchSessionByRequestReq
+	176, // 124: play.Play.GetMemoryMatchRound:input_type -> play.GetMemoryMatchRoundReq
+	180, // 125: play.Play.ApplyMemoryMatchPair:input_type -> play.ApplyMemoryMatchPairReq
+	182, // 126: play.Play.ApplyMemoryMatchDestinyDraw:input_type -> play.ApplyMemoryMatchDestinyDrawReq
+	184, // 127: play.Play.CompleteMemoryMatchRound:input_type -> play.CompleteMemoryMatchRoundReq
+	186, // 128: play.Play.SkipMemoryMatch:input_type -> play.SkipMemoryMatchReq
+	194, // 129: play.Play.CheckPrizesGranted:input_type -> play.CheckPrizesGrantedReq
+	6,   // 130: play.Play.PlayLock:output_type -> play.PlayLockResp
+	7,   // 131: play.Play.PlayRelease:output_type -> play.PlayReleaseResp
+	9,   // 132: play.Play.PlaySettle:output_type -> play.PlaySettleResp
+	9,   // 133: play.Play.PlaySettleRevert:output_type -> play.PlaySettleResp
+	11,  // 134: play.Play.PlayGrant:output_type -> play.PlayGrantResp
+	11,  // 135: play.Play.PlayGrantRevert:output_type -> play.PlayGrantResp
+	13,  // 136: play.Play.PlayListRecords:output_type -> play.PlayListRecordsResp
+	16,  // 137: play.Play.CreatePlayPool:output_type -> play.CreatePlayPoolResp
+	18,  // 138: play.Play.PublishPlayPool:output_type -> play.PublishPlayPoolResp
+	20,  // 139: play.Play.RetirePlayPool:output_type -> play.RetirePlayPoolResp
+	22,  // 140: play.Play.VoidPlayPool:output_type -> play.VoidPlayPoolResp
+	24,  // 141: play.Play.GetPlayPool:output_type -> play.GetPlayPoolResp
+	27,  // 142: play.Play.ListPlayPools:output_type -> play.ListPlayPoolsResp
+	30,  // 143: play.Play.ListPlayPoolHistory:output_type -> play.ListPlayPoolHistoryResp
+	33,  // 144: play.Play.ListPrizeGrades:output_type -> play.ListPrizeGradesResp
+	36,  // 145: play.Play.ListAdminPlayPools:output_type -> play.ListAdminPlayPoolsResp
+	34,  // 146: play.Play.UpdateAdminPlayPool:output_type -> play.AdminPlayPool
+	40,  // 147: play.Play.SaveAdminPlayPoolWeights:output_type -> play.SaveAdminPlayPoolWeightsResp
+	42,  // 148: play.Play.DeleteAdminPlayPools:output_type -> play.DeleteAdminPlayPoolsResp
+	45,  // 149: play.Play.QueryPlayPoolReferences:output_type -> play.QueryPlayPoolReferencesResp
+	49,  // 150: play.Play.ListDigBoxes:output_type -> play.ListDigBoxesResp
+	51,  // 151: play.Play.GetDigBoxSession:output_type -> play.GetDigBoxSessionResp
+	66,  // 152: play.Play.GetFullCar:output_type -> play.GetFullCarResp
+	82,  // 153: play.Play.GetGashapon:output_type -> play.GetGashaponResp
+	95,  // 154: play.Play.AssignGashaponLuckyUser:output_type -> play.AssignGashaponLuckyUserResp
+	98,  // 155: play.Play.GetComboChain:output_type -> play.GetComboChainResp
+	112, // 156: play.Play.GetGroupBuy:output_type -> play.GetGroupBuyResp
+	143, // 157: play.Play.GetMemoryMatchConfig:output_type -> play.GetMemoryMatchConfigResp
+	132, // 158: play.Play.ListMemoryMatchConfigs:output_type -> play.ListMemoryMatchConfigsResp
+	136, // 159: play.Play.ListCollectionSets:output_type -> play.ListCollectionSetsResp
+	133, // 160: play.Play.CreateCollectionSet:output_type -> play.CollectionSet
+	133, // 161: play.Play.UpdateCollectionSet:output_type -> play.CollectionSet
+	133, // 162: play.Play.SetCollectionSetStatus:output_type -> play.CollectionSet
+	141, // 163: play.Play.GetCollectionSetData:output_type -> play.GetCollectionSetDataResp
+	146, // 164: play.Play.GetMemoryMatchGlobalRules:output_type -> play.GetMemoryMatchGlobalRulesResp
+	148, // 165: play.Play.SaveMemoryMatchGlobalRules:output_type -> play.SaveMemoryMatchGlobalRulesResp
+	151, // 166: play.Play.ListMemoryMatchDeckTemplates:output_type -> play.ListMemoryMatchDeckTemplatesResp
+	153, // 167: play.Play.SaveMemoryMatchDeckTemplate:output_type -> play.SaveMemoryMatchDeckTemplateResp
+	155, // 168: play.Play.DeleteMemoryMatchDeckTemplate:output_type -> play.DeleteMemoryMatchDeckTemplateResp
+	158, // 169: play.Play.ListMemoryMatchAppearances:output_type -> play.ListMemoryMatchAppearancesResp
+	160, // 170: play.Play.SaveMemoryMatchAppearance:output_type -> play.SaveMemoryMatchAppearanceResp
+	162, // 171: play.Play.DeleteMemoryMatchAppearance:output_type -> play.DeleteMemoryMatchAppearanceResp
+	165, // 172: play.Play.GetMemoryMatchAppearance:output_type -> play.GetMemoryMatchAppearanceResp
+	167, // 173: play.Play.SetMemoryMatchAppearance:output_type -> play.SetMemoryMatchAppearanceResp
+	169, // 174: play.Play.SelectMemoryMatchDestiny:output_type -> play.SelectMemoryMatchDestinyResp
+	171, // 175: play.Play.SelectMemoryMatchSecondDestiny:output_type -> play.SelectMemoryMatchSecondDestinyResp
+	175, // 176: play.Play.GetMemoryMatchSession:output_type -> play.GetMemoryMatchSessionResp
+	178, // 177: play.Play.GetMemoryMatchSessionByRequest:output_type -> play.GetMemoryMatchSessionByRequestResp
+	179, // 178: play.Play.GetMemoryMatchRound:output_type -> play.GetMemoryMatchRoundResp
+	181, // 179: play.Play.ApplyMemoryMatchPair:output_type -> play.ApplyMemoryMatchPairResp
+	183, // 180: play.Play.ApplyMemoryMatchDestinyDraw:output_type -> play.ApplyMemoryMatchDestinyDrawResp
+	185, // 181: play.Play.CompleteMemoryMatchRound:output_type -> play.CompleteMemoryMatchRoundResp
+	187, // 182: play.Play.SkipMemoryMatch:output_type -> play.SkipMemoryMatchResp
+	195, // 183: play.Play.CheckPrizesGranted:output_type -> play.CheckPrizesGrantedResp
+	130, // [130:184] is the sub-list for method output_type
+	76,  // [76:130] is the sub-list for method input_type
+	76,  // [76:76] is the sub-list for extension type_name
+	76,  // [76:76] is the sub-list for extension extendee
+	0,   // [0:76] is the sub-list for field type_name
 }
 
 func init() { file_play_proto_init() }
@@ -14840,7 +15016,7 @@ func file_play_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_play_proto_rawDesc), len(file_play_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   190,
+			NumMessages:   191,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

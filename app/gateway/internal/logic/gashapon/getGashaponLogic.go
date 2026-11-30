@@ -44,12 +44,40 @@ func (l *GetGashaponLogic) GetGashapon(configId int64) (resp *types.GashaponDeta
 			Quantity:    p.Quantity,
 			Sent:        p.Sent,
 			StageOrder:  p.StageOrder,
+			Name:        p.Name,
+			PrizeGrade:  p.PrizeGrade,
+			ImageUrl:    p.ImageUrl,
+			StageStart:  p.StageStart,
+			StageEnd:    p.StageEnd,
 			Prize: types.DigPrizeItem{
 				Kind:             p.Prize.Kind,
 				Amount:           p.Prize.Amount,
 				Points:           p.Prize.Points,
 				CouponTemplateNo: p.Prize.CouponTemplateNo,
 				CouponName:       p.Prize.CouponName,
+				SkuId:            p.Prize.SkuId,
+				ItemName:         p.Prize.ItemName,
+			},
+		})
+	}
+	regularPrizes := make([]types.GashaponPrizeItem, 0, len(r.Prizes))
+	for _, p := range r.Prizes {
+		regularPrizes = append(regularPrizes, types.GashaponPrizeItem{
+			PrizeIndex: p.PrizeIndex,
+			PrizeGrade: p.PrizeGrade,
+			Name:       p.Name,
+			Quantity:   p.Quantity,
+			Weight:     p.Weight,
+			IsPrize:    p.IsPrize,
+			ImageUrl:   p.ImageUrl,
+			Prize: types.DigPrizeItem{
+				Kind:             p.Prize.Kind,
+				Amount:           p.Prize.Amount,
+				Points:           p.Prize.Points,
+				CouponTemplateNo: p.Prize.CouponTemplateNo,
+				CouponName:       p.Prize.CouponName,
+				SkuId:            p.Prize.SkuId,
+				ItemName:         p.Prize.ItemName,
 			},
 		})
 	}
@@ -62,5 +90,6 @@ func (l *GetGashaponLogic) GetGashapon(configId int64) (resp *types.GashaponDeta
 		Participants:     r.Participants,
 		Status:           r.Status,
 		SpecialPrizes:    prizes,
+		Prizes:           regularPrizes,
 	}, nil
 }

@@ -33,6 +33,9 @@ type GashaponSpecialPrize struct {
 	CouponTemplateNo string `json:"coupon_template_no"`
 	SkuId            int64  `json:"sku_id,omitempty"`
 	ItemName         string `json:"item_name,omitempty"`
+	Name             string `json:"name,omitempty"`
+	PrizeGrade       string `json:"prize_grade,omitempty"`
+	ImageUrl         string `json:"image_url,omitempty"`
 	Quantity         int32  `json:"quantity"`
 	StageOrder       int32  `json:"stage_order"` // 0=不分阶段（LUCKY 专用）
 }

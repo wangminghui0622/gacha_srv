@@ -595,6 +595,23 @@ message GashaponSpecialPrizeItem {
     int64     sent = 4;        // 已发数量
     int64     stageOrder = 5;  // 0=不分阶段（LUCKY 专用）
     PrizeItem prize = 6;
+    string    name = 7;
+    string    prizeGrade = 8;
+    string    imageUrl = 9;
+    int64     stageStart = 10; // LUCKY 阶段票据区间起点（含）
+    int64     stageEnd = 11;   // LUCKY 阶段票据区间终点（含）
+}
+
+// GashaponPrizeItem 普通赏展示（奖品概览）。
+message GashaponPrizeItem {
+    int64     prizeIndex = 1;
+    string    prizeGrade = 2;
+    string    name = 3;
+    int64     quantity = 4;
+    int64     weight = 5;
+    bool      isPrize = 6;
+    string    imageUrl = 7;
+    PrizeItem prize = 8;
 }
 
 // GashaponEntryOutcome regular 奖结果（谢谢参与 kind 无法用 PrizeItem 表达，单独结构）
@@ -617,6 +634,7 @@ message GetGashaponResp {
     int64  participants = 6;    // 参与人数（去重）
     int64  status = 7;          // 1 OPEN 2 SETTLED
     repeated GashaponSpecialPrizeItem specialPrizes = 8;
+    repeated GashaponPrizeItem prizes = 9;
 }
 
 // LockGashaponReq / ReleaseGashaponReq 字段号对齐（DTM 补偿透传正向载荷字节）

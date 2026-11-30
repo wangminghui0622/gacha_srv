@@ -4,12 +4,14 @@ import (
 	"context"
 	"errors"
 	"gacha_srv/app/play/internal/core"
+	"gacha_srv/app/play/internal/playpool"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 	gamemodel "gacha_srv/pkg/model/gacha_play"
 	gamemodelnc "gacha_srv/pkg/model_nocache/gacha_play"
 	"gacha_srv/pkg/utils"
 	"gacha_srv/pkg/utils/errorx"
+	"sort"
 	"time"
 
 	"github.com/zeromicro/go-zero/core/logx"
@@ -162,6 +164,45 @@ func (l *GetGashaponLogic) GetGashapon(in *play.GetGashaponReq) (*play.GetGashap
 		return nil, errorx.NewCodeError(errorx.CodeGameConfigInvalid, "扭蛋状态数据异常")
 	}
 
+	// 阶段 LUCKY 的票据区间：与 core.StagedGashaponAwards 的分段口径一致。
+	stageRange := gashaponStageRanges(prizes, total)
+
+	// 奖品概览：普通赏来自当前玩法奖池配置。
+	var prizeRows []playpool.PrizeRow
+	if err := l.svcCtx.DB.Table("play_gashapon_prizes").
+		Where("pool_id = ? AND special_kind = ''", in.ConfigId).
+		Order("prize_index ASC").Find(&prizeRows).Error; err != nil {
+		l.Errorf("GetGashapon query prize rows failed, configId: %d, err: %v", in.ConfigId, err)
+		return nil, errorx.FromMySQLError(err)
+	}
+	regularPrizes := make([]*play.GashaponPrizeItem, 0, len(prizeRows))
+	for _, row := range prizeRows {
+		kind := gashaponPrizeRowKind(row)
+		item := &play.PrizeItem{
+			Kind:             kind,
+			Points:           row.PointsAmount,
+			CouponTemplateNo: row.CouponTemplateNo,
+			SkuId:            row.SkuID,
+			ItemName:         row.Name,
+		}
+		switch kind {
+		case prizeCash:
+			item.Amount = utils.FenToYuan(row.CashFen)
+		case prizeCoupon:
+			item.CouponName = couponNameOf(l.ctx, l.svcCtx, row.CouponTemplateNo)
+		}
+		regularPrizes = append(regularPrizes, &play.GashaponPrizeItem{
+			PrizeIndex: int64(row.PrizeIndex),
+			PrizeGrade: row.PrizeGrade,
+			Name:       row.Name,
+			Quantity:   int64(row.Quantity),
+			Weight:     row.Weight,
+			IsPrize:    row.IsPrize == 1,
+			ImageUrl:   row.ImageURL,
+			Prize:      item,
+		})
+	}
+
 	resp := &play.GetGashaponResp{
 		ConfigId:         cfg.Id,
 		Name:             cfg.Name,
@@ -170,6 +211,7 @@ func (l *GetGashaponLogic) GetGashapon(in *play.GetGashaponReq) (*play.GetGashap
 		TotalTickets:     total,
 		Participants:     int64(len(state.Participants)),
 		Status:           st.Status,
+		Prizes:           regularPrizes,
 	}
 	for _, p := range prizes {
 		item := &play.PrizeItem{
@@ -178,6 +220,9 @@ func (l *GetGashaponLogic) GetGashapon(in *play.GetGashaponReq) (*play.GetGashap
 			CouponTemplateNo: p.CouponTemplateNo,
 			SkuId:            p.SkuId,
 			ItemName:         p.ItemName,
+		}
+		if item.ItemName == "" {
+			item.ItemName = p.Name
 		}
 		switch p.PrizeKind {
 		case prizeCash:
@@ -189,16 +234,83 @@ func (l *GetGashaponLogic) GetGashapon(in *play.GetGashaponReq) (*play.GetGashap
 		if int(p.PrizeIndex) < len(state.Sent) {
 			sent = int64(state.Sent[p.PrizeIndex])
 		}
+		stageStart, stageEnd := int64(0), int64(0)
+		if r, ok := stageRange[p.PrizeIndex]; ok {
+			stageStart, stageEnd = r[0], r[1]
+		}
 		resp.SpecialPrizes = append(resp.SpecialPrizes, &play.GashaponSpecialPrizeItem{
 			PrizeIndex:  int64(p.PrizeIndex),
 			SpecialKind: p.SpecialKind,
 			Quantity:    int64(p.Quantity),
 			Sent:        sent,
 			StageOrder:  int64(p.StageOrder),
+			Name:        p.Name,
+			PrizeGrade:  p.PrizeGrade,
+			ImageUrl:    p.ImageUrl,
+			StageStart:  stageStart,
+			StageEnd:    stageEnd,
 			Prize:       item,
 		})
 	}
 	return resp, nil
+}
+
+// gashaponStageRanges 计算阶段 LUCKY 的票据区间，与 core.StagedGashaponAwards 的口径一致。
+func gashaponStageRanges(prizes []core.GashaponSpecialPrize, total int64) map[int32][2]int64 {
+	out := map[int32][2]int64{}
+	if total <= 0 {
+		return out
+	}
+	type unit struct {
+		index int32
+		order int32
+	}
+	units := make([]unit, 0)
+	for _, p := range prizes {
+		if p.SpecialKind != core.GashaponKindLucky || p.StageOrder <= 0 {
+			continue
+		}
+		for u := int32(0); u < p.Quantity; u++ {
+			units = append(units, unit{index: p.PrizeIndex, order: p.StageOrder})
+		}
+	}
+	if len(units) == 0 {
+		return out
+	}
+	sort.Slice(units, func(i, j int) bool {
+		if units[i].order != units[j].order {
+			return units[i].order < units[j].order
+		}
+		return units[i].index < units[j].index
+	})
+	m := int64(len(units))
+	for pos, u := range units {
+		start := int64(pos)*total/m + 1
+		end := int64(pos+1) * total / m
+		if r, ok := out[u.index]; ok {
+			r[1] = end
+			out[u.index] = r
+			continue
+		}
+		out[u.index] = [2]int64{start, end}
+	}
+	return out
+}
+
+func gashaponPrizeRowKind(row playpool.PrizeRow) int64 {
+	if row.PrizeType == 2 {
+		return prizeGoods
+	}
+	switch {
+	case row.CashFen > 0:
+		return prizeCash
+	case row.PointsAmount > 0:
+		return prizePoints
+	case row.CouponTemplateNo != "":
+		return prizeCoupon
+	default:
+		return 0
+	}
 }
 
 func NewListGashaponRecordsLogic(ctx context.Context, svcCtx *svc.ServiceContext) *ListGashaponRecordsLogic {

@@ -555,7 +555,23 @@ type GashaponSpecialPrizeItem struct {
 	Quantity    int64        `json:"quantity"`
 	Sent        int64        `json:"sent"`
 	StageOrder  int64        `json:"stageOrder"` // 0=不分阶段（LUCKY 专用）
+	Name        string       `json:"name"`
+	PrizeGrade  string       `json:"prizeGrade"`
+	ImageUrl    string       `json:"imageUrl"`
+	StageStart  int64        `json:"stageStart"`
+	StageEnd    int64        `json:"stageEnd"`
 	Prize       DigPrizeItem `json:"prize"`
+}
+
+type GashaponPrizeItem struct {
+	PrizeIndex int64        `json:"prizeIndex"`
+	PrizeGrade string       `json:"prizeGrade"`
+	Name       string       `json:"name"`
+	Quantity   int64        `json:"quantity"`
+	Weight     int64        `json:"weight"`
+	IsPrize    bool         `json:"isPrize"`
+	ImageUrl   string       `json:"imageUrl"`
+	Prize      DigPrizeItem `json:"prize"`
 }
 
 // GashaponEntryOutcome regular 奖结果（谢谢参与无资产，仅名字+是否中奖）
@@ -580,6 +596,7 @@ type GashaponDetailResp struct {
 	Participants     int64                      `json:"participants"`
 	Status           int64                      `json:"status"` // 1 OPEN 2 SETTLED
 	SpecialPrizes    []GashaponSpecialPrizeItem `json:"specialPrizes"`
+	Prizes           []GashaponPrizeItem        `json:"prizes"`
 }
 
 // GashaponBuyReq 扭蛋购买（path 参数 configId；count 本次抽数）
