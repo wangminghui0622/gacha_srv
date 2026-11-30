@@ -149,6 +149,15 @@ func DeleteAdminPlayPools(ctx context.Context, svcCtx *svc.ServiceContext, in *p
 				}
 				return err
 			}
+			if row.Status == playpool.StatusLive {
+				return status.Error(codes.InvalidArgument, "请先下架或作废后再删除")
+			}
+			if err := deleteModeRuntime(tx, row.Mode, poolID); err != nil {
+				return err
+			}
+			if err := playpool.WriteHistory(tx, poolID, row.Mode, "DELETE", "", "", "", 0); err != nil {
+				return err
+			}
 			if err := tx.Table("play_"+row.Mode+"_prizes").Where("pool_id = ?", poolID).Delete(&playpool.PrizeRow{}).Error; err != nil {
 				return err
 			}

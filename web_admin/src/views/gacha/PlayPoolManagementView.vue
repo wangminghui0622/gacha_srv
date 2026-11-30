@@ -704,6 +704,15 @@ function deleteSelected() {
     message.warning(t('poolAdmin.selectToDelete'))
     return
   }
+  const pools = selectedPools()
+  const deletable = pools.filter((pool) => pool.poolId && Number(pool.status) !== 2)
+  if (deletable.length === 0) {
+    message.warning(t('poolAdmin.deleteLiveBlocked'))
+    return
+  }
+  if (deletable.length !== pools.length) {
+    message.warning(t('poolAdmin.deleteLiveBlocked'))
+  }
   Modal.confirm({
     title: t('poolAdmin.deletePools'),
     content: t('poolAdmin.deleteConfirm'),
@@ -711,7 +720,7 @@ function deleteSelected() {
     cancelText: t('poolAdmin.cancel'),
     okType: 'danger',
     onOk: async () => {
-      await playPoolClient.DeleteAdminPools(selectedRowKeys.value)
+      await playPoolClient.DeleteAdminPools(deletable.map((pool) => pool.poolId as string))
       message.success(t('poolAdmin.deleted'))
       selectedRowKeys.value = []
       await load()
