@@ -146,7 +146,8 @@ message GetPlayPoolResp {
   string name        = 4;
   int64  priceFen    = 5;
   string configJson  = 6;
-  string configHash  = 7;
+  reserved 7;
+  reserved "configHash";
   int64  status      = 8;
   int64  publishedAt = 9;
   repeated PlayPoolPrize prizes = 10;

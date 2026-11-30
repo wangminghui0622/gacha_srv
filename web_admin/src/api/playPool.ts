@@ -107,7 +107,6 @@ export interface PlayPoolDetail {
   name?: string
   priceFen?: string
   configJson?: string
-  configHash?: string
   status?: string | number
   publishedAt?: string
   prizes?: PlayPoolPrize[]

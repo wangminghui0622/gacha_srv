@@ -35,7 +35,6 @@ func GetPlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *play.GetPl
 		Name:        p.Name,
 		PriceFen:    p.PriceFen,
 		ConfigJson:  p.ConfigJSON,
-		ConfigHash:  "",
 		Status:      p.Status,
 		PublishedAt: publishedAt,
 		Prizes:      playPoolPrizesToProtoV2(p),

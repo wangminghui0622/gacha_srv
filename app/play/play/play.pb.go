@@ -1577,7 +1577,6 @@ type GetPlayPoolResp struct {
 	Name          string                 `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
 	PriceFen      int64                  `protobuf:"varint,5,opt,name=priceFen,proto3" json:"priceFen,omitempty"`
 	ConfigJson    string                 `protobuf:"bytes,6,opt,name=configJson,proto3" json:"configJson,omitempty"`
-	ConfigHash    string                 `protobuf:"bytes,7,opt,name=configHash,proto3" json:"configHash,omitempty"`
 	Status        int64                  `protobuf:"varint,8,opt,name=status,proto3" json:"status,omitempty"`
 	PublishedAt   int64                  `protobuf:"varint,9,opt,name=publishedAt,proto3" json:"publishedAt,omitempty"`
 	Prizes        []*PlayPoolPrize       `protobuf:"bytes,10,rep,name=prizes,proto3" json:"prizes,omitempty"`
@@ -1647,13 +1646,6 @@ func (x *GetPlayPoolResp) GetPriceFen() int64 {
 func (x *GetPlayPoolResp) GetConfigJson() string {
 	if x != nil {
 		return x.ConfigJson
-	}
-	return ""
-}
-
-func (x *GetPlayPoolResp) GetConfigHash() string {
-	if x != nil {
-		return x.ConfigHash
 	}
 	return ""
 }
@@ -13203,7 +13195,7 @@ const file_play_proto_rawDesc = "" +
 	"\x10VoidPlayPoolResp\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\"7\n" +
 	"\x0eGetPlayPoolReq\x12\x16\n" +
-	"\x06poolId\x18\x01 \x01(\x03R\x06poolIdJ\x04\b\x02\x10\x03R\aversion\"\xc1\x02\n" +
+	"\x06poolId\x18\x01 \x01(\x03R\x06poolIdJ\x04\b\x02\x10\x03R\aversion\"\xb3\x02\n" +
 	"\x0fGetPlayPoolResp\x12\x16\n" +
 	"\x06poolId\x18\x01 \x01(\x03R\x06poolId\x12\x12\n" +
 	"\x04mode\x18\x03 \x01(\tR\x04mode\x12\x12\n" +
@@ -13211,15 +13203,13 @@ const file_play_proto_rawDesc = "" +
 	"\bpriceFen\x18\x05 \x01(\x03R\bpriceFen\x12\x1e\n" +
 	"\n" +
 	"configJson\x18\x06 \x01(\tR\n" +
-	"configJson\x12\x1e\n" +
-	"\n" +
-	"configHash\x18\a \x01(\tR\n" +
-	"configHash\x12\x16\n" +
+	"configJson\x12\x16\n" +
 	"\x06status\x18\b \x01(\x03R\x06status\x12 \n" +
 	"\vpublishedAt\x18\t \x01(\x03R\vpublishedAt\x12+\n" +
 	"\x06prizes\x18\n" +
 	" \x03(\v2\x13.play.PlayPoolPrizeR\x06prizes\x12\x1c\n" +
-	"\tadminJson\x18\v \x01(\tR\tadminJsonJ\x04\b\x02\x10\x03R\aversion\"\xa0\x01\n" +
+	"\tadminJson\x18\v \x01(\tR\tadminJsonJ\x04\b\a\x10\bJ\x04\b\x02\x10\x03R\n" +
+	"configHashR\aversion\"\xa0\x01\n" +
 	"\x0fPlayPoolSummary\x12\x16\n" +
 	"\x06poolId\x18\x01 \x01(\x03R\x06poolId\x12\x12\n" +
 	"\x04mode\x18\x03 \x01(\tR\x04mode\x12\x12\n" +
