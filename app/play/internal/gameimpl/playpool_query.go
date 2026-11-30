@@ -42,7 +42,7 @@ func GetPlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *play.GetPl
 	}, nil
 }
 
-// ListPlayPools 分页列出赏池。
+// ListPlayPools 分页列出已上线赏池。
 func ListPlayPools(ctx context.Context, svcCtx *svc.ServiceContext, in *play.ListPlayPoolsReq) (*play.ListPlayPoolsResp, error) {
 	pageSize := in.PageSize
 	if pageSize <= 0 {
@@ -51,7 +51,9 @@ func ListPlayPools(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Lis
 	if pageSize > 100 {
 		pageSize = 100
 	}
-	q := svcCtx.DB.WithContext(ctx).Model(&playpool.CatalogRow{}).Where("id > ?", in.AfterPoolId)
+	q := svcCtx.DB.WithContext(ctx).Model(&playpool.CatalogRow{}).
+		Where("id > ?", in.AfterPoolId).
+		Where("status = ?", playpool.StatusLive)
 	if in.Mode != "" {
 		q = q.Where("mode = ?", in.Mode)
 	}
