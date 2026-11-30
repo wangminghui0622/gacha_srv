@@ -14,8 +14,8 @@ import type { DigPrizeItem, GashaponDetailResponse, GashaponRecordItem, Gashapon
 const { t } = useI18n()
 const auth = useAuthStore()
 
-// 与后端一致：吉祥赏没有列表端点，首页固定进入 1 号许愿机。
-const CONFIG_ID = 1
+// 与后端一致：吉祥赏没有列表端点，默认进入 1 号许愿机；支持 ?configId= 预览指定池。
+const configId = ref(1)
 
 const phase = ref<'idle' | 'submitting' | 'polling' | 'revealing' | 'done'>('idle')
 const activeTab = ref<'prizes' | 'records'>('prizes')
@@ -154,7 +154,7 @@ function specialPercent(p: GashaponSpecialPrizeItem): number {
 
 async function loadDetail() {
   try {
-    detail.value = await gashaponApi.getGashapon(CONFIG_ID)
+    detail.value = await gashaponApi.getGashapon(configId.value)
   } catch (err) {
     detail.value = null
     uni.showToast({ title: (err as Error).message, icon: 'none' })
@@ -236,7 +236,7 @@ async function buy() {
   phase.value = 'submitting'
   try {
     const key = randomUUID()
-    const res = await gashaponApi.gashaponBuy(CONFIG_ID, selectedCount.value, key)
+    const res = await gashaponApi.gashaponBuy(configId.value, selectedCount.value, key)
     if (res.status === 'success') {
       const existing = await gashaponApi.listGashaponRecords({ requestId: res.requestId })
       if (existing.items.length > 0) {
@@ -299,7 +299,9 @@ function openRecords() {
   backToDraw()
 }
 
-onLoad(async () => {
+onLoad(async (query) => {
+  const raw = Number(query?.configId ?? query?.poolId ?? 0)
+  if (Number.isFinite(raw) && raw > 0) configId.value = raw
   await loadDetail()
   await Promise.allSettled([loadRecords(), refreshProfile()])
 })
