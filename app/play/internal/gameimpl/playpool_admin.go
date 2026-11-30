@@ -91,6 +91,9 @@ func UpdateAdminPlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *pl
 		if current.Status == playpool.StatusVoid {
 			return status.Error(codes.InvalidArgument, "赏池已作废，不可编辑")
 		}
+		if current.Status == playpool.StatusLive && name != current.Name {
+			return status.Error(codes.InvalidArgument, "已上线赏池不能直接改名，请先下架")
+		}
 		if in.PriceFen > 0 && in.PriceFen != current.PriceFen && current.Status == playpool.StatusLive {
 			return status.Error(codes.InvalidArgument, "已上线赏池不能直接改价，请先下架")
 		}
