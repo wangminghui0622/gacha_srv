@@ -97,6 +97,7 @@ func UpdateAdminPlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *pl
 		if in.PriceFen > 0 && in.PriceFen != current.PriceFen && current.Status == playpool.StatusLive {
 			return status.Error(codes.InvalidArgument, "已上线赏池不能直接改价，请先下架")
 		}
+		beforeJSON, _ := json.Marshal(current)
 		if err := tx.Model(&playpool.CatalogRow{}).Where("id = ?", in.PoolId).Updates(map[string]any{
 			"name": name, "ip_id": in.IpId, "tags_json": tags, "weight": in.Weight,
 			"updated_at": time.Now(),
@@ -112,8 +113,15 @@ func UpdateAdminPlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *pl
 				Update("price_fen", in.PriceFen).Error; err != nil {
 				return err
 			}
+			current.PriceFen = in.PriceFen
 		}
-		return playpool.WriteHistory(tx, in.PoolId, current.Mode, "UPDATE", "", "", "", 0)
+		current.Name = name
+		current.IPID = int64(in.IpId)
+		current.TagsJSON = tags
+		current.Weight = int(in.Weight)
+		current.UpdatedAt = time.Now()
+		afterJSON, _ := json.Marshal(current)
+		return playpool.WriteHistory(tx, in.PoolId, current.Mode, "UPDATE", string(beforeJSON), string(afterJSON), "", 0)
 	})
 	if err != nil {
 		return nil, err

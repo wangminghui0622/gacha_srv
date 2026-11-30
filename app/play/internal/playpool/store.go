@@ -406,6 +406,7 @@ func SetStatus(tx *gorm.DB, poolID int64, status int64, reason string, operatorI
 		Where("id = ?", poolID).First(&row).Error; err != nil {
 		return err
 	}
+	beforeJSON := mustJSON(row)
 	updates := map[string]any{
 		"status":     status,
 		"updated_by": operatorID,
@@ -422,13 +423,26 @@ func SetStatus(tx *gorm.DB, poolID int64, status int64, reason string, operatorI
 	if err := tx.Model(&CatalogRow{}).Where("id = ?", poolID).Updates(updates).Error; err != nil {
 		return err
 	}
+	row.Status = status
+	row.UpdatedBy = operatorID
+	row.UpdatedAt = now()
+	if status == StatusLive {
+		publishedAt := now()
+		row.PublishedAt = &publishedAt
+	}
+	if status == StatusVoid {
+		voidedAt := now()
+		row.VoidReason = reason
+		row.VoidedAt = &voidedAt
+		row.VoidedBy = operatorID
+	}
 	action := map[int64]string{
 		StatusLive: "RELIST", StatusOffline: "OFFLINE", StatusVoid: "VOID",
 	}[status]
 	if action == "" {
 		action = "STATUS"
 	}
-	return WriteHistory(tx, poolID, row.Mode, action, "", "", reason, operatorID)
+	return WriteHistory(tx, poolID, row.Mode, action, beforeJSON, mustJSON(row), reason, operatorID)
 }
 
 // WriteHistory 写一条历史记录。
