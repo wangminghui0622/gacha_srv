@@ -134,9 +134,9 @@
                 :probability="probability"
                 :custom-row="prizeCustomRow"
                 :show-target="form.mode === 'memorymatch'"
-                :show-special="isSpecialMode"
-                :show-reward="isSpecialMode"
-                :show-record="isBoxMode || form.mode === 'gashapon'"
+                :show-special="form.mode === 'fullcar'"
+                :show-reward="form.mode === 'fullcar'"
+                :show-record="isBoxMode"
                 :show-quantity-input="isBoxMode || form.mode === 'gashapon'"
                 :show-lucky-stage="form.mode === 'gashapon'"
                 :special-editable="form.mode === 'gashapon'"
@@ -155,12 +155,6 @@
                 v-model:value="prizeDraft.prizeGrade"
                 :options="gradeOptions"
                 style="width: 90px"
-              />
-              <a-select
-                v-if="form.mode === 'gashapon'"
-                v-model:value="prizeDraft.specialKind"
-                :options="gashaponSpecialOptionsWithNormal"
-                style="width: 100px"
               />
               <a-select
                 v-if="form.mode !== 'memorymatch'"
@@ -425,7 +419,7 @@ const form = reactive({
 
 // 对对碰没有子赏/箱子奖，类型只保留商品；无限赏暂不接入箱中箱，额外支持虚拟奖。
 const prizeTypeOptions = computed(() => {
-  if (form.mode === 'gashapon' && prizeDraft.specialKind) return [{ label: '商品', value: 2 }]
+  if (form.mode === 'gashapon') return [{ label: '商品', value: 2 }]
   return [
     ...(isBoxMode.value ? [{ label: '虚拟', value: 0 }] : []),
     { label: '商品', value: 2 },
@@ -622,6 +616,24 @@ function nextGashaponLuckyStage(): number {
   return (used.length ? Math.max(...used) : 0) + 1
 }
 
+// 吉祥赏表头不再展示“特别赏”列，特别赏类型由赏别自动推导。
+function specialKindFromGrade(grade?: string): string {
+  switch ((grade || '').trim().toUpperCase()) {
+    case 'LUCKY':
+      return 'LUCKY'
+    case 'LAST':
+      return 'LAST'
+    case 'MVP':
+      return 'MVP'
+    default:
+      return ''
+  }
+}
+
+function gashaponSpecialKind(): string {
+  return prizeDraft.specialKind || specialKindFromGrade(prizeDraft.prizeGrade)
+}
+
 function autoAssignTargets() {
   const used = new Set<number>()
   for (const prize of prizes.value) {
@@ -702,16 +714,11 @@ watch(
 
 const isGroupBuy = computed(() => playModeFormModule(form.mode)?.prizeTable === 'groupbuy')
 const isBoxMode = computed(() => form.mode === 'box')
-const isSpecialMode = computed(() => form.mode === 'gashapon' || form.mode === 'fullcar')
 
 const gashaponSpecialOptions = [
   { label: 'Last赏', value: 'LAST' },
   { label: 'MVP赏', value: 'MVP' },
   { label: '幸运赏', value: 'LUCKY' },
-]
-const gashaponSpecialOptionsWithNormal = [
-  { label: '普通赏', value: '' },
-  ...gashaponSpecialOptions,
 ]
 const fullcarSettlementOptions = [
   { label: '幸运结算奖', value: 1 },
@@ -740,7 +747,7 @@ function addManualPrize() {
     message.warning('请输入赏品名称')
     return
   }
-  const specialKind = form.mode === 'gashapon' ? prizeDraft.specialKind : ''
+  const specialKind = form.mode === 'gashapon' ? gashaponSpecialKind() : ''
   const nextIndex = prizes.value.reduce((max, prize) => Math.max(max, Number(prize.prizeIndex ?? 0)), -1) + 1
   prizes.value.push({
     prizeIndex: nextIndex,
@@ -816,6 +823,7 @@ watch(
   () => form.mode,
   (mode, oldMode) => {
     if (mode !== 'gashapon') prizeDraft.specialKind = ''
+    if (mode === 'gashapon') prizeDraft.prizeType = 2
     if (mode === 'memorymatch') {
       prizeDraft.prizeGrade = 'PairCard'
       if (prizeDraft.prizeType === 3) {
@@ -1496,7 +1504,7 @@ function confirmSkuSelection() {
     prizes.value.push({
       prizeIndex: prizes.value.length,
       prizeGrade: form.mode === 'memorymatch' ? 'PairCard' : prizeDraft.prizeGrade,
-      specialKind: form.mode === 'gashapon' ? prizeDraft.specialKind : '',
+      specialKind: form.mode === 'gashapon' ? gashaponSpecialKind() : '',
       prizeType: 2,
       name: item.title?.trim() || `SKU ${id}`,
       skuId: id,
