@@ -2,12 +2,12 @@ package gameimpl
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 	"strings"
 	"time"
 
 	"gacha_srv/app/play/internal/core"
+	modeGashapon "gacha_srv/app/play/internal/modes/gashapon"
 	modeMemoryMatch "gacha_srv/app/play/internal/modes/memorymatch"
 	gamemodel "gacha_srv/pkg/model/gacha_play"
 	gamemodelnc "gacha_srv/pkg/model_nocache/gacha_play"
@@ -44,7 +44,7 @@ func materializePlayPool(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []g
 	}
 	switch v.Mode {
 	case "gashapon":
-		return materializeGashapon(db, v, prizes)
+		return modeGashapon.Materialize(db, v, prizes)
 	case "fullcar":
 		return materializeFullCar(db, v, prizes)
 	case "combochain":
@@ -81,118 +81,6 @@ func resetPlayRuntimeState(db *gorm.DB, mode string, poolId int64) error {
 func upsertConfig(db *gorm.DB, row interface{}, columns []string) error {
 	return db.Clauses(clause.OnConflict{DoUpdates: clause.AssignmentColumns(columns)}).Create(row).Error
 }
-
-// ── 扭蛋 ──
-
-func materializeGashapon(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodelnc.PlayPoolPrize) error {
-	type specialPrize struct {
-		PrizeIndex       int32  `json:"prize_index"`
-		SpecialKind      string `json:"special_kind"`
-		PrizeKind        int64  `json:"prize_kind"`
-		CashFen          int64  `json:"cash_fen"`
-		PointsAmount     int64  `json:"points_amount"`
-		CouponTemplateNo string `json:"coupon_template_no"`
-		SkuId            int64  `json:"sku_id,omitempty"`
-		ItemName         string `json:"item_name,omitempty"`
-		Quantity         int32  `json:"quantity"`
-		StageOrder       int32  `json:"stage_order"`
-	}
-	specials := make([]specialPrize, 0)
-	entries := make([]gamemodel.GashaponEntries, 0)
-	for _, p := range prizes {
-		if p.SpecialKind != "" {
-			kind := playPoolPrizeKind(&p)
-			if kind == 0 {
-				return status.Error(codes.InvalidArgument, fmt.Sprintf("特别赏 %s 缺少奖金配置", p.Name))
-			}
-			itemName := ""
-			if kind == prizeGoods {
-				itemName = p.Name
-			}
-			stage := int32(0)
-			if p.SpecialKind == "LUCKY" && p.TargetValue > 0 {
-				stage = p.TargetValue
-			}
-			specials = append(specials, specialPrize{
-				PrizeIndex:       int32(len(specials)),
-				SpecialKind:      p.SpecialKind,
-				PrizeKind:        kind,
-				CashFen:          p.CashFen,
-				PointsAmount:     p.PointsAmount,
-				CouponTemplateNo: p.CouponTemplateNo,
-				SkuId:            p.SkuId,
-				ItemName:         itemName,
-				Quantity:         p.Quantity,
-				StageOrder:       stage,
-			})
-			continue
-		}
-		entries = append(entries, gamemodel.GashaponEntries{
-			ConfigId:  v.PoolId,
-			Name:      p.Name,
-			Weight:    p.Weight,
-			Quantity:  int64(p.Quantity),
-			Remaining: int64(p.Remaining),
-			IsPrize:   int64(p.IsPrize),
-			SkuId:     p.SkuId,
-		})
-	}
-	specialJSON, err := json.Marshal(specials)
-	if err != nil {
-		return err
-	}
-	now := time.Now()
-	if err := upsertConfig(db, &gamemodel.GashaponConfigs{
-		Id:                v.PoolId,
-		Name:              v.Name,
-		PriceFen:          v.PriceFen,
-		SpecialPrizesJson: string(specialJSON),
-		Status:            1,
-		CreatedAt:         now,
-		UpdatedAt:         now,
-	}, []string{"name", "price_fen", "special_prizes_json", "status", "updated_at"}); err != nil {
-		return err
-	}
-	if err := db.Where("config_id = ?", v.PoolId).Delete(&gamemodel.GashaponEntries{}).Error; err != nil {
-		return err
-	}
-	if len(entries) == 0 {
-		return status.Error(codes.InvalidArgument, "扭蛋没有普通赏")
-	}
-	if err := db.Create(&entries).Error; err != nil {
-		return err
-	}
-
-	// 新池首次发布时补运行态；已存在的状态不重置（避免打断进行中的购买）
-	var st gamemodelnc.GashaponState
-	err = db.Where("config_id = ?", v.PoolId).First(&st).Error
-	if errors.Is(err, gorm.ErrRecordNotFound) {
-		var total int64
-		for _, e := range entries {
-			if e.Quantity < 0 {
-				return status.Error(codes.InvalidArgument, fmt.Sprintf("扭蛋条目 %s 必须限量", e.Name))
-			}
-			total += e.Quantity
-		}
-		if total <= 0 {
-			return status.Error(codes.InvalidArgument, "扭蛋总票数必须大于 0")
-		}
-		return db.Create(&gamemodelnc.GashaponState{
-			ConfigId:         v.PoolId,
-			ParticipantsJson: "{}",
-			RecordsJson:      "[]",
-			SentJson:         gashaponSentJSON(make([]int32, len(specials))),
-			AwardsJson:       "[]",
-			RemainingTickets: total,
-			Status:           1,
-			CreatedAt:        now,
-			UpdatedAt:        now,
-		}).Error
-	}
-	return err
-}
-
-// ── 整车 ──
 
 func materializeFullCar(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodelnc.PlayPoolPrize) error {
 	cfg, err := parseFullCarPoolConfig(v.ConfigJson)

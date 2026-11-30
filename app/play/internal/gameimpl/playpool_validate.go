@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strings"
 
+	modeGashapon "gacha_srv/app/play/internal/modes/gashapon"
 	modeMemoryMatch "gacha_srv/app/play/internal/modes/memorymatch"
 	"gacha_srv/app/play/play"
 	gamemodelnc "gacha_srv/pkg/model_nocache/gacha_play"
@@ -188,7 +189,7 @@ func validatePlayPoolDraft(in *play.CreatePlayPoolDraftReq) error {
 
 	switch in.Mode {
 	case "gashapon":
-		return validateGashaponPool(in)
+		return modeGashapon.Validate(in)
 	case "fullcar":
 		return validateFullCarPool(in)
 	case "combochain":
@@ -199,38 +200,6 @@ func validatePlayPoolDraft(in *play.CreatePlayPoolDraftReq) error {
 		return validateGroupBuyPool(in)
 	case "memorymatch":
 		return modeMemoryMatch.Validate(in)
-	}
-	return nil
-}
-
-func validateGashaponPool(in *play.CreatePlayPoolDraftReq) error {
-	specials := 0
-	for _, p := range in.Prizes {
-		if p.SpecialKind == "" {
-			if p.Quantity < 0 {
-				return abortf("扭蛋普通赏 %s 必须限量", p.Name)
-			}
-			if p.PrizeType == 2 && (p.CashFen > 0 || p.PointsAmount > 0 || p.CouponTemplateNo != "") {
-				return abortf("扭蛋实物赏 %s 不能同时配置现金/积分/券", p.Name)
-			}
-			continue
-		}
-		switch p.SpecialKind {
-		case "LAST", "MVP", "LUCKY":
-		default:
-			return abortf("扭蛋不支持 specialKind=%s", p.SpecialKind)
-		}
-		if p.PrizeType == 2 {
-			if p.CashFen > 0 || p.PointsAmount > 0 || p.CouponTemplateNo != "" {
-				return abortf("扭蛋实物特别赏 %s 不能同时配置现金/积分/券", p.Name)
-			}
-		} else if p.CashFen <= 0 && p.PointsAmount <= 0 && p.CouponTemplateNo == "" {
-			return abortf("特别赏 %s 缺少奖金配置", p.Name)
-		}
-		specials++
-	}
-	if specials == 0 {
-		return abortf("扭蛋必须配置至少一个特别赏")
 	}
 	return nil
 }
