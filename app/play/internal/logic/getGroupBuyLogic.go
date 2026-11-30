@@ -3,7 +3,7 @@ package logic
 import (
 	"context"
 
-	"gacha_srv/app/play/internal/gameimpl"
+	"gacha_srv/app/play/internal/modes/groupbuy"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 
@@ -26,5 +26,5 @@ func NewGetGroupBuyLogic(ctx context.Context, svcCtx *svc.ServiceContext) *GetGr
 
 // ---- M13 拼团抽 group_buy ----
 func (l *GetGroupBuyLogic) GetGroupBuy(in *play.GetGroupBuyReq) (*play.GetGroupBuyResp, error) {
-	return gameimpl.NewGetGroupBuyLogic(l.ctx, l.svcCtx).GetGroupBuy(in)
+	return groupbuy.NewGetGroupBuyLogic(l.ctx, l.svcCtx).GetGroupBuy(in)
 }

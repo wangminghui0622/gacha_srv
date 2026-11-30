@@ -8,6 +8,7 @@ import (
 	"gacha_srv/app/play/internal/modes/dig"
 	"gacha_srv/app/play/internal/modes/fullcar"
 	"gacha_srv/app/play/internal/modes/gashapon"
+	"gacha_srv/app/play/internal/modes/groupbuy"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 
@@ -100,7 +101,7 @@ func doPlayLock(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayLo
 		}
 		req.RequestId, req.QuoteToken, req.ConfigId = in.RequestId, in.QuoteToken, in.ConfigId
 		req.UserId, req.Count, req.TotalPriceFen = in.UserId, in.Count, in.TotalPriceFen
-		resp, err := gameimpl.NewLockGroupBuyLogic(ctx, svcCtx).LockGroupBuy(req)
+		resp, err := groupbuy.NewLockGroupBuyLogic(ctx, svcCtx).LockGroupBuy(req)
 		if err != nil {
 			return nil, err
 		}
@@ -182,7 +183,7 @@ func doPlayRelease(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Pla
 		}
 		req.RequestId, req.QuoteToken, req.ConfigId = in.RequestId, in.QuoteToken, in.ConfigId
 		req.UserId, req.TotalPriceFen = in.UserId, in.TotalPriceFen
-		resp, err := gameimpl.NewReleaseGroupBuyLogic(ctx, svcCtx).ReleaseGroupBuy(req)
+		resp, err := groupbuy.NewReleaseGroupBuyLogic(ctx, svcCtx).ReleaseGroupBuy(req)
 		if err != nil {
 			return nil, err
 		}
@@ -292,9 +293,9 @@ func doPlaySettle(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Play
 		var resp *play.SettleGroupBuyResp
 		var err error
 		if revert {
-			resp, err = gameimpl.NewSettleGroupBuyRevertLogic(ctx, svcCtx).SettleGroupBuyRevert(req)
+			resp, err = groupbuy.NewSettleGroupBuyRevertLogic(ctx, svcCtx).SettleGroupBuyRevert(req)
 		} else {
-			resp, err = gameimpl.NewSettleGroupBuyLogic(ctx, svcCtx).SettleGroupBuy(req)
+			resp, err = groupbuy.NewSettleGroupBuyLogic(ctx, svcCtx).SettleGroupBuy(req)
 		}
 		if err != nil {
 			return nil, err
@@ -405,9 +406,9 @@ func doPlayGrant(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayG
 		var resp *play.GrantGroupBuyPrizesResp
 		var err error
 		if revert {
-			resp, err = gameimpl.NewGrantGroupBuyPrizesRevertLogic(ctx, svcCtx).GrantGroupBuyPrizesRevert(req)
+			resp, err = groupbuy.NewGrantGroupBuyPrizesRevertLogic(ctx, svcCtx).GrantGroupBuyPrizesRevert(req)
 		} else {
-			resp, err = gameimpl.NewGrantGroupBuyPrizesLogic(ctx, svcCtx).GrantGroupBuyPrizes(req)
+			resp, err = groupbuy.NewGrantGroupBuyPrizesLogic(ctx, svcCtx).GrantGroupBuyPrizes(req)
 		}
 		if err != nil {
 			return nil, err
@@ -470,7 +471,7 @@ func doPlayListRecords(ctx context.Context, svcCtx *svc.ServiceContext, in *play
 		}
 		return &play.PlayListRecordsResp{Payload: marshalPayload(resp)}, nil
 	case play.PlayMode_PLAY_MODE_GROUP_BUY:
-		resp, err := gameimpl.NewListGroupBuyRecordsLogic(ctx, svcCtx).ListGroupBuyRecords(&play.ListGroupBuyRecordsReq{
+		resp, err := groupbuy.NewListGroupBuyRecordsLogic(ctx, svcCtx).ListGroupBuyRecords(&play.ListGroupBuyRecordsReq{
 			RequestId: in.RequestId, UserId: in.UserId, Page: int64(in.Page), PageSize: int64(in.PageSize),
 		})
 		if err != nil {

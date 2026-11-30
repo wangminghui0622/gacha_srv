@@ -1,4 +1,4 @@
-package gameimpl
+package groupbuy
 
 import (
 	"context"
