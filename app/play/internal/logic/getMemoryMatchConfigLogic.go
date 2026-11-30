@@ -3,7 +3,7 @@ package logic
 import (
 	"context"
 
-	"gacha_srv/app/play/internal/gameimpl"
+	"gacha_srv/app/play/internal/modes/memorymatch"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 
@@ -26,5 +26,5 @@ func NewGetMemoryMatchConfigLogic(ctx context.Context, svcCtx *svc.ServiceContex
 
 // ---- M15b 记忆翻牌 MemoryMatch（消息/语义照抄 server_v2 gacha memory_match）----
 func (l *GetMemoryMatchConfigLogic) GetMemoryMatchConfig(in *play.GetMemoryMatchConfigReq) (*play.GetMemoryMatchConfigResp, error) {
-	return gameimpl.NewGetMemoryMatchConfigLogic(l.ctx, l.svcCtx).GetMemoryMatchConfig(in)
+	return memorymatch.NewGetMemoryMatchConfigLogic(l.ctx, l.svcCtx).GetMemoryMatchConfig(in)
 }

@@ -3,7 +3,7 @@ package logic
 import (
 	"context"
 
-	"gacha_srv/app/play/internal/gameimpl"
+	"gacha_srv/app/play/internal/modes/memorymatch"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 
@@ -25,5 +25,5 @@ func NewCompleteMemoryMatchRoundLogic(ctx context.Context, svcCtx *svc.ServiceCo
 }
 
 func (l *CompleteMemoryMatchRoundLogic) CompleteMemoryMatchRound(in *play.CompleteMemoryMatchRoundReq) (*play.CompleteMemoryMatchRoundResp, error) {
-	return gameimpl.NewCompleteMemoryMatchRoundLogic(l.ctx, l.svcCtx).CompleteMemoryMatchRound(in)
+	return memorymatch.NewCompleteMemoryMatchRoundLogic(l.ctx, l.svcCtx).CompleteMemoryMatchRound(in)
 }

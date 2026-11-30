@@ -3,7 +3,7 @@ package logic
 import (
 	"context"
 
-	"gacha_srv/app/play/internal/gameimpl"
+	"gacha_srv/app/play/internal/modes/memorymatch"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 
@@ -25,5 +25,5 @@ func NewApplyMemoryMatchDestinyDrawLogic(ctx context.Context, svcCtx *svc.Servic
 }
 
 func (l *ApplyMemoryMatchDestinyDrawLogic) ApplyMemoryMatchDestinyDraw(in *play.ApplyMemoryMatchDestinyDrawReq) (*play.ApplyMemoryMatchDestinyDrawResp, error) {
-	return gameimpl.NewApplyMemoryMatchDestinyDrawLogic(l.ctx, l.svcCtx).ApplyMemoryMatchDestinyDraw(in)
+	return memorymatch.NewApplyMemoryMatchDestinyDrawLogic(l.ctx, l.svcCtx).ApplyMemoryMatchDestinyDraw(in)
 }

@@ -1,4 +1,4 @@
-package gameimpl
+package memorymatch
 
 import (
 	"context"

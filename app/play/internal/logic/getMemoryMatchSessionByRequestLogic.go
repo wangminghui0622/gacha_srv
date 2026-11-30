@@ -3,7 +3,7 @@ package logic
 import (
 	"context"
 
-	"gacha_srv/app/play/internal/gameimpl"
+	"gacha_srv/app/play/internal/modes/memorymatch"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 
@@ -25,5 +25,5 @@ func NewGetMemoryMatchSessionByRequestLogic(ctx context.Context, svcCtx *svc.Ser
 }
 
 func (l *GetMemoryMatchSessionByRequestLogic) GetMemoryMatchSessionByRequest(in *play.GetMemoryMatchSessionByRequestReq) (*play.GetMemoryMatchSessionByRequestResp, error) {
-	return gameimpl.NewGetMemoryMatchSessionByRequestLogic(l.ctx, l.svcCtx).GetMemoryMatchSessionByRequest(in)
+	return memorymatch.NewGetMemoryMatchSessionByRequestLogic(l.ctx, l.svcCtx).GetMemoryMatchSessionByRequest(in)
 }

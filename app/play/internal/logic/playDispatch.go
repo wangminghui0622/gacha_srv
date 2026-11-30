@@ -3,12 +3,12 @@ package logic
 import (
 	"context"
 
-	"gacha_srv/app/play/internal/gameimpl"
 	"gacha_srv/app/play/internal/modes/combochain"
 	"gacha_srv/app/play/internal/modes/dig"
 	"gacha_srv/app/play/internal/modes/fullcar"
 	"gacha_srv/app/play/internal/modes/gashapon"
 	"gacha_srv/app/play/internal/modes/groupbuy"
+	"gacha_srv/app/play/internal/modes/memorymatch"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 
@@ -114,7 +114,7 @@ func doPlayLock(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayLo
 		}
 		req.RequestId, req.QuoteToken, req.ConfigId = in.RequestId, in.QuoteToken, in.ConfigId
 		req.UserId, req.TotalPriceFen = in.UserId, in.TotalPriceFen
-		resp, err := gameimpl.NewLockMemoryMatchLogic(ctx, svcCtx).LockMemoryMatch(req)
+		resp, err := memorymatch.NewLockMemoryMatchLogic(ctx, svcCtx).LockMemoryMatch(req)
 		if err != nil {
 			return nil, err
 		}
@@ -196,7 +196,7 @@ func doPlayRelease(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Pla
 		}
 		req.RequestId, req.QuoteToken, req.ConfigId = in.RequestId, in.QuoteToken, in.ConfigId
 		req.UserId, req.TotalPriceFen = in.UserId, in.TotalPriceFen
-		resp, err := gameimpl.NewLockMemoryMatchRevertLogic(ctx, svcCtx).LockMemoryMatchRevert(req)
+		resp, err := memorymatch.NewLockMemoryMatchRevertLogic(ctx, svcCtx).LockMemoryMatchRevert(req)
 		if err != nil {
 			return nil, err
 		}
@@ -311,9 +311,9 @@ func doPlaySettle(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Play
 		var resp *play.SettleMemoryMatchResp
 		var err error
 		if revert {
-			resp, err = gameimpl.NewSettleMemoryMatchRevertLogic(ctx, svcCtx).SettleMemoryMatchRevert(req)
+			resp, err = memorymatch.NewSettleMemoryMatchRevertLogic(ctx, svcCtx).SettleMemoryMatchRevert(req)
 		} else {
-			resp, err = gameimpl.NewSettleMemoryMatchLogic(ctx, svcCtx).SettleMemoryMatch(req)
+			resp, err = memorymatch.NewSettleMemoryMatchLogic(ctx, svcCtx).SettleMemoryMatch(req)
 		}
 		if err != nil {
 			return nil, err
@@ -424,9 +424,9 @@ func doPlayGrant(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayG
 		var resp *play.GrantMemoryMatchPrizesResp
 		var err error
 		if revert {
-			resp, err = gameimpl.NewGrantMemoryMatchPrizesRevertLogic(ctx, svcCtx).GrantMemoryMatchPrizesRevert(req)
+			resp, err = memorymatch.NewGrantMemoryMatchPrizesRevertLogic(ctx, svcCtx).GrantMemoryMatchPrizesRevert(req)
 		} else {
-			resp, err = gameimpl.NewGrantMemoryMatchPrizesLogic(ctx, svcCtx).GrantMemoryMatchPrizes(req)
+			resp, err = memorymatch.NewGrantMemoryMatchPrizesLogic(ctx, svcCtx).GrantMemoryMatchPrizes(req)
 		}
 		if err != nil {
 			return nil, err

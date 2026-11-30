@@ -3,7 +3,7 @@ package logic
 import (
 	"context"
 
-	"gacha_srv/app/play/internal/gameimpl"
+	"gacha_srv/app/play/internal/modes/memorymatch"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 
@@ -25,5 +25,5 @@ func NewSkipMemoryMatchLogic(ctx context.Context, svcCtx *svc.ServiceContext) *S
 }
 
 func (l *SkipMemoryMatchLogic) SkipMemoryMatch(in *play.SkipMemoryMatchReq) (*play.SkipMemoryMatchResp, error) {
-	return gameimpl.NewSkipMemoryMatchLogic(l.ctx, l.svcCtx).SkipMemoryMatch(in)
+	return memorymatch.NewSkipMemoryMatchLogic(l.ctx, l.svcCtx).SkipMemoryMatch(in)
 }
