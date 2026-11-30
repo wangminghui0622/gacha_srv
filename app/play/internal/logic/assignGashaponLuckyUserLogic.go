@@ -3,7 +3,7 @@ package logic
 import (
 	"context"
 
-	"gacha_srv/app/play/internal/gameimpl"
+	"gacha_srv/app/play/internal/modes/gashapon"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 
@@ -26,5 +26,5 @@ func NewAssignGashaponLuckyUserLogic(ctx context.Context, svcCtx *svc.ServiceCon
 
 // LockGashapon SAGA 03 正向：报价锁 + state FOR UPDATE + participants/records 追加 + 余票-count
 func (l *AssignGashaponLuckyUserLogic) AssignGashaponLuckyUser(in *play.AssignGashaponLuckyUserReq) (*play.AssignGashaponLuckyUserResp, error) {
-	return gameimpl.NewAssignGashaponLuckyUserLogic(l.ctx, l.svcCtx).AssignGashaponLuckyUser(in)
+	return gashapon.NewAssignGashaponLuckyUserLogic(l.ctx, l.svcCtx).AssignGashaponLuckyUser(in)
 }

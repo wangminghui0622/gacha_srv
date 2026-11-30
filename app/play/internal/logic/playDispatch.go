@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"gacha_srv/app/play/internal/gameimpl"
+	"gacha_srv/app/play/internal/modes/gashapon"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 
@@ -12,12 +13,12 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-// ══════════════ 通用 SAGA 分支分发 ═══════════════
-// payload = 对应 PlayMode 的 typed 分支请求（proto 序列化）。
-// 这里只做反序列化 + 公共字段覆盖 + 调用 gameimpl 原有实现。
+// 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲 閫氱敤 SAGA 鍒嗘敮鍒嗗彂 鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺愨晲鈺?
+// payload = 瀵瑰簲 PlayMode 鐨?typed 鍒嗘敮璇锋眰锛坧roto 搴忓垪鍖栵級銆?
+// 杩欓噷鍙仛鍙嶅簭鍒楀寲 + 鍏叡瀛楁瑕嗙洊 + 璋冪敤 gameimpl 鍘熸湁瀹炵幇銆?
 
 func payloadErr(err error) error {
-	return status.Error(codes.Aborted, "code=400 msg=payload 解析失败: "+err.Error())
+	return status.Error(codes.Aborted, "code=400 msg=payload 瑙ｆ瀽澶辫触: "+err.Error())
 }
 
 func unmarshalPayload(data []byte, msg proto.Message) error {
@@ -44,7 +45,7 @@ func doPlayLock(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayLo
 		}
 		req.RequestId, req.QuoteToken, req.ConfigId = in.RequestId, in.QuoteToken, in.ConfigId
 		req.UserId, req.Count, req.TotalPriceFen = in.UserId, in.Count, in.TotalPriceFen
-		resp, err := gameimpl.NewLockGashaponLogic(ctx, svcCtx).LockGashapon(req)
+		resp, err := gashapon.NewLockGashaponLogic(ctx, svcCtx).LockGashapon(req)
 		if err != nil {
 			return nil, err
 		}
@@ -115,7 +116,7 @@ func doPlayLock(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayLo
 		}
 		return &play.PlayLockResp{Payload: marshalPayload(resp)}, nil
 	}
-	return nil, status.Error(codes.Aborted, "code=400 msg=未知玩法")
+	return nil, status.Error(codes.Aborted, "code=400 msg=鏈煡鐜╂硶")
 }
 
 func doPlayRelease(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayLockReq) (*play.PlayReleaseResp, error) {
@@ -127,7 +128,7 @@ func doPlayRelease(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Pla
 		}
 		req.RequestId, req.QuoteToken, req.ConfigId = in.RequestId, in.QuoteToken, in.ConfigId
 		req.UserId, req.TotalPriceFen = in.UserId, in.TotalPriceFen
-		resp, err := gameimpl.NewReleaseGashaponLogic(ctx, svcCtx).ReleaseGashapon(req)
+		resp, err := gashapon.NewReleaseGashaponLogic(ctx, svcCtx).ReleaseGashapon(req)
 		if err != nil {
 			return nil, err
 		}
@@ -197,7 +198,7 @@ func doPlayRelease(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Pla
 		}
 		return &play.PlayReleaseResp{Payload: marshalPayload(resp)}, nil
 	}
-	return nil, status.Error(codes.Aborted, "code=400 msg=未知玩法")
+	return nil, status.Error(codes.Aborted, "code=400 msg=鏈煡鐜╂硶")
 }
 
 func doPlaySettle(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlaySettleReq, revert bool) (*play.PlaySettleResp, error) {
@@ -212,9 +213,9 @@ func doPlaySettle(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Play
 		var resp *play.SettleGashaponResp
 		var err error
 		if revert {
-			resp, err = gameimpl.NewSettleGashaponRevertLogic(ctx, svcCtx).SettleGashaponRevert(req)
+			resp, err = gashapon.NewSettleGashaponRevertLogic(ctx, svcCtx).SettleGashaponRevert(req)
 		} else {
-			resp, err = gameimpl.NewSettleGashaponLogic(ctx, svcCtx).SettleGashapon(req)
+			resp, err = gashapon.NewSettleGashaponLogic(ctx, svcCtx).SettleGashapon(req)
 		}
 		if err != nil {
 			return nil, err
@@ -315,7 +316,7 @@ func doPlaySettle(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Play
 		}
 		return &play.PlaySettleResp{Payload: marshalPayload(resp)}, nil
 	}
-	return nil, status.Error(codes.Aborted, "code=400 msg=未知玩法")
+	return nil, status.Error(codes.Aborted, "code=400 msg=鏈煡鐜╂硶")
 }
 
 func doPlayGrant(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayGrantReq, revert bool) (*play.PlayGrantResp, error) {
@@ -329,9 +330,9 @@ func doPlayGrant(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayG
 		var resp *play.GrantGashaponPrizesResp
 		var err error
 		if revert {
-			resp, err = gameimpl.NewGrantGashaponPrizesRevertLogic(ctx, svcCtx).GrantGashaponPrizesRevert(req)
+			resp, err = gashapon.NewGrantGashaponPrizesRevertLogic(ctx, svcCtx).GrantGashaponPrizesRevert(req)
 		} else {
-			resp, err = gameimpl.NewGrantGashaponPrizesLogic(ctx, svcCtx).GrantGashaponPrizes(req)
+			resp, err = gashapon.NewGrantGashaponPrizesLogic(ctx, svcCtx).GrantGashaponPrizes(req)
 		}
 		if err != nil {
 			return nil, err
@@ -428,13 +429,13 @@ func doPlayGrant(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayG
 		}
 		return &play.PlayGrantResp{Payload: marshalPayload(resp)}, nil
 	}
-	return nil, status.Error(codes.Aborted, "code=400 msg=未知玩法")
+	return nil, status.Error(codes.Aborted, "code=400 msg=鏈煡鐜╂硶")
 }
 
 func doPlayListRecords(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PlayListRecordsReq) (*play.PlayListRecordsResp, error) {
 	switch in.Mode {
 	case play.PlayMode_PLAY_MODE_GASHAPON:
-		resp, err := gameimpl.NewListGashaponRecordsLogic(ctx, svcCtx).ListGashaponRecords(&play.ListGashaponRecordsReq{
+		resp, err := gashapon.NewListGashaponRecordsLogic(ctx, svcCtx).ListGashaponRecords(&play.ListGashaponRecordsReq{
 			RequestId: in.RequestId, UserId: in.UserId, Page: int64(in.Page), PageSize: int64(in.PageSize),
 		})
 		if err != nil {
