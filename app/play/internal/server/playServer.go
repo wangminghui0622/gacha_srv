@@ -90,6 +90,11 @@ func (s *PlayServer) ListPlayPools(ctx context.Context, in *play.ListPlayPoolsRe
 	return l.ListPlayPools(in)
 }
 
+func (s *PlayServer) ListPlayPoolHistory(ctx context.Context, in *play.ListPlayPoolHistoryReq) (*play.ListPlayPoolHistoryResp, error) {
+	l := logic.NewListPlayPoolHistoryLogic(ctx, s.svcCtx)
+	return l.ListPlayPoolHistory(in)
+}
+
 // 赏级配置（赏别列表，控制台只读）
 func (s *PlayServer) ListPrizeGrades(ctx context.Context, in *play.ListPrizeGradesReq) (*play.ListPrizeGradesResp, error) {
 	l := logic.NewListPrizeGradesLogic(ctx, s.svcCtx)

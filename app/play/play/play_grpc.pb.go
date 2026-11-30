@@ -32,6 +32,7 @@ const (
 	Play_VoidPlayPool_FullMethodName                   = "/play.Play/VoidPlayPool"
 	Play_GetPlayPool_FullMethodName                    = "/play.Play/GetPlayPool"
 	Play_ListPlayPools_FullMethodName                  = "/play.Play/ListPlayPools"
+	Play_ListPlayPoolHistory_FullMethodName            = "/play.Play/ListPlayPoolHistory"
 	Play_ListPrizeGrades_FullMethodName                = "/play.Play/ListPrizeGrades"
 	Play_ListAdminPlayPools_FullMethodName             = "/play.Play/ListAdminPlayPools"
 	Play_UpdateAdminPlayPool_FullMethodName            = "/play.Play/UpdateAdminPlayPool"
@@ -93,6 +94,7 @@ type PlayClient interface {
 	VoidPlayPool(ctx context.Context, in *VoidPlayPoolReq, opts ...grpc.CallOption) (*VoidPlayPoolResp, error)
 	GetPlayPool(ctx context.Context, in *GetPlayPoolReq, opts ...grpc.CallOption) (*GetPlayPoolResp, error)
 	ListPlayPools(ctx context.Context, in *ListPlayPoolsReq, opts ...grpc.CallOption) (*ListPlayPoolsResp, error)
+	ListPlayPoolHistory(ctx context.Context, in *ListPlayPoolHistoryReq, opts ...grpc.CallOption) (*ListPlayPoolHistoryResp, error)
 	// 赏级配置（赏别列表，控制台只读）
 	ListPrizeGrades(ctx context.Context, in *ListPrizeGradesReq, opts ...grpc.CallOption) (*ListPrizeGradesResp, error)
 	// 赏池管理（控制台列表/编辑/排序/删除）
@@ -266,6 +268,15 @@ func (c *playClient) GetPlayPool(ctx context.Context, in *GetPlayPoolReq, opts .
 func (c *playClient) ListPlayPools(ctx context.Context, in *ListPlayPoolsReq, opts ...grpc.CallOption) (*ListPlayPoolsResp, error) {
 	out := new(ListPlayPoolsResp)
 	err := c.cc.Invoke(ctx, Play_ListPlayPools_FullMethodName, in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *playClient) ListPlayPoolHistory(ctx context.Context, in *ListPlayPoolHistoryReq, opts ...grpc.CallOption) (*ListPlayPoolHistoryResp, error) {
+	out := new(ListPlayPoolHistoryResp)
+	err := c.cc.Invoke(ctx, Play_ListPlayPoolHistory_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -651,6 +662,7 @@ type PlayServer interface {
 	VoidPlayPool(context.Context, *VoidPlayPoolReq) (*VoidPlayPoolResp, error)
 	GetPlayPool(context.Context, *GetPlayPoolReq) (*GetPlayPoolResp, error)
 	ListPlayPools(context.Context, *ListPlayPoolsReq) (*ListPlayPoolsResp, error)
+	ListPlayPoolHistory(context.Context, *ListPlayPoolHistoryReq) (*ListPlayPoolHistoryResp, error)
 	// 赏级配置（赏别列表，控制台只读）
 	ListPrizeGrades(context.Context, *ListPrizeGradesReq) (*ListPrizeGradesResp, error)
 	// 赏池管理（控制台列表/编辑/排序/删除）
@@ -748,6 +760,9 @@ func (UnimplementedPlayServer) GetPlayPool(context.Context, *GetPlayPoolReq) (*G
 }
 func (UnimplementedPlayServer) ListPlayPools(context.Context, *ListPlayPoolsReq) (*ListPlayPoolsResp, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListPlayPools not implemented")
+}
+func (UnimplementedPlayServer) ListPlayPoolHistory(context.Context, *ListPlayPoolHistoryReq) (*ListPlayPoolHistoryResp, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ListPlayPoolHistory not implemented")
 }
 func (UnimplementedPlayServer) ListPrizeGrades(context.Context, *ListPrizeGradesReq) (*ListPrizeGradesResp, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListPrizeGrades not implemented")
@@ -1112,6 +1127,24 @@ func _Play_ListPlayPools_Handler(srv interface{}, ctx context.Context, dec func(
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(PlayServer).ListPlayPools(ctx, req.(*ListPlayPoolsReq))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Play_ListPlayPoolHistory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListPlayPoolHistoryReq)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PlayServer).ListPlayPoolHistory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Play_ListPlayPoolHistory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PlayServer).ListPlayPoolHistory(ctx, req.(*ListPlayPoolHistoryReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1894,6 +1927,10 @@ var Play_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListPlayPools",
 			Handler:    _Play_ListPlayPools_Handler,
+		},
+		{
+			MethodName: "ListPlayPoolHistory",
+			Handler:    _Play_ListPlayPoolHistory_Handler,
 		},
 		{
 			MethodName: "ListPrizeGrades",

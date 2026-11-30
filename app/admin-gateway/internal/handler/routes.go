@@ -671,6 +671,12 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					Handler: pool.GetPlayPoolHandler(serverCtx),
 				},
 				{
+					// 统一玩赏池修改历史（gacha.pool:read）
+					Method:  http.MethodGet,
+					Path:    "/gacha/play-pools/:poolId/history",
+					Handler: pool.ListPlayPoolHistoryHandler(serverCtx),
+				},
+				{
 					// 引用查询：商品ID/池子ID 反查奖池（gacha.pool:read）
 					Method:  http.MethodGet,
 					Path:    "/gacha/play-pool-references",

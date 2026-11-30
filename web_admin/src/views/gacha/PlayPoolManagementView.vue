@@ -66,6 +66,7 @@
             <a-button v-if="canCreate" class="btn-copy" size="small" :loading="copyingId === record.poolId" @click="copyPool(record)">{{ $t('poolAdmin.copy') }}</a-button>
             <a-button v-if="canWrite" class="btn-edit" size="small" @click="openEdit(record)">{{ $t('poolAdmin.edit') }}</a-button>
             <a-button v-if="record.mode === 'memorymatch'" class="btn-match" size="small" @click="openMatch(record)">{{ $t('poolAdmin.pairMatch') }}</a-button>
+            <a-button type="link" size="small" @click="openHistory(record)">{{ $t('poolAdmin.history') }}</a-button>
           </a-space>
         </template>
       </a-table-column>
@@ -261,6 +262,47 @@
         :maxlength="255"
       />
     </a-modal>
+
+    <a-modal
+      v-model:open="historyOpen"
+      :title="historyTitle"
+      :footer="null"
+      width="920px"
+      :destroy-on-close="true"
+    >
+      <a-table
+        :data-source="historyItems"
+        :loading="historyLoading"
+        :pagination="false"
+        row-key="id"
+        size="small"
+        :scroll="{ y: 460 }"
+        :row-expandable="(record: PlayPoolHistoryItem) => Boolean(record.beforeJson || record.afterJson)"
+      >
+        <a-table-column :title="$t('poolAdmin.historyTime')" width="150">
+          <template #default="{ record }">{{ historyTime(record.createdAt) }}</template>
+        </a-table-column>
+        <a-table-column :title="$t('poolAdmin.historyAction')" data-index="action" width="100" />
+        <a-table-column :title="$t('poolAdmin.historyReason')" data-index="reason" />
+        <a-table-column :title="$t('poolAdmin.historyOperator')" width="100">
+          <template #default="{ record }">
+            {{ record.operatorId && String(record.operatorId) !== '0' ? record.operatorId : '-' }}
+          </template>
+        </a-table-column>
+        <template #expandedRowRender="{ record }">
+          <div class="history-json">
+            <div v-if="record.beforeJson">
+              <div class="history-json-title">before</div>
+              <pre>{{ prettyJson(record.beforeJson) }}</pre>
+            </div>
+            <div v-if="record.afterJson">
+              <div class="history-json-title">after</div>
+              <pre>{{ prettyJson(record.afterJson) }}</pre>
+            </div>
+          </div>
+        </template>
+      </a-table>
+    </a-modal>
   </div>
 </template>
 
@@ -277,6 +319,7 @@ import {
   playPoolClient,
   type AdminPlayPool,
   type PlayPoolCreateInitial,
+  type PlayPoolHistoryItem,
   type PlayPoolPrize,
   type PlayPoolReferenceItem,
 } from '@/api/playPool'
@@ -335,6 +378,15 @@ const voidingSelected = ref(false)
 const voidOpen = ref(false)
 const voidReason = ref('')
 const voidTargets = ref<AdminPlayPool[]>([])
+const historyOpen = ref(false)
+const historyLoading = ref(false)
+const historyItems = ref<PlayPoolHistoryItem[]>([])
+const historyPool = ref<AdminPlayPool | null>(null)
+const historyTitle = computed(() =>
+  historyPool.value?.name
+    ? `${t('poolAdmin.history')} - ${historyPool.value.name}`
+    : t('poolAdmin.history'),
+)
 const rowSelection = computed(() => ({
   selectedRowKeys: selectedRowKeys.value,
   onChange: (keys: (string | number)[]) => {
@@ -849,6 +901,37 @@ async function confirmVoid() {
   }
 }
 
+async function openHistory(record: AdminPlayPool) {
+  if (!record.poolId) return
+  historyPool.value = record
+  historyItems.value = []
+  historyOpen.value = true
+  historyLoading.value = true
+  try {
+    const resp = await playPoolClient.History({ poolId: record.poolId })
+    historyItems.value = resp.items ?? []
+  } catch {
+    message.error(t('poolAdmin.historyLoadFailed'))
+  } finally {
+    historyLoading.value = false
+  }
+}
+
+function historyTime(value?: string | number): string {
+  const seconds = Number(value ?? 0)
+  if (!seconds) return '-'
+  return new Date(seconds * 1000).toLocaleString()
+}
+
+function prettyJson(raw?: string): string {
+  if (!raw) return ''
+  try {
+    return JSON.stringify(JSON.parse(raw), null, 2)
+  } catch {
+    return raw
+  }
+}
+
 function openReference() {
   clearTimeout(referenceTimer)
   referenceSeq++
@@ -1072,5 +1155,29 @@ onBeforeUnmount(() => {
 
 .reference-input {
   width: 360px;
+}
+
+.history-json {
+  display: grid;
+  gap: 12px;
+}
+
+.history-json-title {
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #606266;
+}
+
+.history-json pre {
+  max-height: 260px;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  font-size: 12px;
+  line-height: 1.5;
+  background: #f7f9fc;
+  border: 1px solid #e6ebf2;
+  border-radius: 6px;
 }
 </style>

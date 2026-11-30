@@ -509,6 +509,21 @@ func List(db *gorm.DB, f ListFilter) ([]*CatalogRow, int64, error) {
 	return rows, total, nil
 }
 
+// ListHistory 读取赏池历史，最新在前。
+func ListHistory(db *gorm.DB, poolID int64, limit int) ([]*HistoryRow, error) {
+	if limit <= 0 {
+		limit = 50
+	}
+	if limit > 200 {
+		limit = 200
+	}
+	var rows []*HistoryRow
+	if err := db.Where("pool_id = ?", poolID).Order("id DESC").Limit(limit).Find(&rows).Error; err != nil {
+		return nil, err
+	}
+	return rows, nil
+}
+
 // GetRequest 读取幂等记录。
 func GetRequest(db *gorm.DB, key string) (*RequestRow, error) {
 	var row RequestRow

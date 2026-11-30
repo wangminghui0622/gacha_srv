@@ -113,6 +113,16 @@ export interface PlayPoolDetail {
   adminJson?: string
 }
 
+export interface PlayPoolHistoryItem {
+  id?: string
+  action?: string
+  reason?: string
+  operatorId?: string
+  createdAt?: string | number
+  beforeJson?: string
+  afterJson?: string
+}
+
 export const playPoolClient = {
   List(params: { afterPoolId?: string; pageSize?: number; mode?: string } = {}): Promise<{ items?: PlayPoolSummary[] }> {
     return http.get('/console/v2/api/gacha/play-pools', { params })
@@ -147,6 +157,9 @@ export const playPoolClient = {
   },
   Get({ poolId }: { poolId: string }): Promise<PlayPoolDetail> {
     return http.get(`/console/v2/api/gacha/play-pools/${encodeURIComponent(poolId)}`)
+  },
+  History({ poolId, limit = 50 }: { poolId: string; limit?: number }): Promise<{ items?: PlayPoolHistoryItem[] }> {
+    return http.get(`/console/v2/api/gacha/play-pools/${encodeURIComponent(poolId)}/history`, { params: { limit } })
   },
   QueryReferences(params: {
     refType: number

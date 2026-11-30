@@ -172,6 +172,21 @@ message ListPlayPoolsReq {
 }
 message ListPlayPoolsResp { repeated PlayPoolSummary items = 1; }
 
+message ListPlayPoolHistoryReq {
+  int64 poolId = 1;
+  int64 limit  = 2; // 默认 50，最大 200
+}
+message PlayPoolHistoryItem {
+  int64  id         = 1;
+  string action     = 2;
+  string reason     = 3;
+  int64  operatorId = 4;
+  int64  createdAt  = 5;
+  string beforeJson = 6;
+  string afterJson  = 7;
+}
+message ListPlayPoolHistoryResp { repeated PlayPoolHistoryItem items = 1; }
+
 message PrizeGrade {
   int64 sort = 1;       // 排序（越大越靠前）
   string code = 2;      // 名称，如 PairCard、SSR、SP1
@@ -271,6 +286,7 @@ service Play {
   rpc VoidPlayPool(VoidPlayPoolReq) returns (VoidPlayPoolResp);
   rpc GetPlayPool(GetPlayPoolReq) returns (GetPlayPoolResp);
   rpc ListPlayPools(ListPlayPoolsReq) returns (ListPlayPoolsResp);
+  rpc ListPlayPoolHistory(ListPlayPoolHistoryReq) returns (ListPlayPoolHistoryResp);
   // 赏级配置（赏别列表，控制台只读）
   rpc ListPrizeGrades(ListPrizeGradesReq) returns (ListPrizeGradesResp);
   // 赏池管理（控制台列表/编辑/排序/删除）

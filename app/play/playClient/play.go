@@ -109,6 +109,8 @@ type (
 	ListMemoryMatchConfigsResp         = play.ListMemoryMatchConfigsResp
 	ListMemoryMatchDeckTemplatesReq    = play.ListMemoryMatchDeckTemplatesReq
 	ListMemoryMatchDeckTemplatesResp   = play.ListMemoryMatchDeckTemplatesResp
+	ListPlayPoolHistoryReq             = play.ListPlayPoolHistoryReq
+	ListPlayPoolHistoryResp            = play.ListPlayPoolHistoryResp
 	ListPlayPoolsReq                   = play.ListPlayPoolsReq
 	ListPlayPoolsResp                  = play.ListPlayPoolsResp
 	ListPrizeGradesReq                 = play.ListPrizeGradesReq
@@ -144,6 +146,7 @@ type (
 	PlayListRecordsResp                = play.PlayListRecordsResp
 	PlayLockReq                        = play.PlayLockReq
 	PlayLockResp                       = play.PlayLockResp
+	PlayPoolHistoryItem                = play.PlayPoolHistoryItem
 	PlayPoolPrize                      = play.PlayPoolPrize
 	PlayPoolReferenceItem              = play.PlayPoolReferenceItem
 	PlayPoolSummary                    = play.PlayPoolSummary
@@ -218,6 +221,7 @@ type (
 		VoidPlayPool(ctx context.Context, in *VoidPlayPoolReq, opts ...grpc.CallOption) (*VoidPlayPoolResp, error)
 		GetPlayPool(ctx context.Context, in *GetPlayPoolReq, opts ...grpc.CallOption) (*GetPlayPoolResp, error)
 		ListPlayPools(ctx context.Context, in *ListPlayPoolsReq, opts ...grpc.CallOption) (*ListPlayPoolsResp, error)
+		ListPlayPoolHistory(ctx context.Context, in *ListPlayPoolHistoryReq, opts ...grpc.CallOption) (*ListPlayPoolHistoryResp, error)
 		// 赏级配置（赏别列表，控制台只读）
 		ListPrizeGrades(ctx context.Context, in *ListPrizeGradesReq, opts ...grpc.CallOption) (*ListPrizeGradesResp, error)
 		// 赏池管理（控制台列表/编辑/排序/删除）
@@ -348,6 +352,11 @@ func (m *defaultPlay) GetPlayPool(ctx context.Context, in *GetPlayPoolReq, opts 
 func (m *defaultPlay) ListPlayPools(ctx context.Context, in *ListPlayPoolsReq, opts ...grpc.CallOption) (*ListPlayPoolsResp, error) {
 	client := play.NewPlayClient(m.cli.Conn())
 	return client.ListPlayPools(ctx, in, opts...)
+}
+
+func (m *defaultPlay) ListPlayPoolHistory(ctx context.Context, in *ListPlayPoolHistoryReq, opts ...grpc.CallOption) (*ListPlayPoolHistoryResp, error) {
+	client := play.NewPlayClient(m.cli.Conn())
+	return client.ListPlayPoolHistory(ctx, in, opts...)
 }
 
 // 赏级配置（赏别列表，控制台只读）
