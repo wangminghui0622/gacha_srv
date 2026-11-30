@@ -76,25 +76,16 @@ const countOptions = computed(() => {
   }
   return opts
 })
+// 普通赏按赏别从高到低展示；未配置的赏别排在有配置的赏别之后。
+const gradeOrder = ['SP', 'SSR', 'UR', 'SS', 'SR', 'S', 'A', 'B', 'C', 'D', 'E', 'N']
+function gradeRank(grade?: string): number {
+  const index = gradeOrder.indexOf((grade || '').trim().toUpperCase())
+  return index >= 0 ? index : gradeOrder.length
+}
+
 const prizeCards = computed<PrizeCardView[]>(() => {
   const cards: PrizeCardView[] = []
-  // 普通赏在前（按后台 prizeIndex 顺序），特别赏（Lucky/Last/MVP）统一放最后。
-  const regularPrizes = (detail.value?.prizes ?? [])
-    .filter((item) => item.isPrize)
-    .slice()
-    .sort((a, b) => a.prizeIndex - b.prizeIndex)
-  for (const p of regularPrizes) {
-    const pct = total.value > 0 ? (p.quantity / total.value) * 100 : 0
-    cards.push({
-      key: `p-${p.prizeIndex}`,
-      badge: gradeBadge(p.prizeGrade || '普通'),
-      name: p.name || p.prize.itemName || prizeText(p.prize),
-      imageUrl: p.imageUrl || '',
-      meta: t('gashapon.probability', { value: pct.toFixed(2) }),
-      count: '',
-      special: false,
-    })
-  }
+  // 特别赏在上：Lucky 各阶段 -> Last -> MVP。
   const specialPrizes = (detail.value?.specialPrizes ?? [])
     .slice()
     .sort((a, b) => a.prizeIndex - b.prizeIndex)
@@ -116,6 +107,26 @@ const prizeCards = computed<PrizeCardView[]>(() => {
       meta,
       count: p.quantity > 0 ? String(p.quantity) : '',
       special: true,
+    })
+  }
+  // 普通赏按 SP -> A -> B -> C 排列，C 赏在最后。
+  const regularPrizes = (detail.value?.prizes ?? [])
+    .filter((item) => item.isPrize)
+    .slice()
+    .sort(
+      (a, b) =>
+        gradeRank(a.prizeGrade) - gradeRank(b.prizeGrade) || a.prizeIndex - b.prizeIndex,
+    )
+  for (const p of regularPrizes) {
+    const pct = total.value > 0 ? (p.quantity / total.value) * 100 : 0
+    cards.push({
+      key: `p-${p.prizeIndex}`,
+      badge: gradeBadge(p.prizeGrade || '普通'),
+      name: p.name || p.prize.itemName || prizeText(p.prize),
+      imageUrl: p.imageUrl || '',
+      meta: t('gashapon.probability', { value: pct.toFixed(2) }),
+      count: '',
+      special: false,
     })
   }
   return cards
