@@ -6,31 +6,24 @@ import (
 	"regexp"
 	"strings"
 
-	modeComboChain "gacha_srv/app/play/internal/modes/combochain"
-	modeDig "gacha_srv/app/play/internal/modes/dig"
-	modeFullCar "gacha_srv/app/play/internal/modes/fullcar"
-	modeGashapon "gacha_srv/app/play/internal/modes/gashapon"
-	modeGroupBuy "gacha_srv/app/play/internal/modes/groupbuy"
-	modeMemoryMatch "gacha_srv/app/play/internal/modes/memorymatch"
+	"gacha_srv/app/play/internal/modes"
 	"gacha_srv/app/play/play"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
-// ══════════════ 统一玩赏池：校验与配置解析 ═══════════════
+// ══════════════ 玩法池：校验与配置解析 ═══════════════
 
-var (
-	validPlayModes        = map[string]bool{"gashapon": true, "fullcar": true, "combochain": true, "dig": true, "groupbuy": true, "memorymatch": true}
-	playPoolSpecialKindRe = regexp.MustCompile(`^[A-Z0-9_]{1,16}$`)
-)
+var playPoolSpecialKindRe = regexp.MustCompile(`^[A-Z0-9_]{1,16}$`)
 
 func abortf(format string, args ...interface{}) error {
 	return status.Error(codes.InvalidArgument, fmt.Sprintf(format, args...))
 }
 
 func validatePlayPool(in *play.CreatePlayPoolReq) error {
-	if !validPlayModes[in.Mode] {
+	ops, ok := modes.Runtime(in.Mode)
+	if !ok {
 		return abortf("未知玩法")
 	}
 	if strings.TrimSpace(in.Name) == "" {
@@ -86,19 +79,5 @@ func validatePlayPool(in *play.CreatePlayPoolReq) error {
 		}
 	}
 
-	switch in.Mode {
-	case "gashapon":
-		return modeGashapon.Validate(in)
-	case "fullcar":
-		return modeFullCar.Validate(in)
-	case "combochain":
-		return modeComboChain.Validate(in)
-	case "dig":
-		return modeDig.Validate(in)
-	case "groupbuy":
-		return modeGroupBuy.Validate(in)
-	case "memorymatch":
-		return modeMemoryMatch.Validate(in)
-	}
-	return nil
+	return ops.Validate(in)
 }
