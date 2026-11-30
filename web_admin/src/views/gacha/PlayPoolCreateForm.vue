@@ -13,15 +13,7 @@
           <a-select v-model:value="form.mode" :options="modeOptions" :disabled="!!lockMode" />
         </a-form-item>
 
-        <template v-if="form.mode === 'memorymatch'">
-          <a-form-item label="回合数" required>
-            <a-input-number v-model:value="mmConfig.roundsPerPurchase" :min="1" :max="100" :precision="0" style="width: 100%" />
-          </a-form-item>
-          <a-form-item label="每回合最大碰数" required>
-            <a-input-number v-model:value="mmConfig.maxPairCount" :min="1" :max="27" :precision="0" style="width: 100%" />
-            <div class="field-hint">总碰数上限：{{ mmConfig.roundsPerPurchase * mmConfig.maxPairCount }}</div>
-          </a-form-item>
-        </template>
+        <MemoryMatchConfigFields v-if="form.mode === 'memorymatch'" v-model="mmConfig" />
 
         <a-form-item label="活动开始时间">
           <a-date-picker v-model:value="form.startAt" show-time style="width: 100%" placeholder="活动开始时间" />
@@ -191,50 +183,13 @@
               <a-switch v-model:checked="prizeDraft.isPrize" />
             </div>
 
-            <div v-if="form.mode === 'fullcar'" class="special-prize-panel">
-              <div class="special-title">特别赏配置：</div>
-              <div class="special-row">
-                <a-select
-                  v-model:value="specialDraft.settlementType"
-                  :options="fullcarSettlementOptions"
-                  style="width: 130px"
-                />
-                <a-select
-                  v-model:value="specialDraft.rewardType"
-                  :options="rewardTypeOptions"
-                  style="width: 90px"
-                />
-                <a-input-number
-                  v-if="specialDraft.rewardType === 'cash'"
-                  v-model:value="specialDraft.cashYuan"
-                  :min="0"
-                  :precision="2"
-                  :controls="false"
-                  placeholder="金额"
-                  style="width: 100px"
-                />
-                <a-input-number
-                  v-else-if="specialDraft.rewardType === 'points'"
-                  v-model:value="specialDraft.pointsAmount"
-                  :min="0"
-                  :precision="0"
-                  :controls="false"
-                  placeholder="积分"
-                  style="width: 100px"
-                />
-                <a-input
-                  v-else
-                  v-model:value="specialDraft.couponTemplateNo"
-                  placeholder="优惠券模板号"
-                  style="width: 140px"
-                />
-                <a-input v-model:value="specialDraft.name" placeholder="名称（可选）" style="width: 120px" />
-                <a-button @click="addSpecialPrize">添加特别赏</a-button>
-              </div>
-              <div class="special-hint">
-                满车赏需至少一个普通条目和一个结算奖。
-              </div>
-            </div>
+            <FullCarSpecialFields
+              v-if="form.mode === 'fullcar'"
+              v-model:draft="specialDraft"
+              :settlement-options="fullcarSettlementOptions"
+              :reward-options="rewardTypeOptions"
+              @add="addSpecialPrize"
+            />
           </div>
         </div>
       </div>
@@ -413,6 +368,9 @@ import { uploadFileToOss } from '@/api/upload'
 import DefaultPrizeTable from '@/views/gacha/prize/DefaultPrizeTable.vue'
 import GroupBuyPrizeTable from '@/views/gacha/prize/GroupBuyPrizeTable.vue'
 import type { DisplayPrize } from '@/views/gacha/prize/prizeTypes'
+import { playModeFormModule, type PlayModeConfigContext } from '@/views/gacha/modes'
+import MemoryMatchConfigFields from '@/views/gacha/modes/MemoryMatchConfigFields.vue'
+import FullCarSpecialFields from '@/views/gacha/modes/FullCarSpecialFields.vue'
 
 const props = defineProps<{ initial?: PlayPoolCreateInitial | null; lockMode?: string }>()
 const emit = defineEmits<{ success: [mode?: string]; cancel: [] }>()
@@ -734,7 +692,7 @@ watch(
   },
 )
 
-const isGroupBuy = computed(() => form.mode === 'groupbuy')
+const isGroupBuy = computed(() => playModeFormModule(form.mode)?.prizeTable === 'groupbuy')
 const isBoxMode = computed(() => form.mode === 'box')
 const isSpecialMode = computed(() => form.mode === 'gashapon' || form.mode === 'fullcar')
 
@@ -1699,10 +1657,6 @@ async function submit() {
     message.warning('请至少添加一个赏品')
     return
   }
-  if (form.mode === 'memorymatch' && !prizes.value.some((prize) => prize.isPrize !== false)) {
-    message.warning('请至少添加一个有奖档（商品）')
-    return
-  }
   const tags: string[] = []
   if (form.isOnSale) tags.push('展示')
   if (form.isNew) tags.push('新品')
@@ -1726,90 +1680,26 @@ async function submit() {
     coverThumb: form.coverThumb,
     coupons: coupons.value,
   })
-  const configs: Record<string, string> = {
-    gashapon: '{}',
-    fullcar: '{"seatCount":4}',
-    combochain: '{"ticketsPerCar":2,"totalCars":10,"tierTriggerProbabilityBps":300}',
-    dig: '{"cellCount":9}',
-    groupbuy: '{"targetBetCount":3,"perBetAwardLimit":0}',
-    memorymatch: '{"followGlobal":true,"roundsPerPurchase":3,"maxPairCount":3,"patternWeights":[1,1,1,1,1,1,1,1,1],"facePresets":[{"presetId":1,"name":"默认","faces":[]}],"backPresets":[{"presetId":1,"name":"默认","backImageUrl":"","faceBackgroundImageUrl":""}]}',
-  }
-  if (form.mode === 'memorymatch') {
-    if (!Number.isFinite(mmConfig.roundsPerPurchase) || mmConfig.roundsPerPurchase < 1 || mmConfig.roundsPerPurchase > 100) {
-      message.warning('回合数需为 1-100')
-      return
-    }
-    if (!Number.isFinite(mmConfig.maxPairCount) || mmConfig.maxPairCount < 1 || mmConfig.maxPairCount > 27) {
-      message.warning('每回合最大碰数需为 1-27')
-      return
-    }
-    const maxTarget = Math.round(mmConfig.roundsPerPurchase) * Math.round(mmConfig.maxPairCount)
-    normalizeMemoryMatchQuantities()
-    const usedTargets = new Map<number, number>()
-    const usedSkus = new Set<number>()
-    for (let i = 0; i < prizes.value.length; i += 1) {
-      const prize = prizes.value[i]
-      if (!prize) continue
-      if (Number(prize.prizeType ?? 0) === 3 || Number(prize.childPoolId ?? 0) > 0 || prize.hasParent) {
-        message.error(`第 ${i + 1} 个奖档是箱子/子赏，对对碰不支持，请改成商品或删除`)
-        return
-      }
-      const skuId = Number(prize.skuId ?? 0)
-      if (Number(prize.prizeType ?? 0) === 2 && skuId > 0) {
-        if (usedSkus.has(skuId)) {
-          message.error(`同一商品不能重复配置：${prize.name}`)
-          return
-        }
-        usedSkus.add(skuId)
-      }
-      const target = Number(prize.targetValue ?? 0)
-      if (!Number.isInteger(target) || target < 0) {
-        message.warning(`第 ${i + 1} 个奖档的目标碰数必须是 0-${maxTarget} 的整数`)
-        return
-      }
-      if (target > maxTarget) {
-        message.warning(`第 ${i + 1} 个奖档的目标碰数 ${target} 超过总碰数上限 ${maxTarget}`)
-        return
-      }
-      if (usedTargets.has(target)) {
-        message.error(`目标碰数重复：${target}（第 ${usedTargets.get(target)! + 1} 个和第 ${i + 1} 个奖档），请改成不同的值`)
-        return
-      }
-      usedTargets.set(target, i)
-      if (Number(prize.weight ?? 0) <= 0) {
-        message.warning(`第 ${i + 1} 个奖档的权重必须大于 0`)
-        return
-      }
-    }
+  const modeModule = playModeFormModule(form.mode)
+  const modeContext: PlayModeConfigContext = {
+    prizes: prizes.value,
+    memoryMatch: mmConfig,
+    normalizeMemoryMatchQuantities,
   }
   if (form.mode === 'box') {
     await submitBoxDraft()
     return
   }
-  if (form.mode === 'gashapon') {
-    if (!prizes.value.some((prize) => prize.specialKind)) {
-      message.warning('吉祥赏需至少配置一个特别赏（Last/MVP/幸运）')
-      return
-    }
-    if (!prizes.value.some((prize) => !prize.specialKind)) {
-      message.warning('吉祥赏需至少配置一个普通赏')
-      return
-    }
+  const modeIssue = modeModule?.validate?.(modeContext)
+  if (modeIssue) {
+    message[modeIssue.level](modeIssue.text)
+    return
   }
-  if (form.mode === 'fullcar') {
-    if (!prizes.value.some((prize) => !prize.specialKind)) {
-      message.warning('满车赏需至少配置一个普通条目')
-      return
-    }
-    if (!prizes.value.some((prize) => prize.specialKind === 'SETTLEMENT')) {
-      message.warning('满车赏需至少配置一个结算奖')
-      return
-    }
-  }
+  const defaultConfig = modeModule?.defaultConfig ?? '{}'
   const rawConfig =
     initialConfigJson.value && form.mode === initialMode.value
       ? initialConfigJson.value
-      : configs[form.mode] ?? '{}'
+      : defaultConfig
   let configObject: Record<string, unknown> = {}
   try {
     const parsed = JSON.parse(rawConfig) as unknown
@@ -1819,10 +1709,7 @@ async function submit() {
   } catch {
     configObject = {}
   }
-  if (form.mode === 'memorymatch') {
-    configObject.roundsPerPurchase = Math.round(mmConfig.roundsPerPurchase)
-    configObject.maxPairCount = Math.round(mmConfig.maxPairCount)
-  }
+  modeModule?.applyConfig?.(configObject, modeContext)
   const configJson = JSON.stringify(configObject)
   saving.value = true
   try {
@@ -1855,13 +1742,6 @@ onMounted(loadOptions)
 <style scoped lang="scss">
 .create-form {
   width: 100%;
-}
-
-.field-hint {
-  margin-top: 4px;
-  font-size: 12px;
-  line-height: 1.4;
-  color: #8a94a6;
 }
 
 .form-layout {
@@ -1988,34 +1868,6 @@ onMounted(loadOptions)
   flex: 1;
   align-items: center;
   gap: 8px;
-}
-
-.special-prize-panel {
-  margin-top: 10px;
-  padding: 10px 12px;
-  border: 1px dashed #c7d2e4;
-  border-radius: 6px;
-  background: #f7f9fc;
-}
-
-.special-title {
-  margin-bottom: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #303133;
-}
-
-.special-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.special-hint {
-  margin-top: 6px;
-  color: #8a94a6;
-  font-size: 12px;
 }
 
 .inline-label {

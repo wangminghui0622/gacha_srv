@@ -97,19 +97,31 @@ go vet ./app/play/... ./app/gateway/...
 部署冒烟：扭蛋 / 满车 / 连击链 / 挖宝 / 拼团 / 记忆翻牌各买一次；
 并验证一次失败补偿（`PlaySettleRevert` + `PlayRelease`）。
 
-## 7. 统一赏池/奖品模型
+## 7. 玩法池模型（按玩法拆表）
 
-所有玩法共用 `gacha_play.play_pool_*` 四张表，发布时投影到各玩法现有运行表，
-玩法运行态代码不改：
+公共索引只保留很薄的一层，配置和奖池全部按玩法分表：
 
 | 表 | 用途 |
 | --- | --- |
-| `play_pools` | 赏池主表（mode/name/next_version，ID 从 1000000 起） |
-| `play_pool_versions` | 版本（status 1 DRAFT / 2 PUBLISHED / 3 RETIRED，price/config_json/config_hash） |
-| `play_pool_prizes` | 奖品（prize_type、sku_id、special_kind、target_value、资产字段、parent_index、extra_json） |
-| `play_pool_drafts` | 创建草稿幂等（idempotency_key + request_hash） |
+| `play_pool_catalog` | 公共索引（mode/name/status/price/ip/tags/weight/admin_json/void 信息，ID 从 1000000 起） |
+| `play_pool_history` | 修改历史（CREATE / UPDATE / APPLY / OFFLINE / DELETE / VOID），不参与开奖 |
+| `play_pool_requests` | 创建/修改幂等（idempotency_key + request_hash） |
+| `play_<mode>_pools` | 该玩法的当前配置（pool_id/price_fen/config_json） |
+| `play_<mode>_prizes` | 该玩法的当前奖池（统一字段，玩法只解释自己关心的列） |
 
-RPC（`play.proto`）：`CreatePlayPool / PublishPlayPool / GetPlayPool / ListPlayPools`。
+状态只有 `DRAFT(1) / LIVE(2) / OFFLINE(3) / VOID(4)`，没有版本：
+
+```text
+DRAFT   可编辑、可发布
+LIVE    运行中；不可编辑、不可删除
+OFFLINE 已下架；可编辑、可重新发布、可删除
+VOID    已作废；立即停止展示和运行，可删除
+```
+
+线上出问题时的标准动作：下架或作废旧池，新建新池，不复用旧 ID。
+删除只允许 DRAFT/OFFLINE/VOID，并清理对应运行表；历史保留 `DELETE`。
+
+RPC（`play.proto`）：`CreatePlayPool / PublishPlayPool / RetirePlayPool / VoidPlayPool / GetPlayPool / ListPlayPools`。
 后台路由：`/gacha/play-pools*`，权限 `gacha.pool:{read,create,publish}`，
 对应 `pkg/adminop/operations.go` 的 `console.playpool.*`。
 
@@ -140,20 +152,18 @@ RPC（`play.proto`）：`CreatePlayPool / PublishPlayPool / GetPlayPool / ListPl
 
 ### 7.3 投影
 
-`PublishPlayPool` 在同一事务内按 mode 写运行表：
+`PublishPlayPool` 在同一事务内调用玩法包 `modes/<mode>.Materialize` 写运行表：
 gashapon→`gashapon_configs/entries/state`、fullcar→`full_car_*`、
 combochain→`combo_chain_configs`、dig→`dig_box_configs/cells`、
 groupbuy→`group_buy_configs/entries`、memorymatch→`memory_match_configs/entries`。
 重复发布幂等；重新发布会重置对应玩法的运行态（`*_state` /
 `gashapon_lucky_assignments`），历史 `*_records` 保留，管理端应在无进行中购买时发布。
 
-实物 SKU：`play_pool_prizes` / `PrizeItem` 已预留 `prize_type=2 + sku_id`。
+实物 SKU：各玩法 `prizes` 行使用 `prize_type=2 + sku_id`。
 当前 **6 个玩法** 均已支持实物 SKU（普通条目/奖档/格子/全局槽/拼团幸运奖与子奖）：
 发布投影到运行表 `prize_kind=5 + sku_id`，发奖时 `playkit.KindGoods` 调
 `money.GrantPlayAsset`，按 `asset_no="pa_"+grantNo` 幂等写入 `gacha_money.assets`
 （`source=play`、`pool_id`、`sku_id`、`state=1 AVAILABLE`）。
 扭蛋特别赏（LAST/MVP/LUCKY）与整车结算奖仍只支持现金/积分/券。
-SKU 存在性/履约方式校验（catalog `GetSKU`）尚未接入，当前按管理员填写的 skuId 落库。
+发布前会按 catalog `GetSKU` 校验实物奖存在、ACTIVE、PHYSICAL。
 
-> 旧库升级：`play_pool_prizes` 需补两列
-> `parent_index INT NOT NULL DEFAULT -1`、`extra_json JSON NULL`（新装库由 split SQL 直接创建）。

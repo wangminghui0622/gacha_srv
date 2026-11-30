@@ -128,25 +128,24 @@ type Mode interface {
 
 1. 新建 `modes/<mode>` 包。
 2. 新建 `play_<mode>_pools` / `play_<mode>_prizes`。
-3. 注册到 registry。
-4. 新增后台 `<mode>/CreateForm.vue`。
+3. 注册到 registry（后端 `playpool.validModes`，前端 `web_admin/src/views/gacha/modes/index.ts`）。
+4. 前端新增 `modes/<mode>.ts`（defaultConfig/validate/applyConfig）和必要的配置字段组件。
 
 ## 接口
 
 ```text
 CreatePlayPool
-UpdatePlayPool
-ApplyPlayPool
-SetPlayPoolStatus
+PublishPlayPool
+RetirePlayPool
+VoidPlayPool
 GetPlayPool
 ListPlayPools
 ```
 
-移除：
+已移除：
 
 ```text
 CreatePlayPoolDraft
-PublishPlayPool
 GetPlayPoolVersion
 ListPoolVersions
 按版本审批
