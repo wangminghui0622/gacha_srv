@@ -340,7 +340,8 @@
     "drawNow": "Draw now",
     "ruleTitle": "Draw rules",
     "rulesText": "1. Prizes and probabilities are listed in the prize overview.\n2. Results are drawn by the published probabilities after payment.\n3. Prizes are stored in your warehouse automatically.\n4. Virtual items cannot be returned after drawing.",
-    "allCount": "All"
+    "allCount": "All in",
+    "countUnit": "{n} draws"
   },
   "comboChain": {
     "title": "Combo Chain",

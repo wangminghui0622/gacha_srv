@@ -54,7 +54,7 @@ const heroImage = computed(
     luckyHero.value?.imageUrl ||
     (detail.value?.specialPrizes ?? []).find((p) => p.imageUrl)?.imageUrl ||
     (detail.value?.prizes ?? []).find((p) => p.imageUrl)?.imageUrl ||
-    '',
+    '/static/art/gashapon.png',
 )
 const heroTag = computed(() => {
   const p = luckyHero.value
@@ -66,7 +66,11 @@ const specialWon = computed(() =>
 )
 const countOptions = computed(() => {
   const base = [1, 3, 10, 50]
-  const opts = base.map((n) => ({ label: String(n), value: n, disabled: n > remaining.value }))
+  const opts = base.map((n) => ({
+    label: t('gashapon.countUnit', { n }),
+    value: n,
+    disabled: n > remaining.value,
+  }))
   if (remaining.value > 0 && remaining.value <= 100 && !base.includes(remaining.value)) {
     opts.push({ label: `${t('gashapon.allCount')} ${remaining.value}`, value: remaining.value, disabled: false })
   }
@@ -510,6 +514,7 @@ $bg: #050906;
 
 .machine-card {
   position: relative;
+  margin-right: 58rpx;
   padding: 26rpx 22rpx 30rpx;
   border: 2rpx solid rgba(182, 255, 59, 0.42);
   border-radius: 36rpx;
@@ -635,7 +640,9 @@ $bg: #050906;
       right: 0;
       bottom: 0;
       left: 0;
-      background: linear-gradient(180deg, #f8ffb0, $neon 35%, #24e676);
+      background:
+        repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0 4rpx, transparent 4rpx 11rpx),
+        linear-gradient(180deg, #f8ffb0, $neon 35%, #24e676);
       box-shadow: 0 0 18rpx rgba(182, 255, 59, 0.8);
       transition: height 0.45s ease;
     }
@@ -731,7 +738,7 @@ $bg: #050906;
 
 .side-actions {
   position: absolute;
-  top: 520rpx;
+  top: 540rpx;
   right: 0;
   display: flex;
   flex-direction: column;
@@ -762,22 +769,15 @@ $bg: #050906;
   .tab {
     position: relative;
     padding: 10rpx 26rpx 12rpx;
+    border-radius: 999rpx;
     color: rgba(222, 255, 205, 0.55);
     font-size: 28rpx;
     font-weight: 600;
 
     &.active {
+      background: linear-gradient(90deg, #d8ff9a, $neon 60%, #4dff9b);
+      box-shadow: 0 0 22rpx rgba(182, 255, 59, 0.42);
       color: #071007;
-
-      &::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        border-radius: 999rpx;
-        background: linear-gradient(90deg, #d8ff9a, $neon 60%, #4dff9b);
-        box-shadow: 0 0 22rpx rgba(182, 255, 59, 0.42);
-        z-index: -1;
-      }
     }
   }
 }
@@ -789,11 +789,15 @@ $bg: #050906;
   padding-bottom: 20rpx;
 
   .prize-card {
+    box-sizing: border-box;
     width: calc(33.333% - 8rpx);
     padding: 10rpx;
-    border: 1rpx solid rgba(182, 255, 59, 0.16);
-    border-radius: 16rpx;
+    border: 2rpx solid rgba(255, 255, 255, 0.72);
+    border-radius: 18rpx;
     background: linear-gradient(160deg, rgba(21, 42, 26, 0.9), rgba(7, 17, 10, 0.94));
+    box-shadow:
+      0 0 0 1rpx rgba(182, 255, 59, 0.18),
+      0 8rpx 18rpx rgba(0, 0, 0, 0.24);
   }
 
   .prize-image-wrap {
@@ -938,20 +942,20 @@ $bg: #050906;
   }
 
   .count-chip {
-    min-width: 62rpx;
-    padding: 12rpx 14rpx;
+    min-width: 54rpx;
+    padding: 10rpx 10rpx;
     border: 1rpx solid rgba(182, 255, 59, 0.3);
     border-radius: 12rpx;
     background: rgba(17, 38, 22, 0.85);
     color: #dfffd2;
-    font-size: 24rpx;
+    font-size: 22rpx;
     text-align: center;
 
     &.selected {
-      border-color: $neon;
-      background: rgba(182, 255, 59, 0.16);
-      color: $neon;
-      box-shadow: 0 0 18rpx rgba(182, 255, 59, 0.22);
+      border-color: $orange;
+      background: radial-gradient(circle at 35% 25%, #ffd778, $orange 52%, #e06b08 100%);
+      color: #2a1600;
+      box-shadow: 0 0 18rpx rgba(255, 159, 26, 0.32);
     }
 
     &.disabled {
@@ -965,8 +969,8 @@ $bg: #050906;
     align-items: center;
     justify-content: center;
     gap: 8rpx;
-    min-width: 190rpx;
-    padding: 20rpx 18rpx;
+    min-width: 168rpx;
+    padding: 18rpx 14rpx;
     border-radius: 999rpx;
     background: radial-gradient(circle at 35% 25%, #ffd778, $orange 48%, #e06b08 100%);
     color: #2a1600;

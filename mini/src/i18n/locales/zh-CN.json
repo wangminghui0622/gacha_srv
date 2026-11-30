@@ -340,7 +340,8 @@
     "drawNow": "立即抽赏",
     "ruleTitle": "抽赏规则",
     "rulesText": "1. 每个主题的奖品与概率以奖品概览为准；\n2. 支付后系统按公示概率开奖；\n3. 中奖奖品自动进入吉仓；\n4. 虚拟商品一经抽取不支持退换。",
-    "allCount": "全包"
+    "allCount": "火力全开",
+    "countUnit": "{n}抽"
   },
   "comboChain": {
     "title": "连击链",
