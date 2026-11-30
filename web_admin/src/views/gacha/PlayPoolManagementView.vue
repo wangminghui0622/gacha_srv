@@ -750,23 +750,26 @@ function publishSelected() {
     message.warning(t('poolAdmin.selectToPublish'))
     return
   }
-  const drafts = pools.filter((pool) => Number(pool.status) === 1 && pool.poolId)
-  if (drafts.length === 0) {
-    message.warning(t('poolAdmin.noDraftToPublish'))
+  const publishable = pools.filter((pool) => {
+    const status = Number(pool.status)
+    return (status === 1 || status === 3) && pool.poolId
+  })
+  if (publishable.length === 0) {
+    message.warning(t('poolAdmin.noPublishablePool'))
     return
   }
   Modal.confirm({
     title: t('poolAdmin.publishSelected'),
-    content: t('poolAdmin.publishConfirm', { n: drafts.length }),
+    content: t('poolAdmin.publishConfirm', { n: publishable.length }),
     okText: t('poolAdmin.publishSelected'),
     cancelText: t('poolAdmin.cancel'),
     onOk: async () => {
       publishingSelected.value = true
       try {
-        const failed = await runPoolBatch(drafts, (pool) =>
+        const failed = await runPoolBatch(publishable, (pool) =>
           playPoolClient.Publish({ poolId: pool.poolId as string }),
         )
-        const succeeded = drafts.length - failed
+        const succeeded = publishable.length - failed
         if (succeeded > 0) message.success(t('poolAdmin.publishedCount', { n: succeeded }))
         if (failed > 0) message.error(t('poolAdmin.publishFailedCount', { n: failed }))
         selectedRowKeys.value = []

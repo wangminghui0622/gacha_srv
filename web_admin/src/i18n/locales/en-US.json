@@ -265,6 +265,7 @@
     "selectToRetire": "Select pools first",
     "selectToVoid": "Select pools first",
     "noDraftToPublish": "The selected pools have no draft version to publish",
+    "noPublishablePool": "Select draft or offline pools to publish",
     "noPublishedToRetire": "The selected pools have no published version to retire",
     "noVoidable": "The selected pools have no pool to void",
     "publishConfirm": "Publish the {n} selected pool(s)?",
