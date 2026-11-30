@@ -1861,8 +1861,20 @@ onMounted(loadOptions)
 .prize-table-wrap {
   flex: 1;
   min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: auto;
+}
+
+// 表头固定：滚动只动表体，表头保持可见
+.prize-table-wrap :deep(.ant-table-content) {
+  overflow: visible !important;
+}
+
+.prize-table-wrap :deep(.ant-table-thead > tr > th) {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 5 !important;
+  background: #fafafa !important;
+  box-shadow: inset 0 -1px 0 #f0f0f0;
 }
 
 .prize-table-wrap :deep(.ant-table-tbody > tr > td) {
