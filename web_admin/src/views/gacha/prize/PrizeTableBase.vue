@@ -32,21 +32,6 @@
     <a-table-column v-if="showReward" title="奖励" width="120" align="center">
       <template #default="{ record }">{{ rewardText(record) }}</template>
     </a-table-column>
-    <a-table-column v-if="showLuckyStage" title="Lucky顺序" width="100" align="center">
-      <template #default="{ record }">
-        <div v-if="record.specialKind === 'LUCKY'" class="target-cell" @click.stop @mousedown.stop>
-          <a-input-number
-            :value="record.targetValue ?? 0"
-            :min="0"
-            :precision="0"
-            size="small"
-            style="width: 80px"
-            @change="(value: number | null) => emit('targetChange', record, value)"
-          />
-        </div>
-        <span v-else>—</span>
-      </template>
-    </a-table-column>
     <a-table-column v-if="showTarget" title="目标碰数" width="110" align="center">
       <template #default="{ record }">
         <div class="target-cell" @click.stop @mousedown.stop>
@@ -103,6 +88,21 @@
     </a-table-column>
     <a-table-column title="概率(%)" width="80" align="center">
       <template #default="{ record }">{{ probability(record) }}</template>
+    </a-table-column>
+    <a-table-column v-if="showLuckyStage" title="Lucky顺序" width="100" align="center">
+      <template #default="{ record }">
+        <div v-if="record.specialKind === 'LUCKY'" class="target-cell" @click.stop @mousedown.stop>
+          <a-input-number
+            :value="record.targetValue ?? 0"
+            :min="0"
+            :precision="0"
+            size="small"
+            style="width: 80px"
+            @change="(value: number | null) => emit('targetChange', record, value)"
+          />
+        </div>
+        <span v-else>—</span>
+      </template>
     </a-table-column>
     <a-table-column title="操作" :width="actionsWidth" align="center">
       <template #default="{ record }">
