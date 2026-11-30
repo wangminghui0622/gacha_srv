@@ -7,7 +7,6 @@ import (
 	"gacha_srv/app/marketing/marketingClient"
 	"gacha_srv/app/play/internal/core/memorymatch"
 	"gacha_srv/app/play/internal/playpool"
-	"gacha_srv/app/play/internal/repo"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 	gamemodel "gacha_srv/pkg/model/gacha_play"
@@ -245,7 +244,7 @@ func mmConfigToRules(db *gorm.DB, cfg *gamemodel.MemoryMatchConfigs) (*mmRules, 
 		return nil, errorx.NewCodeError(errorx.CodeGameConfigInvalid, "背面预设配置无效")
 	}
 
-	store := repo.NewMemoryMatchAdminStore(db)
+	store := NewMemoryMatchAdminStore(db)
 	ext, extErr := store.GetConfigExt(context.Background(), cfg.Id)
 	if extErr != nil && !errors.Is(extErr, gorm.ErrRecordNotFound) {
 		return nil, errorx.NewCodeError(errorx.CodeDBError, "读取扩展规则失败")

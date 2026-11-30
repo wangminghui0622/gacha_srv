@@ -11,7 +11,6 @@ import (
 
 	"gacha_srv/app/play/internal/core/memorymatch"
 	"gacha_srv/app/play/internal/playpool"
-	"gacha_srv/app/play/internal/repo"
 	"gacha_srv/app/play/play"
 	gamemodel "gacha_srv/pkg/model/gacha_play"
 
@@ -190,7 +189,7 @@ func Materialize(db *gorm.DB, pool *playpool.Pool) error {
 		backPresets = "[]"
 	}
 
-	store := repo.NewMemoryMatchAdminStore(db)
+	store := NewMemoryMatchAdminStore(db)
 	global, globalErr := store.GetGlobalRules(context.Background())
 	followGlobal := cfg.FollowGlobal == nil || *cfg.FollowGlobal
 	initialHand := int64(9)
@@ -361,7 +360,7 @@ func upsertConfig(db *gorm.DB, row interface{}, columns []string) error {
 
 // presetsFromAppearances 把外观池中的 9 个卡面 + 卡背组装为默认外观预设。
 func presetsFromAppearances(db *gorm.DB) (string, string, bool) {
-	store := repo.NewMemoryMatchAdminStore(db)
+	store := NewMemoryMatchAdminStore(db)
 	facesRows, _, err := store.ListAppearances(context.Background(), 1, 1, "", 1, 200)
 	if err != nil {
 		return "", "", false

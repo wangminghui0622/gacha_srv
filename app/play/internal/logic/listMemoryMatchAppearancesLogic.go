@@ -3,7 +3,7 @@ package logic
 import (
 	"context"
 
-	"gacha_srv/app/play/internal/repo"
+	"gacha_srv/app/play/internal/modes/memorymatch"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 
@@ -30,7 +30,7 @@ func (l *ListMemoryMatchAppearancesLogic) ListMemoryMatchAppearances(in *play.Li
 	if typeFilter == 0 {
 		typeFilter = -1
 	}
-	store := repo.NewMemoryMatchAdminStore(l.svcCtx.DB)
+	store := memorymatch.NewMemoryMatchAdminStore(l.svcCtx.DB)
 	rows, total, err := store.ListAppearances(l.ctx, typeFilter, in.GetStatus(), in.GetKeyword(), page, pageSize)
 	if err != nil {
 		return nil, mmDBError(err)

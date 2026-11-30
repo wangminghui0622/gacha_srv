@@ -3,7 +3,7 @@ package logic
 import (
 	"context"
 
-	"gacha_srv/app/play/internal/repo"
+	"gacha_srv/app/play/internal/modes/memorymatch"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 
@@ -26,7 +26,7 @@ func NewListMemoryMatchDeckTemplatesLogic(ctx context.Context, svcCtx *svc.Servi
 
 func (l *ListMemoryMatchDeckTemplatesLogic) ListMemoryMatchDeckTemplates(in *play.ListMemoryMatchDeckTemplatesReq) (*play.ListMemoryMatchDeckTemplatesResp, error) {
 	page, pageSize := mmNormalizePage(in.GetPage(), in.GetPageSize())
-	store := repo.NewMemoryMatchAdminStore(l.svcCtx.DB)
+	store := memorymatch.NewMemoryMatchAdminStore(l.svcCtx.DB)
 	rows, total, err := store.ListDeckTemplates(l.ctx, in.GetKeyword(), in.GetStatus(), page, pageSize)
 	if err != nil {
 		return nil, mmDBError(err)

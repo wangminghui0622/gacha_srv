@@ -3,7 +3,7 @@ package logic
 import (
 	"context"
 
-	"gacha_srv/app/play/internal/repo"
+	"gacha_srv/app/play/internal/modes/memorymatch"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 
@@ -26,7 +26,7 @@ func NewGetMemoryMatchGlobalRulesLogic(ctx context.Context, svcCtx *svc.ServiceC
 
 // ---- 对对碰管理后台（全局规则/牌堆模板/外观池）----
 func (l *GetMemoryMatchGlobalRulesLogic) GetMemoryMatchGlobalRules(in *play.GetMemoryMatchGlobalRulesReq) (*play.GetMemoryMatchGlobalRulesResp, error) {
-	store := repo.NewMemoryMatchAdminStore(l.svcCtx.DB)
+	store := memorymatch.NewMemoryMatchAdminStore(l.svcCtx.DB)
 	row, err := store.GetGlobalRules(l.ctx)
 	if err != nil {
 		return nil, mmDBError(err)

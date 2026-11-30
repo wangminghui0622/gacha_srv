@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"gacha_srv/app/play/internal/repo"
+	"gacha_srv/app/play/internal/modes/memorymatch"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 
@@ -35,7 +35,7 @@ func (l *SaveMemoryMatchDeckTemplateLogic) SaveMemoryMatchDeckTemplate(in *play.
 		return nil, err
 	}
 	now := time.Now()
-	row := &repo.MemoryMatchDeckTemplateRow{
+	row := &memorymatch.MemoryMatchDeckTemplateRow{
 		ID:         in.Template.Id,
 		Name:       in.Template.Name,
 		Status:     in.Template.Status,
@@ -45,9 +45,9 @@ func (l *SaveMemoryMatchDeckTemplateLogic) SaveMemoryMatchDeckTemplate(in *play.
 		CreatedAt:  now,
 		UpdatedAt:  now,
 	}
-	store := repo.NewMemoryMatchAdminStore(l.svcCtx.DB)
+	store := memorymatch.NewMemoryMatchAdminStore(l.svcCtx.DB)
 	if row.ID != 0 {
-		var old repo.MemoryMatchDeckTemplateRow
+		var old memorymatch.MemoryMatchDeckTemplateRow
 		if err := l.svcCtx.DB.WithContext(l.ctx).First(&old, row.ID).Error; err == nil {
 			row.CreatedAt = old.CreatedAt
 		} else if !errors.Is(err, gorm.ErrRecordNotFound) {

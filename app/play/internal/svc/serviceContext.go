@@ -109,10 +109,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		}
 	})
 
-	// 对对碰管理后台：确保全局规则/牌堆模板/外观池表可用并写入默认数据。
-	if err := repo.EnsureMemoryMatchAdminSeed(db); err != nil {
-		logx.Errorf("初始化对对碰管理数据失败: %v", err)
-	}
+	// 图鉴集合：确保管理表可用并写入默认数据。
 	if err := repo.EnsureCollectionAdminSeed(db); err != nil {
 		logx.Errorf("初始化图鉴集合数据失败: %v", err)
 	}

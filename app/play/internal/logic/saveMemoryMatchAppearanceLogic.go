@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	"gacha_srv/app/play/internal/repo"
+	"gacha_srv/app/play/internal/modes/memorymatch"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 
@@ -35,7 +35,7 @@ func (l *SaveMemoryMatchAppearanceLogic) SaveMemoryMatchAppearance(in *play.Save
 		return nil, err
 	}
 	now := time.Now()
-	row := &repo.MemoryMatchAppearanceRow{
+	row := &memorymatch.MemoryMatchAppearanceRow{
 		ID:             in.Item.Id,
 		AppearanceType: in.Item.Type,
 		Name:           in.Item.Name,
@@ -50,9 +50,9 @@ func (l *SaveMemoryMatchAppearanceLogic) SaveMemoryMatchAppearance(in *play.Save
 		CreatedAt:      now,
 		UpdatedAt:      now,
 	}
-	store := repo.NewMemoryMatchAdminStore(l.svcCtx.DB)
+	store := memorymatch.NewMemoryMatchAdminStore(l.svcCtx.DB)
 	if row.ID != 0 {
-		var old repo.MemoryMatchAppearanceRow
+		var old memorymatch.MemoryMatchAppearanceRow
 		if err := l.svcCtx.DB.WithContext(l.ctx).First(&old, row.ID).Error; err == nil {
 			row.CreatedAt = old.CreatedAt
 		} else if !errors.Is(err, gorm.ErrRecordNotFound) {

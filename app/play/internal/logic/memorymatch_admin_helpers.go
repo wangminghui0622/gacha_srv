@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"gacha_srv/app/play/internal/repo"
+	"gacha_srv/app/play/internal/modes/memorymatch"
 	"gacha_srv/app/play/play"
 	"gacha_srv/pkg/utils/errorx"
 )
@@ -20,7 +20,7 @@ func mmTimeString(t time.Time) string {
 	return t.Format("2006-01-02 15:04:05")
 }
 
-func mmGlobalRuleToProto(row *repo.MemoryMatchGlobalRuleRow) *play.MemoryMatchGlobalRules {
+func mmGlobalRuleToProto(row *memorymatch.MemoryMatchGlobalRuleRow) *play.MemoryMatchGlobalRules {
 	if row == nil {
 		return nil
 	}
@@ -48,7 +48,7 @@ func mmGlobalRuleToProto(row *repo.MemoryMatchGlobalRuleRow) *play.MemoryMatchGl
 	}
 }
 
-func mmDeckTemplateToProto(row *repo.MemoryMatchDeckTemplateRow) *play.MemoryMatchDeckTemplate {
+func mmDeckTemplateToProto(row *memorymatch.MemoryMatchDeckTemplateRow) *play.MemoryMatchDeckTemplate {
 	if row == nil {
 		return nil
 	}
@@ -64,7 +64,7 @@ func mmDeckTemplateToProto(row *repo.MemoryMatchDeckTemplateRow) *play.MemoryMat
 	}
 }
 
-func mmAppearanceToProto(row *repo.MemoryMatchAppearanceRow) *play.MemoryMatchAppearanceItem {
+func mmAppearanceToProto(row *memorymatch.MemoryMatchAppearanceRow) *play.MemoryMatchAppearanceItem {
 	if row == nil {
 		return nil
 	}

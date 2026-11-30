@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"gacha_srv/app/play/internal/repo"
+	"gacha_srv/app/play/internal/modes/memorymatch"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 
@@ -32,10 +32,10 @@ func (l *SaveMemoryMatchGlobalRulesLogic) SaveMemoryMatchGlobalRules(in *play.Sa
 	if err := mmValidateGlobalRules(in.Rules); err != nil {
 		return nil, err
 	}
-	store := repo.NewMemoryMatchAdminStore(l.svcCtx.DB)
+	store := memorymatch.NewMemoryMatchAdminStore(l.svcCtx.DB)
 	old, _ := store.GetGlobalRules(l.ctx)
 	now := time.Now()
-	row := &repo.MemoryMatchGlobalRuleRow{
+	row := &memorymatch.MemoryMatchGlobalRuleRow{
 		ID:                   1,
 		Name:                 in.Rules.Name,
 		PairProbabilityMode:  in.Rules.PairProbabilityMode,

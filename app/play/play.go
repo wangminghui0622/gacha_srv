@@ -6,12 +6,14 @@ import (
 
 	"gacha_srv/app/dtm/client/dtmcli"
 	"gacha_srv/app/play/internal/config"
+	"gacha_srv/app/play/internal/modes/memorymatch"
 	"gacha_srv/app/play/internal/server"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 	"gacha_srv/pkg/utils/errorx"
 
 	"github.com/zeromicro/go-zero/core/conf"
+	"github.com/zeromicro/go-zero/core/logx"
 	"github.com/zeromicro/go-zero/core/service"
 	"github.com/zeromicro/go-zero/zrpc"
 	"google.golang.org/grpc"
@@ -29,6 +31,11 @@ func main() {
 	var c config.Config
 	conf.MustLoad(*configFile, &c)
 	ctx := svc.NewServiceContext(c)
+
+	// 对对碰管理后台：确保全局规则/牌堆模板/外观池表可用并写入默认数据。
+	if err := memorymatch.EnsureMemoryMatchAdminSeed(ctx.DB); err != nil {
+		logx.Errorf("初始化对对碰管理数据失败: %v", err)
+	}
 
 	s := zrpc.MustNewServer(c.RpcServerConf, func(grpcServer *grpc.Server) {
 		play.RegisterPlayServer(grpcServer, server.NewPlayServer(ctx))

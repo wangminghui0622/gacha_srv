@@ -3,7 +3,7 @@ package logic
 import (
 	"context"
 
-	"gacha_srv/app/play/internal/repo"
+	"gacha_srv/app/play/internal/modes/memorymatch"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
 	"gacha_srv/pkg/utils/errorx"
@@ -29,7 +29,7 @@ func (l *DeleteMemoryMatchAppearanceLogic) DeleteMemoryMatchAppearance(in *play.
 	if in == nil || in.Id <= 0 {
 		return nil, errorx.NewCodeError(errorx.CodeParamError, "外观 ID 无效")
 	}
-	store := repo.NewMemoryMatchAdminStore(l.svcCtx.DB)
+	store := memorymatch.NewMemoryMatchAdminStore(l.svcCtx.DB)
 	if err := store.DeleteAppearance(l.ctx, in.Id); err != nil {
 		return nil, mmDBError(err)
 	}
