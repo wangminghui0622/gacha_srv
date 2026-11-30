@@ -668,7 +668,7 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					// 统一玩赏池详情（gacha.pool:read）
 					Method:  http.MethodGet,
 					Path:    "/gacha/play-pools/:poolId",
-					Handler: pool.GetPlayPoolVersionHandler(serverCtx),
+					Handler: pool.GetPlayPoolHandler(serverCtx),
 				},
 				{
 					// 引用查询：商品ID/池子ID 反查奖池（gacha.pool:read）
@@ -728,7 +728,7 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					// 创建统一玩赏池草稿（gacha.pool:create；幂等键走 Idempotency-Key 头）
 					Method:  http.MethodPost,
 					Path:    "/gacha/play-pools/drafts",
-					Handler: pool.CreatePlayPoolDraftHandler(serverCtx),
+					Handler: pool.CreatePlayPoolHandler(serverCtx),
 				},
 				{
 					// 对对碰全局玩法规则（gacha.pool:read）

@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
+	"gacha_srv/app/play/internal/playpool"
 	"gacha_srv/app/play/play"
 	gamemodel "gacha_srv/pkg/model/gacha_play"
-	gamemodelnc "gacha_srv/pkg/model_nocache/gacha_play"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -35,7 +35,7 @@ func parsePoolConfig(raw string) (poolConfig, error) {
 }
 
 // Validate 校验挖宝赏配置。
-func Validate(in *play.CreatePlayPoolDraftReq) error {
+func Validate(in *play.CreatePlayPoolReq) error {
 	cfg, err := parsePoolConfig(in.ConfigJson)
 	if err != nil {
 		return abortf("挖宝 configJson 非法: %v", err)
@@ -60,33 +60,34 @@ func Validate(in *play.CreatePlayPoolDraftReq) error {
 }
 
 // Materialize 把当前配置投影到挖宝运行表。
-func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodelnc.PlayPoolPrize) error {
-	cfg, err := parsePoolConfig(v.ConfigJson)
+func Materialize(db *gorm.DB, pool *playpool.Pool) error {
+	prizes := pool.Prizes
+	cfg, err := parsePoolConfig(pool.ConfigJSON)
 	if err != nil {
 		return status.Error(codes.InvalidArgument, "挖宝 configJson 非法: "+err.Error())
 	}
 	cells := make([]gamemodel.DigBoxCells, 0, len(prizes))
 	for _, p := range prizes {
-		kind := assetKind(&p)
+		kind := assetKind(p)
 		if p.PrizeType == 2 {
 			kind = prizeGoods
 		}
 		cells = append(cells, gamemodel.DigBoxCells{
-			ConfigId:         v.PoolId,
+			ConfigId:         pool.ID,
 			CellIndex:        int64(p.TargetValue),
 			PrizeKind:        kind,
 			CashFen:          p.CashFen,
 			PointsAmount:     p.PointsAmount,
 			CouponTemplateNo: p.CouponTemplateNo,
-			SkuId:            p.SkuId,
+			SkuId:            p.SkuID,
 			ItemName:         p.Name,
 		})
 	}
 	now := time.Now()
 	if err := upsertConfig(db, &gamemodel.DigBoxConfigs{
-		Id:        v.PoolId,
-		Name:      v.Name,
-		PriceFen:  v.PriceFen,
+		Id:        pool.ID,
+		Name:      pool.Name,
+		PriceFen:  pool.PriceFen,
 		CellCount: cfg.CellCount,
 		Status:    1,
 		CreatedAt: now,
@@ -94,7 +95,7 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 	}, []string{"name", "price_fen", "cell_count", "status", "updated_at"}); err != nil {
 		return err
 	}
-	if err := db.Where("config_id = ?", v.PoolId).Delete(&gamemodel.DigBoxCells{}).Error; err != nil {
+	if err := db.Where("config_id = ?", pool.ID).Delete(&gamemodel.DigBoxCells{}).Error; err != nil {
 		return err
 	}
 	if len(cells) == 0 {
@@ -114,7 +115,7 @@ func abortf(format string, args ...interface{}) error {
 	return status.Error(codes.InvalidArgument, fmt.Sprintf(format, args...))
 }
 
-func assetKind(p *gamemodelnc.PlayPoolPrize) int64 {
+func assetKind(p *playpool.Prize) int64 {
 	switch {
 	case p.CashFen > 0:
 		return 1

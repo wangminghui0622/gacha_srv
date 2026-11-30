@@ -206,7 +206,7 @@ func adminPoolToProtoV2(row *playpool.CatalogRow) *play.AdminPlayPool {
 		Periods:   0,
 		Weight:    int64(row.Weight),
 		PriceFen:  row.PriceFen,
-		Status:    legacyPoolStatus(row.Status),
+		Status:    row.Status,
 		StartAt:   startAt,
 		CreatedAt: row.CreatedAt.Unix(),
 	}

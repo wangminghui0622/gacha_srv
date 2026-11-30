@@ -17,6 +17,13 @@ const (
 	prizeCoupon int64 = playkit.KindCoupon
 )
 
+func isPrizeInt(v bool) int64 {
+	if v {
+		return 1
+	}
+	return 0
+}
+
 func couponNameOf(ctx context.Context, svcCtx *svc.ServiceContext, templateNo string) string {
 	if templateNo == "" {
 		return ""

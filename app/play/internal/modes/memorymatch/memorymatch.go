@@ -10,10 +10,10 @@ import (
 	"time"
 
 	"gacha_srv/app/play/internal/core/memorymatch"
+	"gacha_srv/app/play/internal/playpool"
 	"gacha_srv/app/play/internal/repo"
 	"gacha_srv/app/play/play"
 	gamemodel "gacha_srv/pkg/model/gacha_play"
-	gamemodelnc "gacha_srv/pkg/model_nocache/gacha_play"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -129,7 +129,7 @@ func validateExtRules(cfg poolConfig) error {
 }
 
 // Validate 校验对对碰赏池配置。
-func Validate(in *play.CreatePlayPoolDraftReq) error {
+func Validate(in *play.CreatePlayPoolReq) error {
 	cfg, err := parsePoolConfig(in.ConfigJson)
 	if err != nil {
 		return abortf("记忆翻牌 configJson 非法: %v", err)
@@ -171,8 +171,9 @@ func Validate(in *play.CreatePlayPoolDraftReq) error {
 }
 
 // Materialize 把当前配置投影到对对碰运行表。
-func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodelnc.PlayPoolPrize) error {
-	cfg, err := parsePoolConfig(v.ConfigJson)
+func Materialize(db *gorm.DB, pool *playpool.Pool) error {
+	prizes := pool.Prizes
+	cfg, err := parsePoolConfig(pool.ConfigJSON)
 	if err != nil {
 		return status.Error(codes.InvalidArgument, "记忆翻牌 configJson 非法: "+err.Error())
 	}
@@ -262,12 +263,12 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 
 	entries := make([]gamemodel.MemoryMatchEntries, 0, len(prizes))
 	for _, p := range prizes {
-		kind := assetKind(&p)
+		kind := assetKind(p)
 		if p.PrizeType == 2 {
 			kind = prizeGoods
 		}
 		entries = append(entries, gamemodel.MemoryMatchEntries{
-			ConfigId:         v.PoolId,
+			ConfigId:         pool.ID,
 			Name:             p.Name,
 			TotalPairCount:   int64(p.TargetValue),
 			Weight:           p.Weight,
@@ -275,19 +276,19 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 			CashFen:          p.CashFen,
 			PointsAmount:     p.PointsAmount,
 			CouponTemplateNo: p.CouponTemplateNo,
-			SkuId:            p.SkuId,
+			SkuId:            p.SkuID,
 			Quantity:         int64(p.Quantity),
-			Remaining:        int64(p.Remaining),
-			IsPrize:          int64(p.IsPrize),
+			Remaining:        int64(p.Quantity),
+			IsPrize:          isPrizeInt(p.IsPrize),
 		})
 	}
 	now := time.Now()
 	if err := upsertConfig(db, &gamemodel.MemoryMatchConfigs{
-		Id:                    v.PoolId,
-		Name:                  v.Name,
+		Id:                    pool.ID,
+		Name:                  pool.Name,
 		RoundsPerPurchase:     cfg.RoundsPerPurchase,
 		MaxPairCount:          cfg.MaxPairCount,
-		PurchasePriceMinor:    v.PriceFen,
+		PurchasePriceMinor:    pool.PriceFen,
 		WalletKind:            cfg.WalletKind,
 		SecondDestinyEnabled:  secondEnabled,
 		DeckStrategy:          cfg.DeckStrategy,
@@ -307,7 +308,7 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 	}, []string{"name", "rounds_per_purchase", "max_pair_count", "purchase_price_minor", "wallet_kind", "second_destiny_enabled", "deck_strategy", "pattern_weights_json", "exact_min_pair_count", "exact_max_pair_count", "exact_attempt_limit", "face_presets_json", "back_presets_json", "default_face_preset_id", "default_back_preset_id", "champion_min_total_pairs", "champion_share_bps", "status", "updated_at"}); err != nil {
 		return err
 	}
-	if err := db.Model(&gamemodel.MemoryMatchConfigs{}).Where("id = ?", v.PoolId).Updates(map[string]any{
+	if err := db.Model(&gamemodel.MemoryMatchConfigs{}).Where("id = ?", pool.ID).Updates(map[string]any{
 		"follow_global":          boolToInt(followGlobal),
 		"initial_hand_size":      initialHand,
 		"pair_size":              pairSize,
@@ -321,7 +322,7 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 	}).Error; err != nil {
 		return err
 	}
-	if err := db.Where("config_id = ?", v.PoolId).Delete(&gamemodel.MemoryMatchEntries{}).Error; err != nil {
+	if err := db.Where("config_id = ?", pool.ID).Delete(&gamemodel.MemoryMatchEntries{}).Error; err != nil {
 		return err
 	}
 	if len(entries) == 0 {
@@ -334,7 +335,7 @@ func abortf(format string, args ...interface{}) error {
 	return status.Error(codes.InvalidArgument, fmt.Sprintf(format, args...))
 }
 
-func assetKind(p *gamemodelnc.PlayPoolPrize) int64 {
+func assetKind(p *playpool.Prize) int64 {
 	switch {
 	case p.CashFen > 0:
 		return 1

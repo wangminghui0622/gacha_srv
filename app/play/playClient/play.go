@@ -31,8 +31,8 @@ type (
 	CompleteMemoryMatchRoundReq        = play.CompleteMemoryMatchRoundReq
 	CompleteMemoryMatchRoundResp       = play.CompleteMemoryMatchRoundResp
 	CreateCollectionSetReq             = play.CreateCollectionSetReq
-	CreatePlayPoolDraftReq             = play.CreatePlayPoolDraftReq
-	CreatePlayPoolDraftResp            = play.CreatePlayPoolDraftResp
+	CreatePlayPoolReq                  = play.CreatePlayPoolReq
+	CreatePlayPoolResp                 = play.CreatePlayPoolResp
 	DeleteAdminPlayPoolsReq            = play.DeleteAdminPlayPoolsReq
 	DeleteAdminPlayPoolsResp           = play.DeleteAdminPlayPoolsResp
 	DeleteMemoryMatchAppearanceReq     = play.DeleteMemoryMatchAppearanceReq
@@ -71,8 +71,8 @@ type (
 	GetMemoryMatchSessionByRequestResp = play.GetMemoryMatchSessionByRequestResp
 	GetMemoryMatchSessionReq           = play.GetMemoryMatchSessionReq
 	GetMemoryMatchSessionResp          = play.GetMemoryMatchSessionResp
-	GetPlayPoolVersionReq              = play.GetPlayPoolVersionReq
-	GetPlayPoolVersionResp             = play.GetPlayPoolVersionResp
+	GetPlayPoolReq                     = play.GetPlayPoolReq
+	GetPlayPoolResp                    = play.GetPlayPoolResp
 	GrantComboChainPrizesReq           = play.GrantComboChainPrizesReq
 	GrantComboChainPrizesResp          = play.GrantComboChainPrizesResp
 	GrantDigPrizesReq                  = play.GrantDigPrizesReq
@@ -168,8 +168,6 @@ type (
 	ReleaseGroupBuyResp                = play.ReleaseGroupBuyResp
 	RetirePlayPoolReq                  = play.RetirePlayPoolReq
 	RetirePlayPoolResp                 = play.RetirePlayPoolResp
-	VoidPlayPoolReq                    = play.VoidPlayPoolReq
-	VoidPlayPoolResp                   = play.VoidPlayPoolResp
 	SaveAdminPlayPoolWeightsReq        = play.SaveAdminPlayPoolWeightsReq
 	SaveAdminPlayPoolWeightsResp       = play.SaveAdminPlayPoolWeightsResp
 	SaveMemoryMatchAppearanceReq       = play.SaveMemoryMatchAppearanceReq
@@ -201,6 +199,8 @@ type (
 	SkipMemoryMatchResp                = play.SkipMemoryMatchResp
 	UpdateAdminPlayPoolReq             = play.UpdateAdminPlayPoolReq
 	UpdateCollectionSetReq             = play.UpdateCollectionSetReq
+	VoidPlayPoolReq                    = play.VoidPlayPoolReq
+	VoidPlayPoolResp                   = play.VoidPlayPoolResp
 
 	Play interface {
 		// ---- 通用 SAGA 分支（payload 内是各玩法 typed 请求）----
@@ -212,11 +212,11 @@ type (
 		PlayGrantRevert(ctx context.Context, in *PlayGrantReq, opts ...grpc.CallOption) (*PlayGrantResp, error)
 		PlayListRecords(ctx context.Context, in *PlayListRecordsReq, opts ...grpc.CallOption) (*PlayListRecordsResp, error)
 		// ---- 统一赏池/奖品（所有玩法共用）----
-		CreatePlayPoolDraft(ctx context.Context, in *CreatePlayPoolDraftReq, opts ...grpc.CallOption) (*CreatePlayPoolDraftResp, error)
+		CreatePlayPool(ctx context.Context, in *CreatePlayPoolReq, opts ...grpc.CallOption) (*CreatePlayPoolResp, error)
 		PublishPlayPool(ctx context.Context, in *PublishPlayPoolReq, opts ...grpc.CallOption) (*PublishPlayPoolResp, error)
 		RetirePlayPool(ctx context.Context, in *RetirePlayPoolReq, opts ...grpc.CallOption) (*RetirePlayPoolResp, error)
 		VoidPlayPool(ctx context.Context, in *VoidPlayPoolReq, opts ...grpc.CallOption) (*VoidPlayPoolResp, error)
-		GetPlayPoolVersion(ctx context.Context, in *GetPlayPoolVersionReq, opts ...grpc.CallOption) (*GetPlayPoolVersionResp, error)
+		GetPlayPool(ctx context.Context, in *GetPlayPoolReq, opts ...grpc.CallOption) (*GetPlayPoolResp, error)
 		ListPlayPools(ctx context.Context, in *ListPlayPoolsReq, opts ...grpc.CallOption) (*ListPlayPoolsResp, error)
 		// 赏级配置（赏别列表，控制台只读）
 		ListPrizeGrades(ctx context.Context, in *ListPrizeGradesReq, opts ...grpc.CallOption) (*ListPrizeGradesResp, error)
@@ -320,9 +320,9 @@ func (m *defaultPlay) PlayListRecords(ctx context.Context, in *PlayListRecordsRe
 }
 
 // ---- 统一赏池/奖品（所有玩法共用）----
-func (m *defaultPlay) CreatePlayPoolDraft(ctx context.Context, in *CreatePlayPoolDraftReq, opts ...grpc.CallOption) (*CreatePlayPoolDraftResp, error) {
+func (m *defaultPlay) CreatePlayPool(ctx context.Context, in *CreatePlayPoolReq, opts ...grpc.CallOption) (*CreatePlayPoolResp, error) {
 	client := play.NewPlayClient(m.cli.Conn())
-	return client.CreatePlayPoolDraft(ctx, in, opts...)
+	return client.CreatePlayPool(ctx, in, opts...)
 }
 
 func (m *defaultPlay) PublishPlayPool(ctx context.Context, in *PublishPlayPoolReq, opts ...grpc.CallOption) (*PublishPlayPoolResp, error) {
@@ -340,9 +340,9 @@ func (m *defaultPlay) VoidPlayPool(ctx context.Context, in *VoidPlayPoolReq, opt
 	return client.VoidPlayPool(ctx, in, opts...)
 }
 
-func (m *defaultPlay) GetPlayPoolVersion(ctx context.Context, in *GetPlayPoolVersionReq, opts ...grpc.CallOption) (*GetPlayPoolVersionResp, error) {
+func (m *defaultPlay) GetPlayPool(ctx context.Context, in *GetPlayPoolReq, opts ...grpc.CallOption) (*GetPlayPoolResp, error) {
 	client := play.NewPlayClient(m.cli.Conn())
-	return client.GetPlayPoolVersion(ctx, in, opts...)
+	return client.GetPlayPool(ctx, in, opts...)
 }
 
 func (m *defaultPlay) ListPlayPools(ctx context.Context, in *ListPlayPoolsReq, opts ...grpc.CallOption) (*ListPlayPoolsResp, error) {

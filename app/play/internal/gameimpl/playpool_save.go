@@ -13,10 +13,10 @@ import (
 	"gorm.io/gorm"
 )
 
-// CreatePlayPoolDraft 创建/更新玩法池。名称保留是为了兼容旧接口；
-// 新模型没有版本：poolId=0 新建，poolId>0 更新当前配置（仅 DRAFT/OFFLINE 可改）。
-func CreatePlayPoolDraft(ctx context.Context, svcCtx *svc.ServiceContext, in *play.CreatePlayPoolDraftReq) (*play.CreatePlayPoolDraftResp, error) {
-	if err := validatePlayPoolDraft(in); err != nil {
+// CreatePlayPool 创建/更新玩法池。
+// poolId=0 新建，poolId>0 更新当前配置（仅 DRAFT/OFFLINE 可改）。
+func CreatePlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *play.CreatePlayPoolReq) (*play.CreatePlayPoolResp, error) {
+	if err := validatePlayPool(in); err != nil {
 		return nil, err
 	}
 	configJSON := in.ConfigJson
@@ -31,7 +31,7 @@ func CreatePlayPoolDraft(ctx context.Context, svcCtx *svc.ServiceContext, in *pl
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, "标签格式错误")
 	}
-	hash := hashPlayPoolDraft(in)
+	hash := hashPlayPool(in)
 
 	var outPoolID int64
 	err = svcCtx.DB.Transaction(func(tx *gorm.DB) error {
@@ -93,7 +93,7 @@ func CreatePlayPoolDraft(ctx context.Context, svcCtx *svc.ServiceContext, in *pl
 	if err != nil {
 		return nil, err
 	}
-	return &play.CreatePlayPoolDraftResp{
+	return &play.CreatePlayPoolResp{
 		PoolId: outPoolID,
 		Status: "DRAFT",
 	}, nil

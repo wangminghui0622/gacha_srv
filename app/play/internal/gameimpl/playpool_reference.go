@@ -91,7 +91,7 @@ func (l *QueryPlayPoolReferencesLogic) QueryPlayPoolReferences(in *play.QueryPla
 			PoolName:   row.PoolName,
 			Mode:       row.Mode,
 			Periods:    0,
-			Status:     legacyPoolStatus(row.Status),
+			Status:     row.Status,
 			Tags:       decodePoolTags(row.TagsJSON),
 			Source:     source,
 			RefType:    in.RefType,

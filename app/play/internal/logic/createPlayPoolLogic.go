@@ -10,14 +10,14 @@ import (
 	"github.com/zeromicro/go-zero/core/logx"
 )
 
-type CreatePlayPoolDraftLogic struct {
+type CreatePlayPoolLogic struct {
 	ctx    context.Context
 	svcCtx *svc.ServiceContext
 	logx.Logger
 }
 
-func NewCreatePlayPoolDraftLogic(ctx context.Context, svcCtx *svc.ServiceContext) *CreatePlayPoolDraftLogic {
-	return &CreatePlayPoolDraftLogic{
+func NewCreatePlayPoolLogic(ctx context.Context, svcCtx *svc.ServiceContext) *CreatePlayPoolLogic {
+	return &CreatePlayPoolLogic{
 		ctx:    ctx,
 		svcCtx: svcCtx,
 		Logger: logx.WithContext(ctx),
@@ -25,6 +25,6 @@ func NewCreatePlayPoolDraftLogic(ctx context.Context, svcCtx *svc.ServiceContext
 }
 
 // ---- 统一赏池/奖品（所有玩法共用）----
-func (l *CreatePlayPoolDraftLogic) CreatePlayPoolDraft(in *play.CreatePlayPoolDraftReq) (*play.CreatePlayPoolDraftResp, error) {
-	return gameimpl.CreatePlayPoolDraft(l.ctx, l.svcCtx, in)
+func (l *CreatePlayPoolLogic) CreatePlayPool(in *play.CreatePlayPoolReq) (*play.CreatePlayPoolResp, error) {
+	return gameimpl.CreatePlayPool(l.ctx, l.svcCtx, in)
 }

@@ -9,6 +9,7 @@ import (
 	modeGashapon "gacha_srv/app/play/internal/modes/gashapon"
 	modeGroupBuy "gacha_srv/app/play/internal/modes/groupbuy"
 	modeMemoryMatch "gacha_srv/app/play/internal/modes/memorymatch"
+	"gacha_srv/app/play/internal/playpool"
 	gamemodelnc "gacha_srv/pkg/model_nocache/gacha_play"
 
 	"google.golang.org/grpc/codes"
@@ -29,30 +30,30 @@ import (
 //   groupbuy     {"targetBetCount":3,"perBetAwardLimit":0}
 //   memorymatch  {"roundsPerPurchase":3,"maxPairCount":3,...,"facePresets":[...],"backPresets":[...]}
 
-func materializePlayPool(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodelnc.PlayPoolPrize) error {
-	for _, p := range prizes {
-		if p.PrizeType == 3 {
-			return status.Error(codes.InvalidArgument, fmt.Sprintf("奖品 %s 使用箱子类型，玩法投影暂不支持", p.Name))
+func materializePlayPool(db *gorm.DB, pool *playpool.Pool) error {
+	for _, prize := range pool.Prizes {
+		if prize.PrizeType == 3 {
+			return status.Error(codes.InvalidArgument, fmt.Sprintf("奖品 %s 使用箱子类型，玩法投影暂不支持", prize.Name))
 		}
 	}
-	// 新版本发布重置运行态（entries 库存已替换；旧 state 会与之不一致）。
-	// 历史 records 保留；管理端应在无进行中购买时发布新版本。
-	if err := resetPlayRuntimeState(db, v.Mode, v.PoolId); err != nil {
+	// 发布时重置运行态（entries 库存已替换；旧 state 会与之不一致）。
+	// 历史 records 保留；管理端应在无进行中购买时发布。
+	if err := resetPlayRuntimeState(db, pool.Mode, pool.ID); err != nil {
 		return err
 	}
-	switch v.Mode {
+	switch pool.Mode {
 	case "gashapon":
-		return modeGashapon.Materialize(db, v, prizes)
+		return modeGashapon.Materialize(db, pool)
 	case "fullcar":
-		return modeFullCar.Materialize(db, v, prizes)
+		return modeFullCar.Materialize(db, pool)
 	case "combochain":
-		return modeComboChain.Materialize(db, v, prizes)
+		return modeComboChain.Materialize(db, pool)
 	case "dig":
-		return modeDig.Materialize(db, v, prizes)
+		return modeDig.Materialize(db, pool)
 	case "groupbuy":
-		return modeGroupBuy.Materialize(db, v, prizes)
+		return modeGroupBuy.Materialize(db, pool)
 	case "memorymatch":
-		return modeMemoryMatch.Materialize(db, v, prizes)
+		return modeMemoryMatch.Materialize(db, pool)
 	default:
 		return status.Error(codes.InvalidArgument, "未知玩法")
 	}

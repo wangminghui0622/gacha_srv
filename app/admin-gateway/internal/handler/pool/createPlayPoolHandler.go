@@ -11,10 +11,10 @@ import (
 	"gacha_srv/pkg/utils/errorx"
 )
 
-// CreatePlayPoolDraftHandler 创建统一玩赏池草稿（gacha.pool:create；Idempotency-Key 头必填）。
-func CreatePlayPoolDraftHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
+// CreatePlayPoolHandler 创建统一玩赏池草稿（gacha.pool:create；Idempotency-Key 头必填）。
+func CreatePlayPoolHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		var req play.CreatePlayPoolDraftReq
+		var req play.CreatePlayPoolReq
 		if err := restx.ParseProto(r, &req); err != nil {
 			restx.Error(w, r, err)
 			return
@@ -28,7 +28,7 @@ func CreatePlayPoolDraftHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			restx.Error(w, r, errorx.NewCodeError(errorx.CodeConsoleIdempotencyRequired, "缺少 Idempotency-Key 头"))
 			return
 		}
-		resp, err := pool.NewCreatePlayPoolDraftLogic(r.Context(), svcCtx).CreatePlayPoolDraft(&req)
+		resp, err := pool.NewCreatePlayPoolLogic(r.Context(), svcCtx).CreatePlayPool(&req)
 		if err != nil {
 			restx.Error(w, r, err)
 			return

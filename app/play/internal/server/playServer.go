@@ -60,9 +60,9 @@ func (s *PlayServer) PlayListRecords(ctx context.Context, in *play.PlayListRecor
 }
 
 // ---- 统一赏池/奖品（所有玩法共用）----
-func (s *PlayServer) CreatePlayPoolDraft(ctx context.Context, in *play.CreatePlayPoolDraftReq) (*play.CreatePlayPoolDraftResp, error) {
-	l := logic.NewCreatePlayPoolDraftLogic(ctx, s.svcCtx)
-	return l.CreatePlayPoolDraft(in)
+func (s *PlayServer) CreatePlayPool(ctx context.Context, in *play.CreatePlayPoolReq) (*play.CreatePlayPoolResp, error) {
+	l := logic.NewCreatePlayPoolLogic(ctx, s.svcCtx)
+	return l.CreatePlayPool(in)
 }
 
 func (s *PlayServer) PublishPlayPool(ctx context.Context, in *play.PublishPlayPoolReq) (*play.PublishPlayPoolResp, error) {
@@ -80,9 +80,9 @@ func (s *PlayServer) VoidPlayPool(ctx context.Context, in *play.VoidPlayPoolReq)
 	return l.VoidPlayPool(in)
 }
 
-func (s *PlayServer) GetPlayPoolVersion(ctx context.Context, in *play.GetPlayPoolVersionReq) (*play.GetPlayPoolVersionResp, error) {
-	l := logic.NewGetPlayPoolVersionLogic(ctx, s.svcCtx)
-	return l.GetPlayPoolVersion(in)
+func (s *PlayServer) GetPlayPool(ctx context.Context, in *play.GetPlayPoolReq) (*play.GetPlayPoolResp, error) {
+	l := logic.NewGetPlayPoolLogic(ctx, s.svcCtx)
+	return l.GetPlayPool(in)
 }
 
 func (s *PlayServer) ListPlayPools(ctx context.Context, in *play.ListPlayPoolsReq) (*play.ListPlayPoolsResp, error) {

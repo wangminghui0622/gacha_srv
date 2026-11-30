@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"time"
 
+	"gacha_srv/app/play/internal/playpool"
 	"gacha_srv/app/play/play"
 	gamemodel "gacha_srv/pkg/model/gacha_play"
 	gamemodelnc "gacha_srv/pkg/model_nocache/gacha_play"
@@ -20,7 +21,7 @@ import (
 const prizeGoods int64 = 5
 
 // Validate 校验吉祥赏配置。
-func Validate(in *play.CreatePlayPoolDraftReq) error {
+func Validate(in *play.CreatePlayPoolReq) error {
 	specials := 0
 	for _, p := range in.Prizes {
 		if p.SpecialKind == "" {
@@ -53,7 +54,8 @@ func Validate(in *play.CreatePlayPoolDraftReq) error {
 }
 
 // Materialize 把当前配置投影到吉祥赏运行表。
-func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodelnc.PlayPoolPrize) error {
+func Materialize(db *gorm.DB, pool *playpool.Pool) error {
+	prizes := pool.Prizes
 	type specialPrize struct {
 		PrizeIndex       int32  `json:"prize_index"`
 		SpecialKind      string `json:"special_kind"`
@@ -70,7 +72,7 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 	entries := make([]gamemodel.GashaponEntries, 0)
 	for _, p := range prizes {
 		if p.SpecialKind != "" {
-			kind := prizeKind(&p)
+			kind := prizeKind(p)
 			if kind == 0 {
 				return status.Error(codes.InvalidArgument, fmt.Sprintf("特别赏 %s 缺少奖金配置", p.Name))
 			}
@@ -80,7 +82,7 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 			}
 			stage := int32(0)
 			if p.SpecialKind == "LUCKY" && p.TargetValue > 0 {
-				stage = p.TargetValue
+				stage = int32(p.TargetValue)
 			}
 			specials = append(specials, specialPrize{
 				PrizeIndex:       int32(len(specials)),
@@ -89,21 +91,21 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 				CashFen:          p.CashFen,
 				PointsAmount:     p.PointsAmount,
 				CouponTemplateNo: p.CouponTemplateNo,
-				SkuId:            p.SkuId,
+				SkuId:            p.SkuID,
 				ItemName:         itemName,
-				Quantity:         p.Quantity,
+				Quantity:         int32(p.Quantity),
 				StageOrder:       stage,
 			})
 			continue
 		}
 		entries = append(entries, gamemodel.GashaponEntries{
-			ConfigId:  v.PoolId,
+			ConfigId:  pool.ID,
 			Name:      p.Name,
 			Weight:    p.Weight,
 			Quantity:  int64(p.Quantity),
-			Remaining: int64(p.Remaining),
-			IsPrize:   int64(p.IsPrize),
-			SkuId:     p.SkuId,
+			Remaining: int64(p.Quantity),
+			IsPrize:   isPrizeInt(p.IsPrize),
+			SkuId:     p.SkuID,
 		})
 	}
 	specialJSON, err := json.Marshal(specials)
@@ -112,9 +114,9 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 	}
 	now := time.Now()
 	if err := upsertConfig(db, &gamemodel.GashaponConfigs{
-		Id:                v.PoolId,
-		Name:              v.Name,
-		PriceFen:          v.PriceFen,
+		Id:                pool.ID,
+		Name:              pool.Name,
+		PriceFen:          pool.PriceFen,
 		SpecialPrizesJson: string(specialJSON),
 		Status:            1,
 		CreatedAt:         now,
@@ -122,7 +124,7 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 	}, []string{"name", "price_fen", "special_prizes_json", "status", "updated_at"}); err != nil {
 		return err
 	}
-	if err := db.Where("config_id = ?", v.PoolId).Delete(&gamemodel.GashaponEntries{}).Error; err != nil {
+	if err := db.Where("config_id = ?", pool.ID).Delete(&gamemodel.GashaponEntries{}).Error; err != nil {
 		return err
 	}
 	if len(entries) == 0 {
@@ -133,7 +135,7 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 	}
 
 	var st gamemodelnc.GashaponState
-	err = db.Where("config_id = ?", v.PoolId).First(&st).Error
+	err = db.Where("config_id = ?", pool.ID).First(&st).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		var total int64
 		for _, e := range entries {
@@ -146,7 +148,7 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 			return status.Error(codes.InvalidArgument, "扭蛋总票数必须大于 0")
 		}
 		return db.Create(&gamemodelnc.GashaponState{
-			ConfigId:         v.PoolId,
+			ConfigId:         pool.ID,
 			ParticipantsJson: "{}",
 			RecordsJson:      "[]",
 			SentJson:         sentJSON(make([]int32, len(specials))),
@@ -164,7 +166,7 @@ func abortf(format string, args ...interface{}) error {
 	return status.Error(codes.InvalidArgument, fmt.Sprintf(format, args...))
 }
 
-func prizeKind(p *gamemodelnc.PlayPoolPrize) int64 {
+func prizeKind(p *playpool.Prize) int64 {
 	if p.PrizeType == 2 {
 		return prizeGoods
 	}

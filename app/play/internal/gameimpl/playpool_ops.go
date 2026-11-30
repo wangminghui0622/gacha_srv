@@ -10,7 +10,7 @@ import (
 
 // ══════════════ 统一 play 赏池/奖品：共享工具 ═══════════════
 
-func hashPlayPoolDraft(in *play.CreatePlayPoolDraftReq) string {
+func hashPlayPool(in *play.CreatePlayPoolReq) string {
 	payload := struct {
 		Mode       string                `json:"mode"`
 		Name       string                `json:"name"`

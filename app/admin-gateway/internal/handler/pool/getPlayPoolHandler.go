@@ -10,16 +10,16 @@ import (
 	"gacha_srv/app/play/play"
 )
 
-// GetPlayPoolVersionHandler 统一玩赏池详情（gacha.pool:read）。
-func GetPlayPoolVersionHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
+// GetPlayPoolHandler 统一玩赏池详情（gacha.pool:read）。
+func GetPlayPoolHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		poolId, err := restx.PathUint64(r, "poolId")
 		if err != nil {
 			restx.Error(w, r, err)
 			return
 		}
-		req := &play.GetPlayPoolVersionReq{PoolId: int64(poolId)}
-		resp, err := pool.NewGetPlayPoolVersionLogic(r.Context(), svcCtx).GetPlayPoolVersion(req)
+		req := &play.GetPlayPoolReq{PoolId: int64(poolId)}
+		resp, err := pool.NewGetPlayPoolLogic(r.Context(), svcCtx).GetPlayPool(req)
 		if err != nil {
 			restx.Error(w, r, err)
 			return

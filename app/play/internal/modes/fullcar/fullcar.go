@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"gacha_srv/app/play/internal/core"
+	"gacha_srv/app/play/internal/playpool"
 	"gacha_srv/app/play/play"
 	gamemodel "gacha_srv/pkg/model/gacha_play"
 	gamemodelnc "gacha_srv/pkg/model_nocache/gacha_play"
@@ -34,7 +35,7 @@ func parsePoolConfig(raw string) (poolConfig, error) {
 }
 
 // Validate 校验满车赏配置。
-func Validate(in *play.CreatePlayPoolDraftReq) error {
+func Validate(in *play.CreatePlayPoolReq) error {
 	if _, err := parsePoolConfig(in.ConfigJson); err != nil {
 		return abortf("整车 configJson 非法: %v", err)
 	}
@@ -74,8 +75,9 @@ func Validate(in *play.CreatePlayPoolDraftReq) error {
 }
 
 // Materialize 把当前配置投影到满车运行表。
-func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodelnc.PlayPoolPrize) error {
-	cfg, err := parsePoolConfig(v.ConfigJson)
+func Materialize(db *gorm.DB, pool *playpool.Pool) error {
+	prizes := pool.Prizes
+	cfg, err := parsePoolConfig(pool.ConfigJSON)
 	if err != nil {
 		return status.Error(codes.InvalidArgument, "整车 configJson 非法: "+err.Error())
 	}
@@ -87,9 +89,9 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 				return status.Error(codes.InvalidArgument, fmt.Sprintf("整车结算奖 %s 暂不支持实物 SKU", p.Name))
 			}
 			settlements = append(settlements, core.FullCarSettlementPrize{
-				Tier:             p.TargetValue,
+				Tier:             int32(p.TargetValue),
 				Weight:           uint64(p.Weight),
-				PrizeKind:        assetKind(&p),
+				PrizeKind:        assetKind(p),
 				CashFen:          p.CashFen,
 				PointsAmount:     p.PointsAmount,
 				CouponTemplateNo: p.CouponTemplateNo,
@@ -97,13 +99,13 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 			continue
 		}
 		entries = append(entries, gamemodel.FullCarEntries{
-			ConfigId:  v.PoolId,
+			ConfigId:  pool.ID,
 			Name:      p.Name,
 			Weight:    p.Weight,
 			Quantity:  int64(p.Quantity),
-			Remaining: int64(p.Remaining),
-			IsPrize:   int64(p.IsPrize),
-			SkuId:     p.SkuId,
+			Remaining: int64(p.Quantity),
+			IsPrize:   isPrizeInt(p.IsPrize),
+			SkuId:     p.SkuID,
 		})
 	}
 	settlementJSON, err := json.Marshal(settlements)
@@ -112,9 +114,9 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 	}
 	now := time.Now()
 	if err := upsertConfig(db, &gamemodel.FullCarConfigs{
-		Id:                   v.PoolId,
-		Name:                 v.Name,
-		PriceFen:             v.PriceFen,
+		Id:                   pool.ID,
+		Name:                 pool.Name,
+		PriceFen:             pool.PriceFen,
 		SeatCount:            cfg.SeatCount,
 		SettlementPrizesJson: string(settlementJSON),
 		Status:               1,
@@ -123,7 +125,7 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 	}, []string{"name", "price_fen", "seat_count", "settlement_prizes_json", "status", "updated_at"}); err != nil {
 		return err
 	}
-	if err := db.Where("config_id = ?", v.PoolId).Delete(&gamemodel.FullCarEntries{}).Error; err != nil {
+	if err := db.Where("config_id = ?", pool.ID).Delete(&gamemodel.FullCarEntries{}).Error; err != nil {
 		return err
 	}
 	if len(entries) == 0 {
@@ -133,7 +135,7 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 		return err
 	}
 	return db.Create(&gamemodelnc.FullCarState{
-		ConfigId:         v.PoolId,
+		ConfigId:         pool.ID,
 		SeatsJson:        marshalSeats(make([]int64, cfg.SeatCount)),
 		AwardsJson:       "[]",
 		RemainingTickets: cfg.SeatCount,
@@ -154,7 +156,7 @@ func abortf(format string, args ...interface{}) error {
 	return status.Error(codes.InvalidArgument, fmt.Sprintf(format, args...))
 }
 
-func assetKind(p *gamemodelnc.PlayPoolPrize) int64 {
+func assetKind(p *playpool.Prize) int64 {
 	switch {
 	case p.CashFen > 0:
 		return 1

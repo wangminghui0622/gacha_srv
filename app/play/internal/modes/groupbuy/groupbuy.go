@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
+	"gacha_srv/app/play/internal/playpool"
 	"gacha_srv/app/play/play"
 	gamemodel "gacha_srv/pkg/model/gacha_play"
-	gamemodelnc "gacha_srv/pkg/model_nocache/gacha_play"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -39,7 +39,7 @@ func parsePoolConfig(raw string) (poolConfig, error) {
 }
 
 // Validate 校验拼团赏配置。
-func Validate(in *play.CreatePlayPoolDraftReq) error {
+func Validate(in *play.CreatePlayPoolReq) error {
 	if _, err := parsePoolConfig(in.ConfigJson); err != nil {
 		return abortf("拼团 configJson 非法: %v", err)
 	}
@@ -109,8 +109,9 @@ func Validate(in *play.CreatePlayPoolDraftReq) error {
 }
 
 // Materialize 把当前配置投影到拼团运行表。
-func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodelnc.PlayPoolPrize) error {
-	cfg, err := parsePoolConfig(v.ConfigJson)
+func Materialize(db *gorm.DB, pool *playpool.Pool) error {
+	prizes := pool.Prizes
+	cfg, err := parsePoolConfig(pool.ConfigJSON)
 	if err != nil {
 		return status.Error(codes.InvalidArgument, "拼团 configJson 非法: "+err.Error())
 	}
@@ -140,20 +141,20 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 	children := make([]luckyChildJSON, 0)
 	for _, p := range prizes {
 		if p.SpecialKind == "LUCKY" {
-			kind := assetKind(&p)
+			kind := assetKind(p)
 			if p.PrizeType == 2 {
 				kind = prizeGoods
 			}
-			luckyOrdinal[p.PrizeIndex] = int32(len(lucky))
+			luckyOrdinal[int32(p.Index)] = int32(len(lucky))
 			lucky = append(lucky, luckyJSON{
 				PrizeIndex:       int64(len(lucky)),
 				PrizeKind:        kind,
 				CashFen:          p.CashFen,
 				PointsAmount:     p.PointsAmount,
 				CouponTemplateNo: p.CouponTemplateNo,
-				SkuId:            p.SkuId,
+				SkuId:            p.SkuID,
 				ItemName:         p.Name,
-				Quantity:         p.Quantity,
+				Quantity:         int32(p.Quantity),
 			})
 		}
 	}
@@ -167,13 +168,13 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 		}
 		children = append(children, luckyChildJSON{
 			LuckyIndex:       int64(ordinal),
-			PrizeKind:        prizeKind(&p),
+			PrizeKind:        prizeKind(p),
 			CashFen:          p.CashFen,
 			PointsAmount:     p.PointsAmount,
 			CouponTemplateNo: p.CouponTemplateNo,
-			SkuId:            p.SkuId,
+			SkuId:            p.SkuID,
 			ItemName:         p.Name,
-			Quantity:         p.Quantity,
+			Quantity:         int32(p.Quantity),
 		})
 	}
 	luckyJSONBytes, err := json.Marshal(lucky)
@@ -187,9 +188,9 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 
 	now := time.Now()
 	if err := upsertConfig(db, &gamemodel.GroupBuyConfigs{
-		Id:                v.PoolId,
-		Name:              v.Name,
-		PriceFen:          v.PriceFen,
+		Id:                pool.ID,
+		Name:              pool.Name,
+		PriceFen:          pool.PriceFen,
 		TargetBetCount:    cfg.TargetBetCount,
 		PerBetAwardLimit:  cfg.PerBetAwardLimit,
 		LuckyPrizesJson:   string(luckyJSONBytes),
@@ -200,55 +201,53 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 	}, []string{"name", "price_fen", "target_bet_count", "per_bet_award_limit", "lucky_prizes_json", "lucky_children_json", "status", "updated_at"}); err != nil {
 		return err
 	}
-	if err := db.Where("config_id = ?", v.PoolId).Delete(&gamemodel.GroupBuyEntries{}).Error; err != nil {
+	if err := db.Where("config_id = ?", pool.ID).Delete(&gamemodel.GroupBuyEntries{}).Error; err != nil {
 		return err
 	}
 
 	parentIDs := map[int32]int64{}
-	for i := range prizes {
-		p := &prizes[i]
+	for _, p := range prizes {
 		if p.SpecialKind != "" || p.ParentIndex >= 0 {
 			continue
 		}
 		row := &gamemodel.GroupBuyEntries{
-			ConfigId:  v.PoolId,
+			ConfigId:  pool.ID,
 			Name:      p.Name,
 			Weight:    p.Weight,
 			Quantity:  int64(p.Quantity),
-			Remaining: int64(p.Remaining),
-			IsPrize:   int64(p.IsPrize),
+			Remaining: int64(p.Quantity),
+			IsPrize:   isPrizeInt(p.IsPrize),
 			PrizeKind: normalPrizeKind(p),
-			SkuId:     p.SkuId,
+			SkuId:     p.SkuID,
 			CreatedAt: now,
 			UpdatedAt: now,
 		}
 		if err := db.Create(row).Error; err != nil {
 			return err
 		}
-		parentIDs[p.PrizeIndex] = row.Id
+		parentIDs[int32(p.Index)] = row.Id
 	}
-	for i := range prizes {
-		p := &prizes[i]
+	for _, p := range prizes {
 		if p.SpecialKind != "" || p.ParentIndex < 0 {
 			continue
 		}
-		parentID, ok := parentIDs[p.ParentIndex]
+		parentID, ok := parentIDs[int32(p.ParentIndex)]
 		if !ok {
 			return status.Error(codes.InvalidArgument, fmt.Sprintf("拼团子奖 %s 指向的父条目不存在", p.Name))
 		}
 		if err := db.Create(&gamemodel.GroupBuyEntries{
-			ConfigId:         v.PoolId,
+			ConfigId:         pool.ID,
 			Name:             p.Name,
 			Weight:           0,
 			Quantity:         int64(p.Quantity),
-			Remaining:        int64(p.Remaining),
-			IsPrize:          int64(p.IsPrize),
+			Remaining:        int64(p.Quantity),
+			IsPrize:          isPrizeInt(p.IsPrize),
 			ParentEntryId:    parentID,
 			PrizeKind:        prizeKind(p),
 			CashFen:          p.CashFen,
 			PointsAmount:     p.PointsAmount,
 			CouponTemplateNo: p.CouponTemplateNo,
-			SkuId:            p.SkuId,
+			SkuId:            p.SkuID,
 			CreatedAt:        now,
 			UpdatedAt:        now,
 		}).Error; err != nil {
@@ -269,21 +268,21 @@ func abortf(format string, args ...interface{}) error {
 	return status.Error(codes.InvalidArgument, fmt.Sprintf(format, args...))
 }
 
-func normalPrizeKind(p *gamemodelnc.PlayPoolPrize) int64 {
+func normalPrizeKind(p *playpool.Prize) int64 {
 	if p.PrizeType == 2 {
 		return prizeGoods
 	}
 	return 0
 }
 
-func prizeKind(p *gamemodelnc.PlayPoolPrize) int64 {
+func prizeKind(p *playpool.Prize) int64 {
 	if p.PrizeType == 2 {
 		return prizeGoods
 	}
 	return assetKind(p)
 }
 
-func assetKind(p *gamemodelnc.PlayPoolPrize) int64 {
+func assetKind(p *playpool.Prize) int64 {
 	switch {
 	case p.CashFen > 0:
 		return 1

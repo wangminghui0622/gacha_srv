@@ -12,8 +12,8 @@ import (
 	"gacha_srv/app/play/play"
 )
 
-func draft(mode, config string, prizes ...*play.PlayPoolPrize) *play.CreatePlayPoolDraftReq {
-	return &play.CreatePlayPoolDraftReq{Mode: mode, Name: "test", ConfigJson: config, Prizes: prizes}
+func draft(mode, config string, prizes ...*play.PlayPoolPrize) *play.CreatePlayPoolReq {
+	return &play.CreatePlayPoolReq{Mode: mode, Name: "test", ConfigJson: config, Prizes: prizes}
 }
 
 func TestModeValidateValid(t *testing.T) {

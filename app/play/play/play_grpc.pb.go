@@ -26,11 +26,11 @@ const (
 	Play_PlayGrant_FullMethodName                      = "/play.Play/PlayGrant"
 	Play_PlayGrantRevert_FullMethodName                = "/play.Play/PlayGrantRevert"
 	Play_PlayListRecords_FullMethodName                = "/play.Play/PlayListRecords"
-	Play_CreatePlayPoolDraft_FullMethodName            = "/play.Play/CreatePlayPoolDraft"
+	Play_CreatePlayPool_FullMethodName                 = "/play.Play/CreatePlayPool"
 	Play_PublishPlayPool_FullMethodName                = "/play.Play/PublishPlayPool"
 	Play_RetirePlayPool_FullMethodName                 = "/play.Play/RetirePlayPool"
 	Play_VoidPlayPool_FullMethodName                   = "/play.Play/VoidPlayPool"
-	Play_GetPlayPoolVersion_FullMethodName             = "/play.Play/GetPlayPoolVersion"
+	Play_GetPlayPool_FullMethodName                    = "/play.Play/GetPlayPool"
 	Play_ListPlayPools_FullMethodName                  = "/play.Play/ListPlayPools"
 	Play_ListPrizeGrades_FullMethodName                = "/play.Play/ListPrizeGrades"
 	Play_ListAdminPlayPools_FullMethodName             = "/play.Play/ListAdminPlayPools"
@@ -87,11 +87,11 @@ type PlayClient interface {
 	PlayGrantRevert(ctx context.Context, in *PlayGrantReq, opts ...grpc.CallOption) (*PlayGrantResp, error)
 	PlayListRecords(ctx context.Context, in *PlayListRecordsReq, opts ...grpc.CallOption) (*PlayListRecordsResp, error)
 	// ---- 统一赏池/奖品（所有玩法共用）----
-	CreatePlayPoolDraft(ctx context.Context, in *CreatePlayPoolDraftReq, opts ...grpc.CallOption) (*CreatePlayPoolDraftResp, error)
+	CreatePlayPool(ctx context.Context, in *CreatePlayPoolReq, opts ...grpc.CallOption) (*CreatePlayPoolResp, error)
 	PublishPlayPool(ctx context.Context, in *PublishPlayPoolReq, opts ...grpc.CallOption) (*PublishPlayPoolResp, error)
 	RetirePlayPool(ctx context.Context, in *RetirePlayPoolReq, opts ...grpc.CallOption) (*RetirePlayPoolResp, error)
 	VoidPlayPool(ctx context.Context, in *VoidPlayPoolReq, opts ...grpc.CallOption) (*VoidPlayPoolResp, error)
-	GetPlayPoolVersion(ctx context.Context, in *GetPlayPoolVersionReq, opts ...grpc.CallOption) (*GetPlayPoolVersionResp, error)
+	GetPlayPool(ctx context.Context, in *GetPlayPoolReq, opts ...grpc.CallOption) (*GetPlayPoolResp, error)
 	ListPlayPools(ctx context.Context, in *ListPlayPoolsReq, opts ...grpc.CallOption) (*ListPlayPoolsResp, error)
 	// 赏级配置（赏别列表，控制台只读）
 	ListPrizeGrades(ctx context.Context, in *ListPrizeGradesReq, opts ...grpc.CallOption) (*ListPrizeGradesResp, error)
@@ -218,9 +218,9 @@ func (c *playClient) PlayListRecords(ctx context.Context, in *PlayListRecordsReq
 	return out, nil
 }
 
-func (c *playClient) CreatePlayPoolDraft(ctx context.Context, in *CreatePlayPoolDraftReq, opts ...grpc.CallOption) (*CreatePlayPoolDraftResp, error) {
-	out := new(CreatePlayPoolDraftResp)
-	err := c.cc.Invoke(ctx, Play_CreatePlayPoolDraft_FullMethodName, in, out, opts...)
+func (c *playClient) CreatePlayPool(ctx context.Context, in *CreatePlayPoolReq, opts ...grpc.CallOption) (*CreatePlayPoolResp, error) {
+	out := new(CreatePlayPoolResp)
+	err := c.cc.Invoke(ctx, Play_CreatePlayPool_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -254,9 +254,9 @@ func (c *playClient) VoidPlayPool(ctx context.Context, in *VoidPlayPoolReq, opts
 	return out, nil
 }
 
-func (c *playClient) GetPlayPoolVersion(ctx context.Context, in *GetPlayPoolVersionReq, opts ...grpc.CallOption) (*GetPlayPoolVersionResp, error) {
-	out := new(GetPlayPoolVersionResp)
-	err := c.cc.Invoke(ctx, Play_GetPlayPoolVersion_FullMethodName, in, out, opts...)
+func (c *playClient) GetPlayPool(ctx context.Context, in *GetPlayPoolReq, opts ...grpc.CallOption) (*GetPlayPoolResp, error) {
+	out := new(GetPlayPoolResp)
+	err := c.cc.Invoke(ctx, Play_GetPlayPool_FullMethodName, in, out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -645,11 +645,11 @@ type PlayServer interface {
 	PlayGrantRevert(context.Context, *PlayGrantReq) (*PlayGrantResp, error)
 	PlayListRecords(context.Context, *PlayListRecordsReq) (*PlayListRecordsResp, error)
 	// ---- 统一赏池/奖品（所有玩法共用）----
-	CreatePlayPoolDraft(context.Context, *CreatePlayPoolDraftReq) (*CreatePlayPoolDraftResp, error)
+	CreatePlayPool(context.Context, *CreatePlayPoolReq) (*CreatePlayPoolResp, error)
 	PublishPlayPool(context.Context, *PublishPlayPoolReq) (*PublishPlayPoolResp, error)
 	RetirePlayPool(context.Context, *RetirePlayPoolReq) (*RetirePlayPoolResp, error)
 	VoidPlayPool(context.Context, *VoidPlayPoolReq) (*VoidPlayPoolResp, error)
-	GetPlayPoolVersion(context.Context, *GetPlayPoolVersionReq) (*GetPlayPoolVersionResp, error)
+	GetPlayPool(context.Context, *GetPlayPoolReq) (*GetPlayPoolResp, error)
 	ListPlayPools(context.Context, *ListPlayPoolsReq) (*ListPlayPoolsResp, error)
 	// 赏级配置（赏别列表，控制台只读）
 	ListPrizeGrades(context.Context, *ListPrizeGradesReq) (*ListPrizeGradesResp, error)
@@ -731,8 +731,8 @@ func (UnimplementedPlayServer) PlayGrantRevert(context.Context, *PlayGrantReq) (
 func (UnimplementedPlayServer) PlayListRecords(context.Context, *PlayListRecordsReq) (*PlayListRecordsResp, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method PlayListRecords not implemented")
 }
-func (UnimplementedPlayServer) CreatePlayPoolDraft(context.Context, *CreatePlayPoolDraftReq) (*CreatePlayPoolDraftResp, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method CreatePlayPoolDraft not implemented")
+func (UnimplementedPlayServer) CreatePlayPool(context.Context, *CreatePlayPoolReq) (*CreatePlayPoolResp, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method CreatePlayPool not implemented")
 }
 func (UnimplementedPlayServer) PublishPlayPool(context.Context, *PublishPlayPoolReq) (*PublishPlayPoolResp, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method PublishPlayPool not implemented")
@@ -743,8 +743,8 @@ func (UnimplementedPlayServer) RetirePlayPool(context.Context, *RetirePlayPoolRe
 func (UnimplementedPlayServer) VoidPlayPool(context.Context, *VoidPlayPoolReq) (*VoidPlayPoolResp, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method VoidPlayPool not implemented")
 }
-func (UnimplementedPlayServer) GetPlayPoolVersion(context.Context, *GetPlayPoolVersionReq) (*GetPlayPoolVersionResp, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetPlayPoolVersion not implemented")
+func (UnimplementedPlayServer) GetPlayPool(context.Context, *GetPlayPoolReq) (*GetPlayPoolResp, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetPlayPool not implemented")
 }
 func (UnimplementedPlayServer) ListPlayPools(context.Context, *ListPlayPoolsReq) (*ListPlayPoolsResp, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method ListPlayPools not implemented")
@@ -1008,20 +1008,20 @@ func _Play_PlayListRecords_Handler(srv interface{}, ctx context.Context, dec fun
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Play_CreatePlayPoolDraft_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreatePlayPoolDraftReq)
+func _Play_CreatePlayPool_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreatePlayPoolReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(PlayServer).CreatePlayPoolDraft(ctx, in)
+		return srv.(PlayServer).CreatePlayPool(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Play_CreatePlayPoolDraft_FullMethodName,
+		FullMethod: Play_CreatePlayPool_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PlayServer).CreatePlayPoolDraft(ctx, req.(*CreatePlayPoolDraftReq))
+		return srv.(PlayServer).CreatePlayPool(ctx, req.(*CreatePlayPoolReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1080,20 +1080,20 @@ func _Play_VoidPlayPool_Handler(srv interface{}, ctx context.Context, dec func(i
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Play_GetPlayPoolVersion_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetPlayPoolVersionReq)
+func _Play_GetPlayPool_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPlayPoolReq)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(PlayServer).GetPlayPoolVersion(ctx, in)
+		return srv.(PlayServer).GetPlayPool(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Play_GetPlayPoolVersion_FullMethodName,
+		FullMethod: Play_GetPlayPool_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PlayServer).GetPlayPoolVersion(ctx, req.(*GetPlayPoolVersionReq))
+		return srv.(PlayServer).GetPlayPool(ctx, req.(*GetPlayPoolReq))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1872,8 +1872,8 @@ var Play_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _Play_PlayListRecords_Handler,
 		},
 		{
-			MethodName: "CreatePlayPoolDraft",
-			Handler:    _Play_CreatePlayPoolDraft_Handler,
+			MethodName: "CreatePlayPool",
+			Handler:    _Play_CreatePlayPool_Handler,
 		},
 		{
 			MethodName: "PublishPlayPool",
@@ -1888,8 +1888,8 @@ var Play_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _Play_VoidPlayPool_Handler,
 		},
 		{
-			MethodName: "GetPlayPoolVersion",
-			Handler:    _Play_GetPlayPoolVersion_Handler,
+			MethodName: "GetPlayPool",
+			Handler:    _Play_GetPlayPool_Handler,
 		},
 		{
 			MethodName: "ListPlayPools",

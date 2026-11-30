@@ -29,7 +29,7 @@ func abortf(format string, args ...interface{}) error {
 	return status.Error(codes.InvalidArgument, fmt.Sprintf(format, args...))
 }
 
-func validatePlayPoolDraft(in *play.CreatePlayPoolDraftReq) error {
+func validatePlayPool(in *play.CreatePlayPoolReq) error {
 	if !validPlayModes[in.Mode] {
 		return abortf("未知玩法")
 	}

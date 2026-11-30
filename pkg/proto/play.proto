@@ -94,7 +94,7 @@ message PlayPoolPrize {
   bool   hasParent        = 20; // 是否引用父奖（拼团子奖等）
 }
 
-message CreatePlayPoolDraftReq {
+message CreatePlayPoolReq {
   string idempotencyKey = 1;
   int64  poolId         = 2; // 0=新建
   string mode           = 3;
@@ -108,7 +108,7 @@ message CreatePlayPoolDraftReq {
   int64 weight          = 11;
   string adminJson      = 12; // 活动时间/开关/折扣/封面/优惠券等后台扩展字段
 }
-message CreatePlayPoolDraftResp {
+message CreatePlayPoolResp {
   int64  poolId  = 1;
   string status  = 3;
   reserved 2;
@@ -135,12 +135,12 @@ message VoidPlayPoolReq {
 }
 message VoidPlayPoolResp { string status = 1; }
 
-message GetPlayPoolVersionReq {
+message GetPlayPoolReq {
   int64 poolId = 1;
   reserved 2;
   reserved "version";
 }
-message GetPlayPoolVersionResp {
+message GetPlayPoolResp {
   int64  poolId      = 1;
   string mode        = 3;
   string name        = 4;
@@ -264,11 +264,11 @@ service Play {
   rpc PlayListRecords(PlayListRecordsReq) returns (PlayListRecordsResp);
 
   // ---- 统一赏池/奖品（所有玩法共用）----
-  rpc CreatePlayPoolDraft(CreatePlayPoolDraftReq) returns (CreatePlayPoolDraftResp);
+  rpc CreatePlayPool(CreatePlayPoolReq) returns (CreatePlayPoolResp);
   rpc PublishPlayPool(PublishPlayPoolReq) returns (PublishPlayPoolResp);
   rpc RetirePlayPool(RetirePlayPoolReq) returns (RetirePlayPoolResp);
   rpc VoidPlayPool(VoidPlayPoolReq) returns (VoidPlayPoolResp);
-  rpc GetPlayPoolVersion(GetPlayPoolVersionReq) returns (GetPlayPoolVersionResp);
+  rpc GetPlayPool(GetPlayPoolReq) returns (GetPlayPoolResp);
   rpc ListPlayPools(ListPlayPoolsReq) returns (ListPlayPoolsResp);
   // 赏级配置（赏别列表，控制台只读）
   rpc ListPrizeGrades(ListPrizeGradesReq) returns (ListPrizeGradesResp);

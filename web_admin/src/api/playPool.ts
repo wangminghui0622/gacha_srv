@@ -101,7 +101,7 @@ export interface QueryPlayPoolReferencesResp {
   pageSize?: string | number
 }
 
-export interface PlayPoolVersion {
+export interface PlayPoolDetail {
   poolId?: string
   mode?: string
   name?: string
@@ -146,7 +146,7 @@ export const playPoolClient = {
   DeleteAdminPools(poolIds: string[]): Promise<{ deleted?: string }> {
     return http.post('/console/v2/api/gacha/admin/pools/delete', { poolIds })
   },
-  Get({ poolId }: { poolId: string }): Promise<PlayPoolVersion> {
+  Get({ poolId }: { poolId: string }): Promise<PlayPoolDetail> {
     return http.get(`/console/v2/api/gacha/play-pools/${encodeURIComponent(poolId)}`)
   },
   QueryReferences(params: {

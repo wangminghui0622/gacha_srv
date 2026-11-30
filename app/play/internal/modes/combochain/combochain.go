@@ -8,9 +8,9 @@ import (
 	"time"
 
 	"gacha_srv/app/play/internal/core"
+	"gacha_srv/app/play/internal/playpool"
 	"gacha_srv/app/play/play"
 	gamemodel "gacha_srv/pkg/model/gacha_play"
-	gamemodelnc "gacha_srv/pkg/model_nocache/gacha_play"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -44,7 +44,7 @@ func parsePoolConfig(raw string) (poolConfig, error) {
 }
 
 // Validate 校验串串赏配置。
-func Validate(in *play.CreatePlayPoolDraftReq) error {
+func Validate(in *play.CreatePlayPoolReq) error {
 	if _, err := parsePoolConfig(in.ConfigJson); err != nil {
 		return abortf("连击链 configJson 非法: %v", err)
 	}
@@ -95,15 +95,16 @@ func Validate(in *play.CreatePlayPoolDraftReq) error {
 }
 
 // Materialize 把当前配置投影到串串赏运行表。
-func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodelnc.PlayPoolPrize) error {
-	cfg, err := parsePoolConfig(v.ConfigJson)
+func Materialize(db *gorm.DB, pool *playpool.Pool) error {
+	prizes := pool.Prizes
+	cfg, err := parsePoolConfig(pool.ConfigJSON)
 	if err != nil {
 		return status.Error(codes.InvalidArgument, "连击链 configJson 非法: "+err.Error())
 	}
 	globals := make([]core.ComboChainGlobalSlot, 0)
 	shared := make([]core.ComboChainSharedPrize, 0)
 	for _, p := range prizes {
-		kind := prizeKind(&p)
+		kind := prizeKind(p)
 		itemName := ""
 		if kind == prizeGoods {
 			itemName = p.Name
@@ -113,7 +114,7 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 			CashFen:          p.CashFen,
 			PointsAmount:     p.PointsAmount,
 			CouponTemplateNo: p.CouponTemplateNo,
-			SkuId:            p.SkuId,
+			SkuId:            p.SkuID,
 			ItemName:         itemName,
 		}
 		switch p.SpecialKind {
@@ -125,14 +126,14 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 				ConcentrateThreshold int32 `json:"concentrateThreshold"`
 				StreakThreshold      int32 `json:"streakThreshold"`
 			}{}
-			if strings.TrimSpace(p.ExtraJson) != "" {
-				if err := json.Unmarshal([]byte(p.ExtraJson), &extra); err != nil {
+			if strings.TrimSpace(p.ExtraJSON) != "" {
+				if err := json.Unmarshal([]byte(p.ExtraJSON), &extra); err != nil {
 					return status.Error(codes.InvalidArgument, fmt.Sprintf("共享奖 %s 的 extraJson 非法: %v", p.Name, err))
 				}
 			}
 			shared = append(shared, core.ComboChainSharedPrize{
 				Kind:                 p.SpecialKind,
-				Quantity:             p.Quantity,
+				Quantity:             int32(p.Quantity),
 				TierWeight:           extra.TierWeight,
 				ConcentrateThreshold: extra.ConcentrateThreshold,
 				StreakThreshold:      extra.StreakThreshold,
@@ -152,9 +153,9 @@ func Materialize(db *gorm.DB, v *gamemodelnc.PlayPoolVersion, prizes []gamemodel
 	}
 	now := time.Now()
 	return upsertConfig(db, &gamemodel.ComboChainConfigs{
-		Id:                        v.PoolId,
-		Name:                      v.Name,
-		PriceFen:                  v.PriceFen,
+		Id:                        pool.ID,
+		Name:                      pool.Name,
+		PriceFen:                  pool.PriceFen,
 		TicketsPerCar:             cfg.TicketsPerCar,
 		TotalCars:                 cfg.TotalCars,
 		GlobalSlotsJson:           string(globalJSON),
@@ -177,7 +178,7 @@ func abortf(format string, args ...interface{}) error {
 	return status.Error(codes.InvalidArgument, fmt.Sprintf(format, args...))
 }
 
-func prizeKind(p *gamemodelnc.PlayPoolPrize) int64 {
+func prizeKind(p *playpool.Prize) int64 {
 	if p.PrizeType == 2 {
 		return prizeGoods
 	}

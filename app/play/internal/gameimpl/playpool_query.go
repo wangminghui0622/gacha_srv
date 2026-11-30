@@ -13,8 +13,8 @@ import (
 	"gorm.io/gorm"
 )
 
-// GetPlayPoolVersion 查询赏池当前配置。旧接口名保留；version 固定为 1。
-func GetPlayPoolVersion(ctx context.Context, svcCtx *svc.ServiceContext, in *play.GetPlayPoolVersionReq) (*play.GetPlayPoolVersionResp, error) {
+// GetPlayPool 查询赏池当前配置。
+func GetPlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *play.GetPlayPoolReq) (*play.GetPlayPoolResp, error) {
 	if in.PoolId <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "poolId 非法")
 	}
@@ -29,21 +29,21 @@ func GetPlayPoolVersion(ctx context.Context, svcCtx *svc.ServiceContext, in *pla
 	if p.PublishedAt != nil {
 		publishedAt = p.PublishedAt.Unix()
 	}
-	return &play.GetPlayPoolVersionResp{
+	return &play.GetPlayPoolResp{
 		PoolId:      p.ID,
 		Mode:        p.Mode,
 		Name:        p.Name,
 		PriceFen:    p.PriceFen,
 		ConfigJson:  p.ConfigJSON,
 		ConfigHash:  "",
-		Status:      legacyPoolStatus(p.Status),
+		Status:      p.Status,
 		PublishedAt: publishedAt,
 		Prizes:      playPoolPrizesToProtoV2(p),
 		AdminJson:   p.AdminJSON,
 	}, nil
 }
 
-// ListPlayPools 分页列出赏池；每个池固定 version=1。
+// ListPlayPools 分页列出赏池。
 func ListPlayPools(ctx context.Context, svcCtx *svc.ServiceContext, in *play.ListPlayPoolsReq) (*play.ListPlayPoolsResp, error) {
 	pageSize := in.PageSize
 	if pageSize <= 0 {
@@ -70,26 +70,11 @@ func ListPlayPools(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Lis
 			PoolId:      row.ID,
 			Mode:        row.Mode,
 			Name:        row.Name,
-			Status:      legacyPoolStatus(row.Status),
+			Status:      row.Status,
 			PublishedAt: publishedAt,
 		})
 	}
 	return &play.ListPlayPoolsResp{Items: items}, nil
-}
-
-func legacyPoolStatus(status int64) int64 {
-	switch status {
-	case playpool.StatusDraft:
-		return 1
-	case playpool.StatusLive:
-		return 2
-	case playpool.StatusOffline:
-		return 3
-	case playpool.StatusVoid:
-		return 4
-	default:
-		return status
-	}
 }
 
 func playPoolPrizesToProtoV2(p *playpool.Pool) []*play.PlayPoolPrize {

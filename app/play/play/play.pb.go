@@ -1070,7 +1070,7 @@ func (x *PlayPoolPrize) GetHasParent() bool {
 	return false
 }
 
-type CreatePlayPoolDraftReq struct {
+type CreatePlayPoolReq struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	IdempotencyKey string                 `protobuf:"bytes,1,opt,name=idempotencyKey,proto3" json:"idempotencyKey,omitempty"`
 	PoolId         int64                  `protobuf:"varint,2,opt,name=poolId,proto3" json:"poolId,omitempty"` // 0=新建
@@ -1088,20 +1088,20 @@ type CreatePlayPoolDraftReq struct {
 	sizeCache      protoimpl.SizeCache
 }
 
-func (x *CreatePlayPoolDraftReq) Reset() {
-	*x = CreatePlayPoolDraftReq{}
+func (x *CreatePlayPoolReq) Reset() {
+	*x = CreatePlayPoolReq{}
 	mi := &file_play_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreatePlayPoolDraftReq) String() string {
+func (x *CreatePlayPoolReq) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreatePlayPoolDraftReq) ProtoMessage() {}
+func (*CreatePlayPoolReq) ProtoMessage() {}
 
-func (x *CreatePlayPoolDraftReq) ProtoReflect() protoreflect.Message {
+func (x *CreatePlayPoolReq) ProtoReflect() protoreflect.Message {
 	mi := &file_play_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1113,96 +1113,96 @@ func (x *CreatePlayPoolDraftReq) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreatePlayPoolDraftReq.ProtoReflect.Descriptor instead.
-func (*CreatePlayPoolDraftReq) Descriptor() ([]byte, []int) {
+// Deprecated: Use CreatePlayPoolReq.ProtoReflect.Descriptor instead.
+func (*CreatePlayPoolReq) Descriptor() ([]byte, []int) {
 	return file_play_proto_rawDescGZIP(), []int{10}
 }
 
-func (x *CreatePlayPoolDraftReq) GetIdempotencyKey() string {
+func (x *CreatePlayPoolReq) GetIdempotencyKey() string {
 	if x != nil {
 		return x.IdempotencyKey
 	}
 	return ""
 }
 
-func (x *CreatePlayPoolDraftReq) GetPoolId() int64 {
+func (x *CreatePlayPoolReq) GetPoolId() int64 {
 	if x != nil {
 		return x.PoolId
 	}
 	return 0
 }
 
-func (x *CreatePlayPoolDraftReq) GetMode() string {
+func (x *CreatePlayPoolReq) GetMode() string {
 	if x != nil {
 		return x.Mode
 	}
 	return ""
 }
 
-func (x *CreatePlayPoolDraftReq) GetName() string {
+func (x *CreatePlayPoolReq) GetName() string {
 	if x != nil {
 		return x.Name
 	}
 	return ""
 }
 
-func (x *CreatePlayPoolDraftReq) GetPriceFen() int64 {
+func (x *CreatePlayPoolReq) GetPriceFen() int64 {
 	if x != nil {
 		return x.PriceFen
 	}
 	return 0
 }
 
-func (x *CreatePlayPoolDraftReq) GetConfigJson() string {
+func (x *CreatePlayPoolReq) GetConfigJson() string {
 	if x != nil {
 		return x.ConfigJson
 	}
 	return ""
 }
 
-func (x *CreatePlayPoolDraftReq) GetPrizes() []*PlayPoolPrize {
+func (x *CreatePlayPoolReq) GetPrizes() []*PlayPoolPrize {
 	if x != nil {
 		return x.Prizes
 	}
 	return nil
 }
 
-func (x *CreatePlayPoolDraftReq) GetIpId() uint64 {
+func (x *CreatePlayPoolReq) GetIpId() uint64 {
 	if x != nil {
 		return x.IpId
 	}
 	return 0
 }
 
-func (x *CreatePlayPoolDraftReq) GetTags() []string {
+func (x *CreatePlayPoolReq) GetTags() []string {
 	if x != nil {
 		return x.Tags
 	}
 	return nil
 }
 
-func (x *CreatePlayPoolDraftReq) GetPeriods() int64 {
+func (x *CreatePlayPoolReq) GetPeriods() int64 {
 	if x != nil {
 		return x.Periods
 	}
 	return 0
 }
 
-func (x *CreatePlayPoolDraftReq) GetWeight() int64 {
+func (x *CreatePlayPoolReq) GetWeight() int64 {
 	if x != nil {
 		return x.Weight
 	}
 	return 0
 }
 
-func (x *CreatePlayPoolDraftReq) GetAdminJson() string {
+func (x *CreatePlayPoolReq) GetAdminJson() string {
 	if x != nil {
 		return x.AdminJson
 	}
 	return ""
 }
 
-type CreatePlayPoolDraftResp struct {
+type CreatePlayPoolResp struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PoolId        int64                  `protobuf:"varint,1,opt,name=poolId,proto3" json:"poolId,omitempty"`
 	Status        string                 `protobuf:"bytes,3,opt,name=status,proto3" json:"status,omitempty"`
@@ -1210,20 +1210,20 @@ type CreatePlayPoolDraftResp struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreatePlayPoolDraftResp) Reset() {
-	*x = CreatePlayPoolDraftResp{}
+func (x *CreatePlayPoolResp) Reset() {
+	*x = CreatePlayPoolResp{}
 	mi := &file_play_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreatePlayPoolDraftResp) String() string {
+func (x *CreatePlayPoolResp) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreatePlayPoolDraftResp) ProtoMessage() {}
+func (*CreatePlayPoolResp) ProtoMessage() {}
 
-func (x *CreatePlayPoolDraftResp) ProtoReflect() protoreflect.Message {
+func (x *CreatePlayPoolResp) ProtoReflect() protoreflect.Message {
 	mi := &file_play_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1235,19 +1235,19 @@ func (x *CreatePlayPoolDraftResp) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreatePlayPoolDraftResp.ProtoReflect.Descriptor instead.
-func (*CreatePlayPoolDraftResp) Descriptor() ([]byte, []int) {
+// Deprecated: Use CreatePlayPoolResp.ProtoReflect.Descriptor instead.
+func (*CreatePlayPoolResp) Descriptor() ([]byte, []int) {
 	return file_play_proto_rawDescGZIP(), []int{11}
 }
 
-func (x *CreatePlayPoolDraftResp) GetPoolId() int64 {
+func (x *CreatePlayPoolResp) GetPoolId() int64 {
 	if x != nil {
 		return x.PoolId
 	}
 	return 0
 }
 
-func (x *CreatePlayPoolDraftResp) GetStatus() string {
+func (x *CreatePlayPoolResp) GetStatus() string {
 	if x != nil {
 		return x.Status
 	}
@@ -1526,27 +1526,27 @@ func (x *VoidPlayPoolResp) GetStatus() string {
 	return ""
 }
 
-type GetPlayPoolVersionReq struct {
+type GetPlayPoolReq struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PoolId        int64                  `protobuf:"varint,1,opt,name=poolId,proto3" json:"poolId,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetPlayPoolVersionReq) Reset() {
-	*x = GetPlayPoolVersionReq{}
+func (x *GetPlayPoolReq) Reset() {
+	*x = GetPlayPoolReq{}
 	mi := &file_play_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetPlayPoolVersionReq) String() string {
+func (x *GetPlayPoolReq) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetPlayPoolVersionReq) ProtoMessage() {}
+func (*GetPlayPoolReq) ProtoMessage() {}
 
-func (x *GetPlayPoolVersionReq) ProtoReflect() protoreflect.Message {
+func (x *GetPlayPoolReq) ProtoReflect() protoreflect.Message {
 	mi := &file_play_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1558,19 +1558,19 @@ func (x *GetPlayPoolVersionReq) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetPlayPoolVersionReq.ProtoReflect.Descriptor instead.
-func (*GetPlayPoolVersionReq) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetPlayPoolReq.ProtoReflect.Descriptor instead.
+func (*GetPlayPoolReq) Descriptor() ([]byte, []int) {
 	return file_play_proto_rawDescGZIP(), []int{18}
 }
 
-func (x *GetPlayPoolVersionReq) GetPoolId() int64 {
+func (x *GetPlayPoolReq) GetPoolId() int64 {
 	if x != nil {
 		return x.PoolId
 	}
 	return 0
 }
 
-type GetPlayPoolVersionResp struct {
+type GetPlayPoolResp struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PoolId        int64                  `protobuf:"varint,1,opt,name=poolId,proto3" json:"poolId,omitempty"`
 	Mode          string                 `protobuf:"bytes,3,opt,name=mode,proto3" json:"mode,omitempty"`
@@ -1586,20 +1586,20 @@ type GetPlayPoolVersionResp struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetPlayPoolVersionResp) Reset() {
-	*x = GetPlayPoolVersionResp{}
+func (x *GetPlayPoolResp) Reset() {
+	*x = GetPlayPoolResp{}
 	mi := &file_play_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetPlayPoolVersionResp) String() string {
+func (x *GetPlayPoolResp) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetPlayPoolVersionResp) ProtoMessage() {}
+func (*GetPlayPoolResp) ProtoMessage() {}
 
-func (x *GetPlayPoolVersionResp) ProtoReflect() protoreflect.Message {
+func (x *GetPlayPoolResp) ProtoReflect() protoreflect.Message {
 	mi := &file_play_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -1611,75 +1611,75 @@ func (x *GetPlayPoolVersionResp) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetPlayPoolVersionResp.ProtoReflect.Descriptor instead.
-func (*GetPlayPoolVersionResp) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetPlayPoolResp.ProtoReflect.Descriptor instead.
+func (*GetPlayPoolResp) Descriptor() ([]byte, []int) {
 	return file_play_proto_rawDescGZIP(), []int{19}
 }
 
-func (x *GetPlayPoolVersionResp) GetPoolId() int64 {
+func (x *GetPlayPoolResp) GetPoolId() int64 {
 	if x != nil {
 		return x.PoolId
 	}
 	return 0
 }
 
-func (x *GetPlayPoolVersionResp) GetMode() string {
+func (x *GetPlayPoolResp) GetMode() string {
 	if x != nil {
 		return x.Mode
 	}
 	return ""
 }
 
-func (x *GetPlayPoolVersionResp) GetName() string {
+func (x *GetPlayPoolResp) GetName() string {
 	if x != nil {
 		return x.Name
 	}
 	return ""
 }
 
-func (x *GetPlayPoolVersionResp) GetPriceFen() int64 {
+func (x *GetPlayPoolResp) GetPriceFen() int64 {
 	if x != nil {
 		return x.PriceFen
 	}
 	return 0
 }
 
-func (x *GetPlayPoolVersionResp) GetConfigJson() string {
+func (x *GetPlayPoolResp) GetConfigJson() string {
 	if x != nil {
 		return x.ConfigJson
 	}
 	return ""
 }
 
-func (x *GetPlayPoolVersionResp) GetConfigHash() string {
+func (x *GetPlayPoolResp) GetConfigHash() string {
 	if x != nil {
 		return x.ConfigHash
 	}
 	return ""
 }
 
-func (x *GetPlayPoolVersionResp) GetStatus() int64 {
+func (x *GetPlayPoolResp) GetStatus() int64 {
 	if x != nil {
 		return x.Status
 	}
 	return 0
 }
 
-func (x *GetPlayPoolVersionResp) GetPublishedAt() int64 {
+func (x *GetPlayPoolResp) GetPublishedAt() int64 {
 	if x != nil {
 		return x.PublishedAt
 	}
 	return 0
 }
 
-func (x *GetPlayPoolVersionResp) GetPrizes() []*PlayPoolPrize {
+func (x *GetPlayPoolResp) GetPrizes() []*PlayPoolPrize {
 	if x != nil {
 		return x.Prizes
 	}
 	return nil
 }
 
-func (x *GetPlayPoolVersionResp) GetAdminJson() string {
+func (x *GetPlayPoolResp) GetAdminJson() string {
 	if x != nil {
 		return x.AdminJson
 	}
@@ -13169,8 +13169,8 @@ const file_play_proto_rawDesc = "" +
 	"\bimageUrl\x18\x11 \x01(\tR\bimageUrl\x12 \n" +
 	"\vparentIndex\x18\x12 \x01(\x03R\vparentIndex\x12\x1c\n" +
 	"\textraJson\x18\x13 \x01(\tR\textraJson\x12\x1c\n" +
-	"\thasParent\x18\x14 \x01(\bR\thasParent\"\xe1\x02\n" +
-	"\x16CreatePlayPoolDraftReq\x12&\n" +
+	"\thasParent\x18\x14 \x01(\bR\thasParent\"\xdc\x02\n" +
+	"\x11CreatePlayPoolReq\x12&\n" +
 	"\x0eidempotencyKey\x18\x01 \x01(\tR\x0eidempotencyKey\x12\x16\n" +
 	"\x06poolId\x18\x02 \x01(\x03R\x06poolId\x12\x12\n" +
 	"\x04mode\x18\x03 \x01(\tR\x04mode\x12\x12\n" +
@@ -13185,8 +13185,8 @@ const file_play_proto_rawDesc = "" +
 	"\aperiods\x18\n" +
 	" \x01(\x03R\aperiods\x12\x16\n" +
 	"\x06weight\x18\v \x01(\x03R\x06weight\x12\x1c\n" +
-	"\tadminJson\x18\f \x01(\tR\tadminJson\"X\n" +
-	"\x17CreatePlayPoolDraftResp\x12\x16\n" +
+	"\tadminJson\x18\f \x01(\tR\tadminJson\"S\n" +
+	"\x12CreatePlayPoolResp\x12\x16\n" +
 	"\x06poolId\x18\x01 \x01(\x03R\x06poolId\x12\x16\n" +
 	"\x06status\x18\x03 \x01(\tR\x06statusJ\x04\b\x02\x10\x03R\aversion\";\n" +
 	"\x12PublishPlayPoolReq\x12\x16\n" +
@@ -13201,10 +13201,10 @@ const file_play_proto_rawDesc = "" +
 	"\x06poolId\x18\x01 \x01(\x03R\x06poolId\x12\x16\n" +
 	"\x06reason\x18\x02 \x01(\tR\x06reason\"*\n" +
 	"\x10VoidPlayPoolResp\x12\x16\n" +
-	"\x06status\x18\x01 \x01(\tR\x06status\">\n" +
-	"\x15GetPlayPoolVersionReq\x12\x16\n" +
-	"\x06poolId\x18\x01 \x01(\x03R\x06poolIdJ\x04\b\x02\x10\x03R\aversion\"\xc8\x02\n" +
-	"\x16GetPlayPoolVersionResp\x12\x16\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\"7\n" +
+	"\x0eGetPlayPoolReq\x12\x16\n" +
+	"\x06poolId\x18\x01 \x01(\x03R\x06poolIdJ\x04\b\x02\x10\x03R\aversion\"\xc1\x02\n" +
+	"\x0fGetPlayPoolResp\x12\x16\n" +
 	"\x06poolId\x18\x01 \x01(\x03R\x06poolId\x12\x12\n" +
 	"\x04mode\x18\x03 \x01(\tR\x04mode\x12\x12\n" +
 	"\x04name\x18\x04 \x01(\tR\x04name\x12\x1a\n" +
@@ -14174,7 +14174,7 @@ const file_play_proto_rawDesc = "" +
 	"\x17MemoryMatchDeckStrategy\x12*\n" +
 	"&MEMORY_MATCH_DECK_STRATEGY_UNSPECIFIED\x10\x00\x12&\n" +
 	"\"MEMORY_MATCH_DECK_STRATEGY_DYNAMIC\x10\x01\x12$\n" +
-	" MEMORY_MATCH_DECK_STRATEGY_EXACT\x10\x022\xc8\"\n" +
+	" MEMORY_MATCH_DECK_STRATEGY_EXACT\x10\x022\xa4\"\n" +
 	"\x04Play\x121\n" +
 	"\bPlayLock\x12\x11.play.PlayLockReq\x1a\x12.play.PlayLockResp\x127\n" +
 	"\vPlayRelease\x12\x11.play.PlayLockReq\x1a\x15.play.PlayReleaseResp\x127\n" +
@@ -14183,12 +14183,12 @@ const file_play_proto_rawDesc = "" +
 	"\x10PlaySettleRevert\x12\x13.play.PlaySettleReq\x1a\x14.play.PlaySettleResp\x124\n" +
 	"\tPlayGrant\x12\x12.play.PlayGrantReq\x1a\x13.play.PlayGrantResp\x12:\n" +
 	"\x0fPlayGrantRevert\x12\x12.play.PlayGrantReq\x1a\x13.play.PlayGrantResp\x12F\n" +
-	"\x0fPlayListRecords\x12\x18.play.PlayListRecordsReq\x1a\x19.play.PlayListRecordsResp\x12R\n" +
-	"\x13CreatePlayPoolDraft\x12\x1c.play.CreatePlayPoolDraftReq\x1a\x1d.play.CreatePlayPoolDraftResp\x12F\n" +
+	"\x0fPlayListRecords\x12\x18.play.PlayListRecordsReq\x1a\x19.play.PlayListRecordsResp\x12C\n" +
+	"\x0eCreatePlayPool\x12\x17.play.CreatePlayPoolReq\x1a\x18.play.CreatePlayPoolResp\x12F\n" +
 	"\x0fPublishPlayPool\x12\x18.play.PublishPlayPoolReq\x1a\x19.play.PublishPlayPoolResp\x12C\n" +
 	"\x0eRetirePlayPool\x12\x17.play.RetirePlayPoolReq\x1a\x18.play.RetirePlayPoolResp\x12=\n" +
-	"\fVoidPlayPool\x12\x15.play.VoidPlayPoolReq\x1a\x16.play.VoidPlayPoolResp\x12O\n" +
-	"\x12GetPlayPoolVersion\x12\x1b.play.GetPlayPoolVersionReq\x1a\x1c.play.GetPlayPoolVersionResp\x12@\n" +
+	"\fVoidPlayPool\x12\x15.play.VoidPlayPoolReq\x1a\x16.play.VoidPlayPoolResp\x12:\n" +
+	"\vGetPlayPool\x12\x14.play.GetPlayPoolReq\x1a\x15.play.GetPlayPoolResp\x12@\n" +
 	"\rListPlayPools\x12\x16.play.ListPlayPoolsReq\x1a\x17.play.ListPlayPoolsResp\x12F\n" +
 	"\x0fListPrizeGrades\x12\x18.play.ListPrizeGradesReq\x1a\x19.play.ListPrizeGradesResp\x12O\n" +
 	"\x12ListAdminPlayPools\x12\x1b.play.ListAdminPlayPoolsReq\x1a\x1c.play.ListAdminPlayPoolsResp\x12H\n" +
@@ -14262,16 +14262,16 @@ var file_play_proto_goTypes = []any{
 	(*PlayListRecordsReq)(nil),                 // 12: play.PlayListRecordsReq
 	(*PlayListRecordsResp)(nil),                // 13: play.PlayListRecordsResp
 	(*PlayPoolPrize)(nil),                      // 14: play.PlayPoolPrize
-	(*CreatePlayPoolDraftReq)(nil),             // 15: play.CreatePlayPoolDraftReq
-	(*CreatePlayPoolDraftResp)(nil),            // 16: play.CreatePlayPoolDraftResp
+	(*CreatePlayPoolReq)(nil),                  // 15: play.CreatePlayPoolReq
+	(*CreatePlayPoolResp)(nil),                 // 16: play.CreatePlayPoolResp
 	(*PublishPlayPoolReq)(nil),                 // 17: play.PublishPlayPoolReq
 	(*PublishPlayPoolResp)(nil),                // 18: play.PublishPlayPoolResp
 	(*RetirePlayPoolReq)(nil),                  // 19: play.RetirePlayPoolReq
 	(*RetirePlayPoolResp)(nil),                 // 20: play.RetirePlayPoolResp
 	(*VoidPlayPoolReq)(nil),                    // 21: play.VoidPlayPoolReq
 	(*VoidPlayPoolResp)(nil),                   // 22: play.VoidPlayPoolResp
-	(*GetPlayPoolVersionReq)(nil),              // 23: play.GetPlayPoolVersionReq
-	(*GetPlayPoolVersionResp)(nil),             // 24: play.GetPlayPoolVersionResp
+	(*GetPlayPoolReq)(nil),                     // 23: play.GetPlayPoolReq
+	(*GetPlayPoolResp)(nil),                    // 24: play.GetPlayPoolResp
 	(*PlayPoolSummary)(nil),                    // 25: play.PlayPoolSummary
 	(*ListPlayPoolsReq)(nil),                   // 26: play.ListPlayPoolsReq
 	(*ListPlayPoolsResp)(nil),                  // 27: play.ListPlayPoolsResp
@@ -14445,8 +14445,8 @@ var file_play_proto_depIdxs = []int32{
 	0,   // 1: play.PlaySettleReq.mode:type_name -> play.PlayMode
 	0,   // 2: play.PlayGrantReq.mode:type_name -> play.PlayMode
 	0,   // 3: play.PlayListRecordsReq.mode:type_name -> play.PlayMode
-	14,  // 4: play.CreatePlayPoolDraftReq.prizes:type_name -> play.PlayPoolPrize
-	14,  // 5: play.GetPlayPoolVersionResp.prizes:type_name -> play.PlayPoolPrize
+	14,  // 4: play.CreatePlayPoolReq.prizes:type_name -> play.PlayPoolPrize
+	14,  // 5: play.GetPlayPoolResp.prizes:type_name -> play.PlayPoolPrize
 	25,  // 6: play.ListPlayPoolsResp.items:type_name -> play.PlayPoolSummary
 	28,  // 7: play.ListPrizeGradesResp.items:type_name -> play.PrizeGrade
 	31,  // 8: play.ListAdminPlayPoolsResp.items:type_name -> play.AdminPlayPool
@@ -14521,11 +14521,11 @@ var file_play_proto_depIdxs = []int32{
 	10,  // 77: play.Play.PlayGrant:input_type -> play.PlayGrantReq
 	10,  // 78: play.Play.PlayGrantRevert:input_type -> play.PlayGrantReq
 	12,  // 79: play.Play.PlayListRecords:input_type -> play.PlayListRecordsReq
-	15,  // 80: play.Play.CreatePlayPoolDraft:input_type -> play.CreatePlayPoolDraftReq
+	15,  // 80: play.Play.CreatePlayPool:input_type -> play.CreatePlayPoolReq
 	17,  // 81: play.Play.PublishPlayPool:input_type -> play.PublishPlayPoolReq
 	19,  // 82: play.Play.RetirePlayPool:input_type -> play.RetirePlayPoolReq
 	21,  // 83: play.Play.VoidPlayPool:input_type -> play.VoidPlayPoolReq
-	23,  // 84: play.Play.GetPlayPoolVersion:input_type -> play.GetPlayPoolVersionReq
+	23,  // 84: play.Play.GetPlayPool:input_type -> play.GetPlayPoolReq
 	26,  // 85: play.Play.ListPlayPools:input_type -> play.ListPlayPoolsReq
 	29,  // 86: play.Play.ListPrizeGrades:input_type -> play.ListPrizeGradesReq
 	32,  // 87: play.Play.ListAdminPlayPools:input_type -> play.ListAdminPlayPoolsReq
@@ -14574,11 +14574,11 @@ var file_play_proto_depIdxs = []int32{
 	11,  // 130: play.Play.PlayGrant:output_type -> play.PlayGrantResp
 	11,  // 131: play.Play.PlayGrantRevert:output_type -> play.PlayGrantResp
 	13,  // 132: play.Play.PlayListRecords:output_type -> play.PlayListRecordsResp
-	16,  // 133: play.Play.CreatePlayPoolDraft:output_type -> play.CreatePlayPoolDraftResp
+	16,  // 133: play.Play.CreatePlayPool:output_type -> play.CreatePlayPoolResp
 	18,  // 134: play.Play.PublishPlayPool:output_type -> play.PublishPlayPoolResp
 	20,  // 135: play.Play.RetirePlayPool:output_type -> play.RetirePlayPoolResp
 	22,  // 136: play.Play.VoidPlayPool:output_type -> play.VoidPlayPoolResp
-	24,  // 137: play.Play.GetPlayPoolVersion:output_type -> play.GetPlayPoolVersionResp
+	24,  // 137: play.Play.GetPlayPool:output_type -> play.GetPlayPoolResp
 	27,  // 138: play.Play.ListPlayPools:output_type -> play.ListPlayPoolsResp
 	30,  // 139: play.Play.ListPrizeGrades:output_type -> play.ListPrizeGradesResp
 	33,  // 140: play.Play.ListAdminPlayPools:output_type -> play.ListAdminPlayPoolsResp

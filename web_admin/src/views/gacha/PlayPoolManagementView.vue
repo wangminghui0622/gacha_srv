@@ -279,7 +279,6 @@ import {
   type PlayPoolCreateInitial,
   type PlayPoolPrize,
   type PlayPoolReferenceItem,
-  type PlayPoolVersion,
 } from '@/api/playPool'
 import PlayPoolCreateForm from '@/views/gacha/PlayPoolCreateForm.vue'
 

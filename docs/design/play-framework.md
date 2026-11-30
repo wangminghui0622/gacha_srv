@@ -109,7 +109,7 @@ go vet ./app/play/... ./app/gateway/...
 | `play_pool_prizes` | 奖品（prize_type、sku_id、special_kind、target_value、资产字段、parent_index、extra_json） |
 | `play_pool_drafts` | 创建草稿幂等（idempotency_key + request_hash） |
 
-RPC（`play.proto`）：`CreatePlayPoolDraft / PublishPlayPool / GetPlayPoolVersion / ListPlayPools`。
+RPC（`play.proto`）：`CreatePlayPool / PublishPlayPool / GetPlayPool / ListPlayPools`。
 后台路由：`/gacha/play-pools*`，权限 `gacha.pool:{read,create,publish}`，
 对应 `pkg/adminop/operations.go` 的 `console.playpool.*`。
 
@@ -144,7 +144,7 @@ RPC（`play.proto`）：`CreatePlayPoolDraft / PublishPlayPool / GetPlayPoolVers
 gashapon→`gashapon_configs/entries/state`、fullcar→`full_car_*`、
 combochain→`combo_chain_configs`、dig→`dig_box_configs/cells`、
 groupbuy→`group_buy_configs/entries`、memorymatch→`memory_match_configs/entries`。
-已发布版本重复发布幂等；发布新版本会重置对应玩法的运行态（`*_state` /
+重复发布幂等；重新发布会重置对应玩法的运行态（`*_state` /
 `gashapon_lucky_assignments`），历史 `*_records` 保留，管理端应在无进行中购买时发布。
 
 实物 SKU：`play_pool_prizes` / `PrizeItem` 已预留 `prize_type=2 + sku_id`。

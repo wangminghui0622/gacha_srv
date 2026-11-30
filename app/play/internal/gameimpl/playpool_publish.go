@@ -11,7 +11,6 @@ import (
 	"gacha_srv/app/play/internal/playpool"
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
-	gamemodelnc "gacha_srv/pkg/model_nocache/gacha_play"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -59,7 +58,7 @@ func validatePlayPoolSKUs(ctx context.Context, svcCtx *svc.ServiceContext, poolI
 }
 
 // PublishPlayPool 生效当前配置：投影到各玩法运行表，状态置 LIVE。
-// 没有版本；重复调用幂等。旧参数 version 保留但忽略。
+// 重复调用幂等。
 func PublishPlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *play.PublishPlayPoolReq) (*play.PublishPlayPoolResp, error) {
 	if in.PoolId <= 0 {
 		return nil, status.Error(codes.InvalidArgument, "poolId 非法")
@@ -92,20 +91,7 @@ func PublishPlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *play.P
 		if len(p.Prizes) == 0 {
 			return status.Error(codes.InvalidArgument, "赏池没有奖品")
 		}
-		v := &gamemodelnc.PlayPoolVersion{
-			PoolId:      p.ID,
-			Version:     1,
-			Status:      2,
-			Mode:        p.Mode,
-			Name:        p.Name,
-			PriceFen:    p.PriceFen,
-			ConfigJson:  p.ConfigJSON,
-			ConfigHash:  "",
-			PublishedAt: nil,
-			CreatedAt:   time.Now(),
-			UpdatedAt:   time.Now(),
-		}
-		if err := materializePlayPool(tx, v, playPoolPrizesToLegacy(p)); err != nil {
+		if err := materializePlayPool(tx, p); err != nil {
 			return err
 		}
 		if err := tx.Model(&playpool.CatalogRow{}).Where("id = ?", p.ID).Updates(map[string]any{
@@ -121,39 +107,4 @@ func PublishPlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *play.P
 		return nil, err
 	}
 	return &play.PublishPlayPoolResp{Status: "PUBLISHED"}, nil
-}
-
-func playPoolPrizesToLegacy(p *playpool.Pool) []gamemodelnc.PlayPoolPrize {
-	out := make([]gamemodelnc.PlayPoolPrize, 0, len(p.Prizes))
-	for _, prize := range p.Prizes {
-		isPrize := int32(0)
-		if prize.IsPrize {
-			isPrize = 1
-		}
-		out = append(out, gamemodelnc.PlayPoolPrize{
-			PoolId:           p.ID,
-			Version:          1,
-			PrizeIndex:       int32(prize.Index),
-			PrizeGrade:       prize.PrizeGrade,
-			SpecialKind:      prize.SpecialKind,
-			PrizeType:        int32(prize.PrizeType),
-			Name:             prize.Name,
-			SkuId:            prize.SkuID,
-			ChildPoolId:      prize.ChildPoolID,
-			Weight:           prize.Weight,
-			Quantity:         int32(prize.Quantity),
-			Remaining:        int32(prize.Quantity),
-			IsPrize:          isPrize,
-			TargetValue:      int32(prize.TargetValue),
-			CashFen:          prize.CashFen,
-			PointsAmount:     prize.PointsAmount,
-			CouponTemplateNo: prize.CouponTemplateNo,
-			CostFen:          prize.CostFen,
-			ImageUrl:         prize.ImageURL,
-			ParentIndex:      int32(prize.ParentIndex),
-			ExtraJson:        prize.ExtraJSON,
-			CreatedAt:        time.Now(),
-		})
-	}
-	return out
 }
