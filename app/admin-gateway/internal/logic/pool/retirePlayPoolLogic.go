@@ -20,7 +20,7 @@ func NewRetirePlayPoolLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Re
 	return &RetirePlayPoolLogic{Logger: logx.WithContext(ctx), ctx: ctx, svcCtx: svcCtx}
 }
 
-// RetirePlayPool 下架赏池的所有已发布版本。
+// RetirePlayPool 下架赏池。
 func (l *RetirePlayPoolLogic) RetirePlayPool(req *play.RetirePlayPoolReq) (*play.RetirePlayPoolResp, error) {
 	return l.svcCtx.PlayRpc.RetirePlayPool(l.ctx, req)
 }

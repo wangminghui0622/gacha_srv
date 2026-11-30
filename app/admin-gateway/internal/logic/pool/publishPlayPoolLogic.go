@@ -20,7 +20,7 @@ func NewPublishPlayPoolLogic(ctx context.Context, svcCtx *svc.ServiceContext) *P
 	return &PublishPlayPoolLogic{Logger: logx.WithContext(ctx), ctx: ctx, svcCtx: svcCtx}
 }
 
-// PublishPlayPool 发布统一玩赏池版本（gashapon 发布时投影到运行表）。
+// PublishPlayPool 发布统一玩赏池（投影到玩法运行表）。
 func (l *PublishPlayPoolLogic) PublishPlayPool(req *play.PublishPlayPoolReq) (*play.PublishPlayPoolResp, error) {
 	return l.svcCtx.PlayRpc.PublishPlayPool(l.ctx, req)
 }

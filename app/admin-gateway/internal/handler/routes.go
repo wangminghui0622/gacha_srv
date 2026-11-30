@@ -713,7 +713,7 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					Handler: pool.PublishPlayPoolHandler(serverCtx),
 				},
 				{
-					// 下架统一玩赏池所有已发布版本（gacha.pool:publish）
+					// 下架统一玩赏池（gacha.pool:publish）
 					Method:  http.MethodPost,
 					Path:    "/gacha/play-pools/:poolId/retire",
 					Handler: pool.RetirePlayPoolHandler(serverCtx),

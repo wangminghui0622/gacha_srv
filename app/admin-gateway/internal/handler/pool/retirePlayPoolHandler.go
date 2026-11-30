@@ -10,7 +10,7 @@ import (
 	"gacha_srv/app/play/play"
 )
 
-// RetirePlayPoolHandler 下架赏池的所有已发布版本（gacha.pool:publish）。
+// RetirePlayPoolHandler 下架赏池（gacha.pool:publish）。
 func RetirePlayPoolHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		poolId, err := restx.PathUint64(r, "poolId")
