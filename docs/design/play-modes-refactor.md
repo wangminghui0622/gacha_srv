@@ -77,7 +77,7 @@ groupbuy    : special_kind(LUCKY/LUCKY_CHILD), target_value(父位序)
 memory_match_configs / memory_match_entries
 gashapon_configs / gashapon_entries
 full_car_configs / full_car_entries
-combo_chain_configs / combo_chain_global_slots ...
+combo_chain_configs / combo_chain_state
 dig_box_configs / dig_box_cells
 group_buy_configs / group_buy_entries
 ```
@@ -102,8 +102,8 @@ VOID 只读
 ## 代码结构
 
 ```text
-app/play/internal/playpool/          公共：索引、状态、历史、生效编排
-app/play/internal/modes/registry.go  玩法注册表
+app/play/internal/playpool/          公共：索引、状态、历史、幂等、领域对象
+app/play/internal/modes/registry.go  玩法注册表（校验/投影/上下架/删除）
 app/play/internal/modes/memorymatch/
 app/play/internal/modes/gashapon/
 app/play/internal/modes/fullcar/
@@ -112,16 +112,24 @@ app/play/internal/modes/dig/
 app/play/internal/modes/groupbuy/
 ```
 
-每个玩法实现统一接口：
+每个玩法实现同一组函数，并注册到 `modes.RuntimeOps`：
 
 ```go
-type Mode interface {
-    Code() string
-    Validate(pool *Pool) error
-    Save(tx *gorm.DB, pool *Pool) error
-    Apply(tx *gorm.DB, pool *Pool) error
-    Void(tx *gorm.DB, pool *Pool) error
+type RuntimeOps struct {
+    Validate    func(in *play.CreatePlayPoolReq) error
+    Materialize func(db *gorm.DB, pool *playpool.Pool) error
+    Disable     func(db *gorm.DB, poolID int64) error
+    Reset       func(db *gorm.DB, poolID int64) error
+    Delete      func(db *gorm.DB, poolID int64) error
 }
+```
+
+后台表单的玩法差异也按同一方式注册：
+
+```text
+web_admin/src/views/gacha/modes/index.ts   前端玩法模块注册表
+web_admin/src/views/gacha/modes/<mode>.ts  defaultConfig / validate / applyConfig
+web_admin/src/views/gacha/modes/*.vue      玩法专属配置字段组件
 ```
 
 新增玩法：
