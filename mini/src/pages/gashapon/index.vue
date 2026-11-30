@@ -78,7 +78,27 @@ const countOptions = computed(() => {
 })
 const prizeCards = computed<PrizeCardView[]>(() => {
   const cards: PrizeCardView[] = []
-  for (const p of detail.value?.specialPrizes ?? []) {
+  // 普通赏在前（按后台 prizeIndex 顺序），特别赏（Lucky/Last/MVP）统一放最后。
+  const regularPrizes = (detail.value?.prizes ?? [])
+    .filter((item) => item.isPrize)
+    .slice()
+    .sort((a, b) => a.prizeIndex - b.prizeIndex)
+  for (const p of regularPrizes) {
+    const pct = total.value > 0 ? (p.quantity / total.value) * 100 : 0
+    cards.push({
+      key: `p-${p.prizeIndex}`,
+      badge: gradeBadge(p.prizeGrade || '普通'),
+      name: p.name || p.prize.itemName || prizeText(p.prize),
+      imageUrl: p.imageUrl || '',
+      meta: t('gashapon.probability', { value: pct.toFixed(2) }),
+      count: '',
+      special: false,
+    })
+  }
+  const specialPrizes = (detail.value?.specialPrizes ?? [])
+    .slice()
+    .sort((a, b) => a.prizeIndex - b.prizeIndex)
+  for (const p of specialPrizes) {
     const name = p.name || p.prize.itemName || prizeText(p.prize)
     let meta = kindText(p.specialKind)
     if (p.specialKind === 'LUCKY') {
@@ -96,18 +116,6 @@ const prizeCards = computed<PrizeCardView[]>(() => {
       meta,
       count: p.quantity > 0 ? String(p.quantity) : '',
       special: true,
-    })
-  }
-  for (const p of (detail.value?.prizes ?? []).filter((item) => item.isPrize)) {
-    const pct = total.value > 0 ? (p.quantity / total.value) * 100 : 0
-    cards.push({
-      key: `p-${p.prizeIndex}`,
-      badge: gradeBadge(p.prizeGrade || '普通'),
-      name: p.name || p.prize.itemName || prizeText(p.prize),
-      imageUrl: p.imageUrl || '',
-      meta: t('gashapon.probability', { value: pct.toFixed(2) }),
-      count: '',
-      special: false,
     })
   }
   return cards
