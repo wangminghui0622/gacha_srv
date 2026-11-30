@@ -21,7 +21,7 @@ func SaveAdminPlayPoolWeightsHandler(svcCtx *svc.ServiceContext) http.HandlerFun
 			restx.Error(w, r, err)
 			return
 		}
-		resp, err := pool.NewSaveAdminPlayPoolWeightsLogic(r.Context(), svcCtx).SaveAdminPlayPoolWeights(&req)
+		resp, err := pool.NewSaveAdminPlayPoolWeightsLogic(restx.WithOperator(r.Context()), svcCtx).SaveAdminPlayPoolWeights(&req)
 		if err != nil {
 			restx.Error(w, r, err)
 			return

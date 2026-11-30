@@ -18,6 +18,7 @@ import (
 
 	"gacha_srv/app/ops/ops"
 	"gacha_srv/pkg/adminop"
+	"gacha_srv/pkg/ctxmeta"
 	"gacha_srv/pkg/utils/errorx"
 
 	"github.com/zeromicro/go-zero/core/logx"
@@ -68,6 +69,15 @@ func WithClaims(ctx context.Context, c *ConsoleClaims) context.Context {
 func ClaimsFrom(ctx context.Context) *ConsoleClaims {
 	c, _ := ctx.Value(ctxClaims).(*ConsoleClaims)
 	return c
+}
+
+// WithOperator 把当前控制台操作人写入 outgoing gRPC metadata，供下游审计落库。
+func WithOperator(ctx context.Context) context.Context {
+	c := ClaimsFrom(ctx)
+	if c == nil {
+		return ctx
+	}
+	return ctxmeta.WithOperatorID(ctx, int64(c.ActorID))
 }
 
 // WithDecision / DecisionFrom 授权决策存取（ConsoleAuthorize 写入）。

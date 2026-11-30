@@ -19,7 +19,7 @@ func RetirePlayPoolHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			return
 		}
 		req := &play.RetirePlayPoolReq{PoolId: int64(poolId)}
-		resp, err := pool.NewRetirePlayPoolLogic(r.Context(), svcCtx).RetirePlayPool(req)
+		resp, err := pool.NewRetirePlayPoolLogic(restx.WithOperator(r.Context()), svcCtx).RetirePlayPool(req)
 		if err != nil {
 			restx.Error(w, r, err)
 			return

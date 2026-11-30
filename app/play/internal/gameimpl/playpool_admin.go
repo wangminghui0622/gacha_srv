@@ -98,8 +98,10 @@ func UpdateAdminPlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *pl
 			return status.Error(codes.InvalidArgument, "已上线赏池不能直接改价，请先下架")
 		}
 		beforeJSON, _ := json.Marshal(current)
+		operatorID := poolOperatorID(ctx)
 		if err := tx.Model(&playpool.CatalogRow{}).Where("id = ?", in.PoolId).Updates(map[string]any{
 			"name": name, "ip_id": in.IpId, "tags_json": tags, "weight": in.Weight,
+			"updated_by": operatorID,
 			"updated_at": time.Now(),
 		}).Error; err != nil {
 			return err
@@ -119,9 +121,10 @@ func UpdateAdminPlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *pl
 		current.IPID = int64(in.IpId)
 		current.TagsJSON = tags
 		current.Weight = int(in.Weight)
+		current.UpdatedBy = operatorID
 		current.UpdatedAt = time.Now()
 		afterJSON, _ := json.Marshal(current)
-		return playpool.WriteHistory(tx, in.PoolId, current.Mode, "UPDATE", string(beforeJSON), string(afterJSON), "", 0)
+		return playpool.WriteHistory(tx, in.PoolId, current.Mode, "UPDATE", string(beforeJSON), string(afterJSON), "", operatorID)
 	})
 	if err != nil {
 		return nil, err
@@ -139,7 +142,11 @@ func SaveAdminPlayPoolWeights(ctx context.Context, svcCtx *svc.ServiceContext, i
 			if w.PoolId <= 0 {
 				continue
 			}
-			if err := tx.Model(&playpool.CatalogRow{}).Where("id = ?", w.PoolId).Update("weight", w.Weight).Error; err != nil {
+			if err := tx.Model(&playpool.CatalogRow{}).Where("id = ?", w.PoolId).Updates(map[string]any{
+				"weight":     w.Weight,
+				"updated_by": poolOperatorID(ctx),
+				"updated_at": time.Now(),
+			}).Error; err != nil {
 				return err
 			}
 		}
@@ -173,7 +180,7 @@ func DeleteAdminPlayPools(ctx context.Context, svcCtx *svc.ServiceContext, in *p
 				return err
 			}
 			snapshot, _ := json.Marshal(row)
-			if err := playpool.WriteHistory(tx, poolID, row.Mode, "DELETE", string(snapshot), "", "", 0); err != nil {
+			if err := playpool.WriteHistory(tx, poolID, row.Mode, "DELETE", string(snapshot), "", "", poolOperatorID(ctx)); err != nil {
 				return err
 			}
 			if err := tx.Table("play_"+row.Mode+"_prizes").Where("pool_id = ?", poolID).Delete(&playpool.PrizeRow{}).Error; err != nil {

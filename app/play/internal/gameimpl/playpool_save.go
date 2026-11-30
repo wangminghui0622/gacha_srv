@@ -60,6 +60,7 @@ func CreatePlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Cr
 			AdminJSON:  adminJSON,
 			ConfigJSON: configJSON,
 			Prizes:     playPoolPrizesToDomain(in.Mode, in.Prizes),
+			OperatorID: poolOperatorID(ctx),
 		}
 		if in.PoolId > 0 {
 			existing, err := playpool.Get(tx, in.PoolId)

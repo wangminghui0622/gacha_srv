@@ -19,7 +19,7 @@ func PublishPlayPoolHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			return
 		}
 		req := &play.PublishPlayPoolReq{PoolId: int64(poolId)}
-		resp, err := pool.NewPublishPlayPoolLogic(r.Context(), svcCtx).PublishPlayPool(req)
+		resp, err := pool.NewPublishPlayPoolLogic(restx.WithOperator(r.Context()), svcCtx).PublishPlayPool(req)
 		if err != nil {
 			restx.Error(w, r, err)
 			return

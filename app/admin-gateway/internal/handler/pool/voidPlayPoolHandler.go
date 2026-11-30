@@ -23,7 +23,7 @@ func VoidPlayPoolHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			PoolId: int64(poolId),
 			Reason: strings.TrimSpace(r.URL.Query().Get("reason")),
 		}
-		resp, err := pool.NewVoidPlayPoolLogic(r.Context(), svcCtx).VoidPlayPool(req)
+		resp, err := pool.NewVoidPlayPoolLogic(restx.WithOperator(r.Context()), svcCtx).VoidPlayPool(req)
 		if err != nil {
 			restx.Error(w, r, err)
 			return

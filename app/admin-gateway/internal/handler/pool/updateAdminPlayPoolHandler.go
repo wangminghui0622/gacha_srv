@@ -27,7 +27,7 @@ func UpdateAdminPlayPoolHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			return
 		}
 		req.PoolId = int64(poolID)
-		resp, err := pool.NewUpdateAdminPlayPoolLogic(r.Context(), svcCtx).UpdateAdminPlayPool(&req)
+		resp, err := pool.NewUpdateAdminPlayPoolLogic(restx.WithOperator(r.Context()), svcCtx).UpdateAdminPlayPool(&req)
 		if err != nil {
 			restx.Error(w, r, err)
 			return

@@ -89,6 +89,7 @@ func PublishPlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *play.P
 		if err != nil {
 			return err
 		}
+		p.OperatorID = poolOperatorID(ctx)
 		if len(p.Prizes) == 0 {
 			return status.Error(codes.InvalidArgument, "赏池没有奖品")
 		}
@@ -98,6 +99,7 @@ func PublishPlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *play.P
 		if err := tx.Model(&playpool.CatalogRow{}).Where("id = ?", p.ID).Updates(map[string]any{
 			"status":       playpool.StatusLive,
 			"published_at": time.Now(),
+			"updated_by":   p.OperatorID,
 			"updated_at":   time.Now(),
 		}).Error; err != nil {
 			return err

@@ -15,6 +15,7 @@ import (
 	_ "github.com/go-sql-driver/mysql"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/metadata"
 )
 
 type lifecycleMode struct {
@@ -33,6 +34,7 @@ func TestPlayPoolLifecycle(t *testing.T) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
+	ctx = metadata.AppendToOutgoingContext(ctx, "x-operator-id", "424242")
 	conn, err := grpc.NewClient(rpcAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
 		t.Fatalf("grpc client: %v", err)
@@ -143,6 +145,7 @@ func TestPlayPoolLifecycle(t *testing.T) {
 			assertHistoryActions(t, ctx, cli, poolID, map[string]bool{
 				"CREATE": true, "APPLY": true, "OFFLINE": true, "VOID": true,
 			})
+			assertHistoryOperator(t, ctx, cli, poolID, 424242)
 
 			if _, err := cli.DeleteAdminPlayPools(ctx, &play.DeleteAdminPlayPoolsReq{PoolIds: []int64{poolID}}); err != nil {
 				t.Fatalf("delete: %v", err)
@@ -150,6 +153,7 @@ func TestPlayPoolLifecycle(t *testing.T) {
 			cleaned = true
 			assertRowGone(t, ctx, db, tc.table, poolID)
 			assertHistoryActions(t, ctx, cli, poolID, map[string]bool{"DELETE": true})
+			assertHistoryOperator(t, ctx, cli, poolID, 424242)
 		})
 	}
 }
@@ -234,6 +238,19 @@ func assertHistoryActions(t *testing.T, ctx context.Context, cli play.PlayClient
 	for action := range want {
 		if !got[action] {
 			t.Fatalf("history missing action %s, got %v", action, got)
+		}
+	}
+}
+
+func assertHistoryOperator(t *testing.T, ctx context.Context, cli play.PlayClient, poolID int64, want int64) {
+	t.Helper()
+	resp, err := cli.ListPlayPoolHistory(ctx, &play.ListPlayPoolHistoryReq{PoolId: poolID, Limit: 50})
+	if err != nil {
+		t.Fatalf("history: %v", err)
+	}
+	for _, item := range resp.Items {
+		if item.OperatorId != want {
+			t.Fatalf("history %s operator=%d want %d", item.Action, item.OperatorId, want)
 		}
 	}
 }

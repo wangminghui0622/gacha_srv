@@ -28,7 +28,7 @@ func CreatePlayPoolHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			restx.Error(w, r, errorx.NewCodeError(errorx.CodeConsoleIdempotencyRequired, "缺少 Idempotency-Key 头"))
 			return
 		}
-		resp, err := pool.NewCreatePlayPoolLogic(r.Context(), svcCtx).CreatePlayPool(&req)
+		resp, err := pool.NewCreatePlayPoolLogic(restx.WithOperator(r.Context()), svcCtx).CreatePlayPool(&req)
 		if err != nil {
 			restx.Error(w, r, err)
 			return

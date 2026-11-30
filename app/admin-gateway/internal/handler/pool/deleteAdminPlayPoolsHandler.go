@@ -21,7 +21,7 @@ func DeleteAdminPlayPoolsHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 			restx.Error(w, r, err)
 			return
 		}
-		resp, err := pool.NewDeleteAdminPlayPoolsLogic(r.Context(), svcCtx).DeleteAdminPlayPools(&req)
+		resp, err := pool.NewDeleteAdminPlayPoolsLogic(restx.WithOperator(r.Context()), svcCtx).DeleteAdminPlayPools(&req)
 		if err != nil {
 			restx.Error(w, r, err)
 			return

@@ -38,7 +38,7 @@ func RetirePlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Re
 			outStatus = playpool.StatusOffline
 			return nil
 		}
-		if err := playpool.SetStatus(tx, in.PoolId, playpool.StatusOffline, "", 0); err != nil {
+		if err := playpool.SetStatus(tx, in.PoolId, playpool.StatusOffline, "", poolOperatorID(ctx)); err != nil {
 			return err
 		}
 		ops, ok := modes.Runtime(cat.Mode)

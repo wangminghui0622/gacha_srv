@@ -6,6 +6,7 @@ import (
 
 	"gacha_srv/app/play/internal/svc"
 	"gacha_srv/app/play/play"
+	"gacha_srv/pkg/ctxmeta"
 	gamemodelnc "gacha_srv/pkg/model_nocache/gacha_play"
 
 	"github.com/zeromicro/go-zero/core/logx"
@@ -25,6 +26,11 @@ func NewCheckPrizesGrantedLogic(ctx context.Context, svcCtx *svc.ServiceContext)
 		svcCtx: svcCtx,
 		Logger: logx.WithContext(ctx),
 	}
+}
+
+// poolOperatorID 读取管理网关透传的控制台操作人；普通玩家链路为 0。
+func poolOperatorID(ctx context.Context) int64 {
+	return ctxmeta.OperatorID(ctx)
 }
 
 // CheckPrizesGranted SAGA 04 补偿（CancelPayment）退款前置检查：

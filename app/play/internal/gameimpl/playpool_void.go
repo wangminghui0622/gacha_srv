@@ -35,7 +35,7 @@ func VoidPlayPool(ctx context.Context, svcCtx *svc.ServiceContext, in *play.Void
 		if cat.Status == playpool.StatusVoid {
 			return nil
 		}
-		if err := playpool.SetStatus(tx, in.PoolId, playpool.StatusVoid, reason, 0); err != nil {
+		if err := playpool.SetStatus(tx, in.PoolId, playpool.StatusVoid, reason, poolOperatorID(ctx)); err != nil {
 			return err
 		}
 		ops, ok := modes.Runtime(cat.Mode)
