@@ -340,6 +340,7 @@ onUnload(stopPoll)
 
 <template>
   <view class="gashapon-page">
+    <view class="top-area">
     <view class="shipping-bar">
       <text class="shipping-icon">🔔</text>
       <text class="shipping-text">{{ t('gashapon.shippingTip') }}</text>
@@ -394,7 +395,10 @@ onUnload(stopPoll)
           {{ t('gashapon.records') }}
         </view>
       </view>
+    </template>
+    </view>
 
+    <template v-if="detail">
       <view v-if="activeTab === 'prizes'" class="prize-grid">
         <view v-for="card in prizeCards" :key="card.key" class="prize-card">
           <view class="prize-image-wrap">
@@ -519,7 +523,22 @@ $bg: #050906;
     radial-gradient(circle at 0% 40%, rgba(13, 74, 39, 0.35), transparent 40%),
     $bg;
   color: #ecf8e3;
-  overflow: hidden;
+}
+
+// 上方区域固定：滚动时只让下面的奖品/记录滚动
+.top-area {
+  position: sticky;
+  top: 0;
+  /* #ifdef H5 */
+  top: var(--window-top, 0px);
+  /* #endif */
+  z-index: 10;
+  margin: -20rpx -24rpx 0;
+  padding: 20rpx 24rpx 12rpx;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(34, 110, 62, 0.55), transparent 46%),
+    $bg;
+  box-shadow: 0 16rpx 30rpx rgba(0, 0, 0, 0.45);
 }
 
 .shipping-bar {
