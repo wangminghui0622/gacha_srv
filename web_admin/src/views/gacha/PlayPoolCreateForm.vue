@@ -1049,15 +1049,20 @@ const totalPrizeWeight = computed(() =>
   prizes.value.reduce((sum, prize) => sum + Math.max(0, Number(prize.weight ?? 1)), 0),
 )
 
+function formatProbability(pct: number): string {
+  if (!Number.isFinite(pct)) return '0.00'
+  return pct > 0 && pct < 1 ? String(Number(pct.toFixed(3))) : pct.toFixed(2)
+}
+
 function probability(prize: DisplayPrize): string {
   if (prize.specialKind) return '—'
   if (isBoxMode.value) {
     if (totalPrizeWeight.value <= 0) return '0.00'
-    return ((100 / totalPrizeWeight.value) * Math.max(0, Number(prize.weight ?? 1))).toFixed(2)
+    return formatProbability((100 / totalPrizeWeight.value) * Math.max(0, Number(prize.weight ?? 1)))
   }
   if (totalPrizeUnits.value <= 0) return '0.00'
   const weight = prize.__expanded ? 1 : prizeAllocationWeight(prize)
-  return ((100 / totalPrizeUnits.value) * weight).toFixed(2)
+  return formatProbability((100 / totalPrizeUnits.value) * weight)
 }
 
 async function loadSkuOptions() {

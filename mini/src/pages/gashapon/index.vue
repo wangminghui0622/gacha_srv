@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { onLoad, onUnload } from '@dcloudio/uni-app'
+import { onLoad, onReachBottom, onUnload } from '@dcloudio/uni-app'
 import { useI18n } from 'vue-i18n'
 
 import * as gashaponApi from '@/services/gashapon'
@@ -25,6 +25,8 @@ const record = ref<GashaponRecordItem | null>(null)
 const records = ref<GashaponRecordItem[]>([])
 const failed = ref(false)
 const sentBefore = ref(new Map<number, number>())
+const PRIZE_PAGE_SIZE = 60
+const visiblePrizeCount = ref(PRIZE_PAGE_SIZE)
 
 let pollTimer: ReturnType<typeof setInterval> | null = null
 
@@ -59,7 +61,8 @@ const heroImage = computed(
 const heroTag = computed(() => {
   const p = luckyHero.value
   if (!p) return ''
-  return specialBadge(p).replace(/赏$/, '')
+  const badge = specialBadge(p).replace(/赏$/, '')
+  return p.specialKind === 'LUCKY' && p.stageOrder > 0 ? `阶段${badge}` : badge
 })
 const specialWon = computed(() =>
   (detail.value?.specialPrizes ?? []).filter((p) => (sentBefore.value.get(p.prizeIndex) ?? 0) < p.sent),
@@ -81,6 +84,12 @@ const gradeOrder = ['SP', 'SSR', 'UR', 'SS', 'SR', 'S', 'A', 'B', 'C', 'D', 'E',
 function gradeRank(grade?: string): number {
   const index = gradeOrder.indexOf((grade || '').trim().toUpperCase())
   return index >= 0 ? index : gradeOrder.length
+}
+
+// 小概率保留 3 位有效小数，避免 1/3000 显示成 0.03%。
+function formatProbability(pct: number): string {
+  if (!Number.isFinite(pct)) return '0.00'
+  return pct > 0 && pct < 1 ? String(Number(pct.toFixed(3))) : pct.toFixed(2)
 }
 
 const prizeCards = computed<PrizeCardView[]>(() => {
@@ -124,13 +133,16 @@ const prizeCards = computed<PrizeCardView[]>(() => {
       badge: gradeBadge(p.prizeGrade || '普通'),
       name: p.name || p.prize.itemName || prizeText(p.prize),
       imageUrl: p.imageUrl || '',
-      meta: t('gashapon.probability', { value: pct.toFixed(2) }),
+      meta: t('gashapon.probability', { value: formatProbability(pct) }),
       count: '',
       special: false,
     })
   }
   return cards
 })
+
+const visiblePrizeCards = computed(() => prizeCards.value.slice(0, visiblePrizeCount.value))
+const hasMorePrizes = computed(() => visiblePrizeCount.value < prizeCards.value.length)
 
 function gradeBadge(grade?: string): string {
   const g = (grade || '普通').trim()
@@ -172,6 +184,7 @@ function specialPercent(p: GashaponSpecialPrizeItem): number {
 }
 
 async function loadDetail() {
+  visiblePrizeCount.value = PRIZE_PAGE_SIZE
   try {
     detail.value = await gashaponApi.getGashapon(configId.value)
   } catch (err) {
@@ -336,6 +349,10 @@ onLoad(async (query) => {
   await Promise.allSettled([loadRecords(), refreshProfile()])
 })
 onUnload(stopPoll)
+onReachBottom(() => {
+  if (activeTab.value !== 'prizes' || !hasMorePrizes.value) return
+  visiblePrizeCount.value += PRIZE_PAGE_SIZE
+})
 </script>
 
 <template>
@@ -364,7 +381,7 @@ onUnload(stopPoll)
             <image v-if="heroImage" class="hero-image" :src="heroImage" mode="aspectFill" />
             <view v-else class="hero-placeholder">🎁</view>
             <view class="stage-glow"></view>
-            <view v-if="heroTag" class="hero-tag">阶段{{ heroTag }}</view>
+            <view v-if="heroTag" class="hero-tag">{{ heroTag }}</view>
           </view>
           <view class="gauge gauge-right">
             <view class="gauge-fill" :style="{ height: progressPercent + '%' }"></view>
@@ -400,7 +417,7 @@ onUnload(stopPoll)
 
     <template v-if="detail">
       <view v-if="activeTab === 'prizes'" class="prize-grid">
-        <view v-for="card in prizeCards" :key="card.key" class="prize-card">
+        <view v-for="card in visiblePrizeCards" :key="card.key" class="prize-card">
           <view class="prize-image-wrap">
             <image v-if="card.imageUrl" class="prize-image" :src="card.imageUrl" mode="aspectFill" />
             <view v-else class="prize-placeholder">{{ card.special ? '🍀' : '🎁' }}</view>
