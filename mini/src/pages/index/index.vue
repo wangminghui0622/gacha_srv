@@ -189,7 +189,7 @@ async function load() {
   loading.value = true
   const [boxResult, gasResult, winsResult] = await Promise.allSettled([
     drawApi.listBoxes(),
-    gashaponApi.getGashapon(1),
+    gashaponApi.getDefaultGashapon(),
     rollingApi.listRecentWins({ marqueeOnly: true, limit: 5 }),
   ])
   if (boxResult.status === 'fulfilled') {
@@ -248,9 +248,14 @@ function goSearch() {
   uni.navigateTo({ url: '/pages/boxes/index?focus=1' })
 }
 
+function gashaponUrl(): string {
+  const id = gashapon.value?.configId
+  return id ? `/pages/gashapon/index?configId=${id}` : '/pages/gashapon/index'
+}
+
 function goMore(kind: 'lucky' | 'infinite') {
   if (kind === 'lucky' && gashapon.value) {
-    uni.navigateTo({ url: '/pages/gashapon/index' })
+    uni.navigateTo({ url: gashaponUrl() })
     return
   }
   uni.navigateTo({ url: '/pages/boxes/index' })
@@ -258,7 +263,7 @@ function goMore(kind: 'lucky' | 'infinite') {
 
 function goCard(card: HomeCard) {
   if (card.kind === 'gashapon') {
-    uni.navigateTo({ url: '/pages/gashapon/index' })
+    uni.navigateTo({ url: gashaponUrl() })
     return
   }
   if (card.boxId) {
@@ -268,7 +273,7 @@ function goCard(card: HomeCard) {
 
 function goBanner(slide: BannerSlide) {
   if (slide.kind === 'gashapon') {
-    uni.navigateTo({ url: '/pages/gashapon/index' })
+    uni.navigateTo({ url: gashaponUrl() })
     return
   }
   if (slide.boxId) {

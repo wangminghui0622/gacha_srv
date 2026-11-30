@@ -540,6 +540,18 @@ export interface GashaponRecordsResponse {
   total: number
 }
 
+export interface PlayPoolSummary {
+  poolId: number
+  mode: string
+  name: string
+  status: number
+  publishedAt: number
+}
+
+export interface ListPlayPoolsResponse {
+  items: PlayPoolSummary[]
+}
+
 // ── M13 连击链 combo_chain（与后端 ComboChain* 对齐）──
 
 // 共享奖配置视图（kind COMBO_TIER / EMPTY_STREAK / WIN_STREAK；连击奖 remaining=-1 无限量）

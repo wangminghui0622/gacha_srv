@@ -307,7 +307,12 @@ onLoad(async (query) => {
     if (match) raw = Number(match[1])
   }
   // #endif
-  if (Number.isFinite(raw) && raw > 0) configId.value = raw
+  if (Number.isFinite(raw) && raw > 0) {
+    configId.value = raw
+  } else {
+    const pools = await gashaponApi.listPlayPools('gashapon').catch(() => [])
+    if (pools.length > 0) configId.value = pools[0].poolId
+  }
   await loadDetail()
   await Promise.allSettled([loadRecords(), refreshProfile()])
 })

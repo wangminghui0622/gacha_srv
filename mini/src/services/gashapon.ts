@@ -3,9 +3,31 @@ import type {
   GashaponBuyResponse,
   GashaponDetailResponse,
   GashaponRecordsResponse,
+  ListPlayPoolsResponse,
+  PlayPoolSummary,
 } from './types'
 
 // 扭蛋服务（M12c）：端点 /gashapon（与后端 routes.go 一致）
+
+/** 已上线玩法池列表（用于解析真实吉祥赏 configId） */
+export function listPlayPools(mode = 'gashapon'): Promise<PlayPoolSummary[]> {
+  return get<ListPlayPoolsResponse>('/play-pools', { mode, pageSize: 100 }).then((r) => r.items ?? [])
+}
+
+/** 首页/默认入口使用：优先第一个已上线吉祥赏池，没有则回退种子 1 号机。 */
+export async function getDefaultGashapon(): Promise<GashaponDetailResponse | null> {
+  try {
+    const pools = await listPlayPools('gashapon')
+    if (pools.length > 0) return await getGashapon(pools[0].poolId)
+  } catch {
+    // 列表失败时回退种子
+  }
+  try {
+    return await getGashapon(1)
+  } catch {
+    return null
+  }
+}
 
 /** 扭蛋详情（特别奖进度/余票/参与人数/单价） */
 export function getGashapon(configId: number): Promise<GashaponDetailResponse> {

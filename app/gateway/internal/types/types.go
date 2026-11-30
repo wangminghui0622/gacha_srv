@@ -599,6 +599,23 @@ type GashaponDetailResp struct {
 	Prizes           []GashaponPrizeItem        `json:"prizes"`
 }
 
+type PlayPoolSummaryItem struct {
+	PoolId      int64  `json:"poolId"`
+	Mode        string `json:"mode"`
+	Name        string `json:"name"`
+	Status      int64  `json:"status"`
+	PublishedAt int64  `json:"publishedAt"`
+}
+
+type ListPlayPoolsReq struct {
+	Mode     string `form:"mode,optional"`
+	PageSize int64  `form:"pageSize,optional"`
+}
+
+type ListPlayPoolsResp struct {
+	Items []PlayPoolSummaryItem `json:"items"`
+}
+
 // GashaponBuyReq 扭蛋购买（path 参数 configId；count 本次抽数）
 type GashaponBuyReq struct {
 	ConfigId int64 `path:"configId" validate:"gte=1"`

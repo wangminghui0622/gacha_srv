@@ -193,6 +193,12 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 					Handler: fullcar.ListFullCarRecordsHandler(serverCtx),
 				},
 				{
+					// 已上线玩法池列表（首页/吉祥赏入口解析真实 configId）
+					Method:  http.MethodGet,
+					Path:    "/play-pools",
+					Handler: gashapon.ListPlayPoolsHandler(serverCtx),
+				},
+				{
 					// 扭蛋详情（M12c：特别奖进度/余票/参与人数/单价）
 					Method:  http.MethodGet,
 					Path:    "/gashapon/:configId",
