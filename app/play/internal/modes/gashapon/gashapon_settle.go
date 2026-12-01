@@ -69,9 +69,6 @@ func (l *SettleGashaponLogic) SettleGashapon(in *play.SettleGashaponReq) (*play.
 			}
 			return err
 		}
-		if st.Status != gashaponStateOpen {
-			return status.Error(codes.Aborted, fmt.Sprintf("code=%d msg=扭蛋已结算或状态不满足结算", errorx.CodeGashaponNoTickets))
-		}
 		if st.RemainingTickets < 0 {
 			return status.Error(codes.Aborted, fmt.Sprintf("code=%d msg=扭蛋状态数据异常", errorx.CodeGameConfigInvalid))
 		}
@@ -93,6 +90,27 @@ func (l *SettleGashaponLogic) SettleGashapon(in *play.SettleGashaponReq) (*play.
 		if err != nil {
 			return status.Error(codes.Aborted, fmt.Sprintf("code=%d msg=扭蛋状态数据异常", errorx.CodeGameConfigInvalid))
 		}
+		// 结算必须以“锁定已落库”为前提：state.Records 是 LockGashapon 扣票的唯一凭据。
+		// 锁扣票与结算记录若不一致，说明上游发生过部分失败，必须在动奖池前中止。
+		lockedCount := int64(0)
+		for _, r := range state.Records {
+			if r.RequestID == in.RequestId {
+				lockedCount = r.Count
+				break
+			}
+		}
+		if lockedCount != in.Count {
+			return status.Error(codes.Aborted, fmt.Sprintf("code=%d msg=锁定记录缺失，禁止结算", errorx.CodeGameConfigInvalid))
+		}
+		// 并发最后一批：余票已为 0 并触发 SETTLED 后，仍可能有已锁票未结算。
+		// 只要本 requestId 的锁定记录存在，就必须允许其继续结算；终赏由 sent 幂等保护。
+		if st.Status != gashaponStateOpen && st.Status != gashaponStateSettled {
+			return status.Error(codes.Aborted, fmt.Sprintf("code=%d msg=扭蛋状态不满足结算", errorx.CodeGashaponNoTickets))
+		}
+		if st.Status == gashaponStateSettled {
+			l.Infof("SettleGashapon pending lock after sold out, requestId: %s", in.RequestId)
+		}
+
 		if len(state.Sent) == 0 {
 			state.Sent = make([]int32, len(prizes))
 		}
@@ -187,8 +205,11 @@ func (l *SettleGashaponLogic) SettleGashapon(in *play.SettleGashaponReq) (*play.
 		staged := core.StagedGashaponAwards(state, prizes, total, drawn, []byte(in.RequestId), assignees)
 
 		// ⑤ 清空抽 → 终局 LAST/MVP/LUCKY 剩余 + SETTLED
+		// 并发下“最后一个结算”不一定是“最后一张票的购买者”：终局只由
+		// state.Records 末尾（最后一张票）的 requestId 触发，LAST 才不会错位。
 		var final []core.GashaponAward
-		if st.RemainingTickets == 0 {
+		isLastTicket := len(state.Records) > 0 && state.Records[len(state.Records)-1].RequestID == in.RequestId
+		if st.RemainingTickets == 0 && isLastTicket {
 			final = core.FinalGashaponAwards(state, prizes, in.UserId, []byte(in.RequestId), assignees)
 			outSettled = true
 		}

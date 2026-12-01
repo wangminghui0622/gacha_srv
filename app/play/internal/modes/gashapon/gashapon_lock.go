@@ -72,7 +72,48 @@ func (l *LockGashaponLogic) LockGashapon(in *play.LockGashaponReq) (*play.LockGa
 			return status.Error(codes.Aborted, fmt.Sprintf("code=%d msg=扭蛋特别奖配置无效", errorx.CodeGameConfigInvalid))
 		}
 
-		// ② state FOR UPDATE（uk(config_id) 串行化同机并发购买）
+		// ① 非锁定预读 + ② 报价锁：先做幂等/余票快速判定，再在 state 行锁之外
+		// 调用营销 LockQuote。远程调用若放在行锁内，20+ 并发会在 DTM 3s 分支
+		// 超时内被取消，表现为 LockQuote context deadline exceeded。
+		if in.Count <= 0 {
+			return status.Error(codes.Aborted, fmt.Sprintf("code=%d msg=抽数非法", errorx.CodeGashaponCountInvalid))
+		}
+		if quote.GrossFen != cfg.PriceFen*in.Count || in.TotalPriceFen != cfg.PriceFen*in.Count {
+			return status.Error(codes.Aborted, fmt.Sprintf("code=%d msg=扭蛋价格校验不一致", errorx.CodeDigPriceMismatch))
+		}
+
+		var pre gamemodelnc.GashaponState
+		preErr := db.Where("config_id = ?", in.ConfigId).First(&pre).Error
+		if preErr == nil {
+			preState, perr := gashaponParseState(pre.ParticipantsJson, pre.RecordsJson, pre.SentJson, pre.AwardsJson)
+			if perr == nil {
+				for _, r := range preState.Records {
+					if r.RequestID == in.RequestId {
+						l.Infof("LockGashapon idempotent: state record exists, requestId: %s, count: %d", in.RequestId, r.Count)
+						outCount = r.Count
+						return nil
+					}
+				}
+			}
+			if pre.Status != gashaponStateOpen {
+				return status.Error(codes.Aborted, fmt.Sprintf("code=%d msg=扭蛋已结算或状态不满足锁定", errorx.CodeGashaponNoTickets))
+			}
+			if pre.RemainingTickets < in.Count {
+				return status.Error(codes.Aborted, fmt.Sprintf("code=%d msg=扭蛋余票不足", errorx.CodeGashaponNoTickets))
+			}
+		} else if !errors.Is(preErr, gorm.ErrRecordNotFound) {
+			return preErr
+		}
+
+		newLocked, err := playkit.LockQuote(l.ctx, l.svcCtx, in.RequestId, in.QuoteToken)
+		if err != nil {
+			return err
+		}
+		if !newLocked {
+			l.Infof("LockGashapon quote already locked, reconciling state, quoteToken: %s", in.QuoteToken)
+		}
+
+		// ③ state FOR UPDATE（uk(config_id) 串行化同机并发购买）
 		var st gamemodelnc.GashaponState
 		err = db.Clauses(clause.Locking{Strength: "UPDATE"}).
 			Where("config_id = ?", in.ConfigId).First(&st).Error
@@ -133,20 +174,22 @@ func (l *LockGashaponLogic) LockGashapon(in *play.LockGashaponReq) (*play.LockGa
 			return status.Error(codes.Aborted, fmt.Sprintf("code=%d msg=扭蛋价格校验不一致", errorx.CodeDigPriceMismatch))
 		}
 
-		newLocked, err := playkit.LockQuote(l.ctx, l.svcCtx, in.RequestId, in.QuoteToken)
-		if err != nil {
-			return err
-		}
-		if !newLocked {
-			l.Infof("LockGashapon idempotent: quote already locked, quoteToken: %s", in.QuoteToken)
-			outCount = l.countOfRequest(db, in.ConfigId, in.RequestId, in.Count)
-			return nil
-		}
-
 		state, err := gashaponParseState(st.ParticipantsJson, st.RecordsJson, st.SentJson, st.AwardsJson)
 		if err != nil {
 			return status.Error(codes.Aborted, fmt.Sprintf("code=%d msg=扭蛋状态数据异常", errorx.CodeGameConfigInvalid))
 		}
+		// 本地 state 是锁定幂等的唯一事实源。报价锁（LockQuote）是营销侧独立提交的
+		// 外部副作用：上一次 LockGashapon 若在 LockQuote 之后、state 落库之前失败
+		// （例如 records_json 超长），重试时报价已是 LOCKED。此时直接返回成功会造成
+		// 「已结算、未扣票」的账实不一致，必须继续把缺失的 state 变更补上。
+		for _, r := range state.Records {
+			if r.RequestID == in.RequestId {
+				l.Infof("LockGashapon idempotent: state record exists, requestId: %s, count: %d", in.RequestId, r.Count)
+				outCount = r.Count
+				return nil
+			}
+		}
+
 		state.Participants[userId] += in.Count
 		state.Records = append(state.Records, core.GashaponParticipation{
 			UserID:    userId,
